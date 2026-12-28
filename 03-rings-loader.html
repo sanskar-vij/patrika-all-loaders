@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Patrika Studio — Eternal Rings Preloader</title>
+  <style>
+    :root {
+      --forest: #104030;
+      --forest-deep: #072c21;
+      --burgundy: #701020;
+      --gold: #c49a55;
+      --gold-bright: #ead098;
+      --gold-deep: #805c22;
+      --warm-white: #faf9f6;
+      --ivory: #fffdf8;
+      --charcoal: #303030;
+      --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+      --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--warm-white);
+      color: var(--charcoal);
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Destination site behind preloader */
+    main {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 36px 20px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%);
+    }
+
+    .site-card {
+      max-width: 560px;
+      padding: clamp(24px, 4vw, 40px) clamp(20px, 4.2vw, 44px);
+      background: rgba(255, 253, 248, 0.94);
+      border: 1px solid rgba(196, 154, 85, 0.45);
+      border-radius: 20px;
+      box-shadow: 0 24px 64px rgba(16, 64, 48, 0.08);
+    }
+
+    .site-badge {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 16px;
+      padding: 10px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #15513d, var(--forest));
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 10px 26px rgba(16, 64, 48, 0.18);
+      display: grid;
+      place-items: center;
+    }
+
+    .site-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .site-kicker {
+      font: 700 10px / 1 var(--sans);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      margin-bottom: 10px;
+    }
+
+    .site-card h1 {
+      margin: 0 0 12px;
+      font: 600 clamp(26px, 4.4vw, 38px) / 1.18 var(--serif);
+      color: var(--forest);
+    }
+
+    .site-card p {
+      margin: 0 0 22px;
+      font: 400 clamp(14px, 2vw, 15.5px) / 1.58 var(--sans);
+      color: #4d4d4d;
+    }
+
+    .btn-primary {
+      padding: 12px 24px;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      background: var(--forest);
+      color: var(--gold-bright);
+      font: 600 11px / 1 var(--sans);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* Fullscreen Eternal Rings Preloader */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: var(--warm-white);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #loader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.55s;
+    }
+
+    .stage-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 38%, #ffffff 0%, #faf6ed 56%, #ece0cc 100%);
+    }
+
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.26;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.18'/%3E%3C/svg%3E");
+    }
+
+    #bgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Centered Patrika Studio Card */
+    .card-stage {
+      position: relative;
+      z-index: 4;
+      width: min(84vw, 392px);
+      display: grid;
+      place-items: center;
+    }
+
+    .reveal-card {
+      position: relative;
+      width: 100%;
+      padding: clamp(18px, 3vw, 24px) clamp(16px, 3vw, 22px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 253, 248, 0.78) 0%, rgba(255, 253, 248, 0.34) 58%, transparent 76%);
+      text-align: center;
+      will-change: transform, opacity;
+    }
+
+    .reveal-eyebrow {
+      font: 700 9.5px / 1.2 var(--sans);
+      letter-spacing: 0.26em;
+      color: var(--gold-deep);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .crest-box {
+      position: relative;
+      overflow: hidden;
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 14px;
+      padding: 10px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #17523e, var(--forest-deep));
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 10px 24px rgba(16, 64, 48, 0.22);
+      display: grid;
+      place-items: center;
+      will-change: transform, opacity;
+    }
+
+    .crest-sheen {
+      position: absolute;
+      inset: 0;
+      width: 65%;
+      background: linear-gradient(108deg, transparent 10%, rgba(255, 232, 165, 0.48) 50%, transparent 90%);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .crest-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .reveal-title {
+      margin: 0;
+      font: 600 clamp(20px, 4.4vw, 27px) / 1.12 var(--serif);
+      letter-spacing: 0.15em;
+      padding-left: 0.15em;
+      color: var(--forest);
+    }
+
+    .reveal-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin: 12px auto 11px;
+      width: 138px;
+    }
+
+    .reveal-rule span {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .reveal-rule i {
+      width: 6px;
+      height: 6px;
+      background: var(--burgundy);
+      transform: rotate(45deg);
+      box-shadow: 0 0 0 1px rgba(196, 154, 85, 0.45);
+    }
+
+    .reveal-msg {
+      margin: 0 0 5px;
+      font: italic 500 clamp(14.5px, 2.7vw, 17px) / 1.3 var(--serif);
+      color: var(--charcoal);
+    }
+
+    .reveal-sub {
+      margin: 0 0 16px;
+      font: 400 11.5px / 1.4 var(--sans);
+      letter-spacing: 0.03em;
+      color: #5b635e;
+    }
+
+    .progress-wrap {
+      width: min(176px, 68%);
+      height: 2.5px;
+      margin: 0 auto;
+      border-radius: 999px;
+      background: rgba(16, 64, 48, 0.12);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--forest), var(--burgundy), var(--gold));
+    }
+
+    /* Playback controls */
+    .controls {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 10020;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.3s ease;
+    }
+
+    .controls.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ctrl-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(196, 154, 85, 0.65);
+      background: rgba(255, 253, 248, 0.92);
+      color: var(--forest);
+      font: 600 11px / 1 var(--sans);
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 14px rgba(16, 64, 48, 0.1);
+    }
+
+    .ctrl-timer {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(196, 154, 85, 0.48);
+      background: rgba(255, 253, 248, 0.92);
+      color: var(--forest);
+      font: 600 11px / 1 var(--sans);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 14px rgba(16, 64, 48, 0.1);
+    }
+
+    body.is-embed main,
+    body.is-embed .controls {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .controls {
+        right: 12px;
+        bottom: 12px;
+        gap: 6px;
+      }
+
+      .ctrl-pill,
+      .ctrl-timer {
+        padding: 7px 11px;
+        font-size: 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main id="siteMain" inert>
+    <div class="site-card">
+      <div class="site-badge"><img id="homeLogo" alt="PS"></div>
+      <div class="site-kicker">PATRIKA STUDIO · ETERNAL RINGS</div>
+      <h1>Every love deserves a celebration.</h1>
+      <p>Religion-neutral, timeless digital wedding suite — drop this lightweight standalone HTML preloader into any
+        celebration page.</p>
+      <button class="btn-primary" type="button" onclick="replayLoader()">Replay Rings Loader</button>
+    </div>
+  </main>
+
+  <div id="loader" role="status" aria-label="Patrika Studio — Eternal Rings wedding preloader">
+    <div class="stage-backdrop" aria-hidden="true"></div>
+    <div class="paper-grain" aria-hidden="true"></div>
+    <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+    <div class="card-stage">
+      <div class="reveal-card" id="revealCard">
+        <div class="reveal-eyebrow" id="cardEyebrow">A TIMELESS PROMISE</div>
+        <div class="crest-box" id="crestBox">
+          <img id="cardLogo" alt="PS">
+          <div class="crest-sheen" id="crestSheen"></div>
+        </div>
+        <h2 class="reveal-title" id="cardTitle">PATRIKA STUDIO</h2>
+        <div class="reveal-rule" id="cardRule" aria-hidden="true"><span></span><i></i><span></span></div>
+        <p class="reveal-msg" id="cardMsg">Where Every Celebration Begins</p>
+        <p class="reveal-sub" id="cardSub">Designed for every culture and love story</p>
+        <div class="progress-wrap" aria-hidden="true">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls" id="ctrlBar">
+    <span class="ctrl-timer" id="timerLabel">0.0s / 5.0s</span>
+    <button class="ctrl-pill" type="button" id="pauseBtn">Pause</button>
+    <button class="ctrl-pill" type="button" onclick="replayLoader()">Replay</button>
+    <button class="ctrl-pill" type="button" onclick="finishLoader()">Enter Site</button>
+  </div>
+
+  <script>
+    const IS_EMBED = new URLSearchParams(location.search).has('embed') || window.self !== window.top;
+    if (IS_EMBED) document.body.classList.add('is-embed');
+
+    const PS_LOGO = 'data:image/png;base64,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';
+
+    document.getElementById('homeLogo').src = PS_LOGO;
+    document.getElementById('cardLogo').src = PS_LOGO;
+
+    const TOTAL_MS = 5000;
+    const loaderEl = document.getElementById('loader');
+    const siteMain = document.getElementById('siteMain');
+    const revealCard = document.getElementById('revealCard');
+    const progressBar = document.getElementById('progressBar');
+    const crestSheen = document.getElementById('crestSheen');
+    const ctrlBar = document.getElementById('ctrlBar');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const timerLabel = document.getElementById('timerLabel');
+
+    const cardEyebrow = document.getElementById('cardEyebrow');
+    const crestBox = document.getElementById('crestBox');
+    const cardTitle = document.getElementById('cardTitle');
+    const cardRule = document.getElementById('cardRule');
+    const cardMsg = document.getElementById('cardMsg');
+    const cardSub = document.getElementById('cardSub');
+
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+
+    let w = 0, h = 0, dpr = 1;
+    let paused = false;
+    let done = false;
+    let elapsedMs = 0;
+    let lastTs = 0;
+    let rafId = 0;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      const cw = Math.round(w * dpr);
+      const ch = Math.round(h * dpr);
+      if (bgCanvas.width !== cw || bgCanvas.height !== ch) {
+        bgCanvas.width = cw;
+        bgCanvas.height = ch;
+        return true;
+      }
+      return false;
+    }
+    window.addEventListener('resize', () => {
+      if (resize()) renderFrame(elapsedMs);
+    });
+    resize();
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+    const easeInOutCubic = t => {
+      const u = clamp(t, 0, 1);
+      return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    };
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+
+    const SPARK_SEEDS = Array.from({ length: 18 }, (_, i) => ({
+      size: 1.2 + (i % 3) * 0.85,
+      phase: i * 0.83,
+    }));
+
+    function drawSparkStar(ctx, x, y, radius, alpha, color = '#fff7d6') {
+      if (alpha <= 0.01 || radius <= 0.5) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+      rg.addColorStop(0, color);
+      rg.addColorStop(0.35, 'rgba(234, 208, 152, 0.55)');
+      rg.addColorStop(1, 'rgba(234, 208, 152, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-radius, 0); ctx.lineTo(radius, 0);
+      ctx.moveTo(0, -radius); ctx.lineTo(0, radius);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawGoldBand(ctx, cx, cy, rx, ry, rotRad, thickness, startAng, endAng, hueShift) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotRad);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, startAng, endAng);
+      ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(16, 64, 48, 0.14)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 7;
+
+      const grad = ctx.createLinearGradient(-rx, -ry, rx, ry);
+      if (hueShift === 'rose') {
+        grad.addColorStop(0, '#f4dab8');
+        grad.addColorStop(0.28, '#d4a36d');
+        grad.addColorStop(0.55, '#9d6a38');
+        grad.addColorStop(0.78, '#f0d5b5');
+        grad.addColorStop(1, '#b57e46');
+      } else {
+        grad.addColorStop(0, '#faebbf');
+        grad.addColorStop(0.26, '#c49a55');
+        grad.addColorStop(0.55, '#7e5a22');
+        grad.addColorStop(0.8, '#edd18b');
+        grad.addColorStop(1, '#a9803c');
+      }
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = thickness;
+      ctx.stroke();
+
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = 'rgba(255, 252, 238, 0.56)';
+      ctx.lineWidth = Math.max(1.2, thickness * 0.18);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, Math.max(1, rx - thickness * 0.18), Math.max(1, ry - thickness * 0.18), 0, startAng, endAng);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function setCardTypography(aEye, aLogo, logoScale, aTitle, aMsg, aSub) {
+      cardEyebrow.style.opacity = aEye.toFixed(3);
+      crestBox.style.opacity = aLogo.toFixed(3);
+      crestBox.style.transform = 'scale(' + logoScale.toFixed(4) + ')';
+      cardTitle.style.opacity = aTitle.toFixed(3);
+      cardRule.style.opacity = aTitle.toFixed(3);
+      cardMsg.style.opacity = aMsg.toFixed(3);
+      cardSub.style.opacity = aSub.toFixed(3);
+    }
+
+    function renderFrame(ms) {
+      const sec = clamp(ms / 1000, 0, TOTAL_MS / 1000);
+      timerLabel.textContent = sec.toFixed(1) + 's / 5.0s';
+      progressBar.style.transform = 'scaleX(' + (sec / 5.0).toFixed(4) + ')';
+
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bgCtx.clearRect(0, 0, w, h);
+
+      // Golden badge sheen sweep once logo blooms out of the growing ring (1.90s -> 2.50s)
+      const sheenU = clamp((sec - 1.90) / 0.60, 0, 1);
+      crestSheen.style.transform = 'translate3d(' + lerp(-140, 220, sheenU).toFixed(1) + '%, 0, 0)';
+
+      // 1) Approach ("here they come") -> 2) Merge into ONE -> 3) Animate as single ring grows & reveals logo
+      const easeOutQ = v => 1 - Math.pow(1 - clamp(v, 0, 1), 5);
+      const easeInOutQ = v => { const x = clamp(v, 0, 1); return x < 0.5 ? 16 * x * x * x * x * x : 1 - Math.pow(-2 * x + 2, 5) / 2; };
+
+      const approach = easeOutQ(sec / 1.12);
+      const merge = easeInOutCubic((sec - 0.88) / 0.54);
+      const grow = easeInOutQ((sec - 1.38) / 1.08);
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+
+      const baseSpread = Math.min(w * 0.29, 235);
+      const rInner = Math.min(w * 0.088, 44);
+      const rHalo = Math.min(w * 0.44, h * 0.36, 232);
+      const breathe = Math.sin((sec - 2.4) * 1.6) * 2.5 * smoothstep(2.3, 3.1, sec);
+      const r = lerp(rInner, rHalo, grow) + breathe;
+      const thick = lerp(8.6, 3.2, grow);
+
+      const curveY = Math.sin(approach * Math.PI) * 34 * (1 - merge);
+      const tilt = (1 - approach) * 0.28 * (1 - merge);
+      const ellipseCompress = lerp(0.78, 1.0, Math.max(approach, merge));
+
+      const sepX = lerp(baseSpread, rInner * 0.46, approach);
+      const finalSep = lerp(sepX, 0, merge);
+      const leftX = cx - finalSep;
+      const rightX = cx + finalSep;
+      const spin = sec * 0.42;
+
+      // Two rings approach and fuse smoothly into a single unified gold ring
+      if (merge < 0.995) {
+        bgCtx.save();
+        bgCtx.globalAlpha = 0.98 * (1 - merge * 0.35);
+        drawGoldBand(bgCtx, leftX, cy + curveY, r, r * ellipseCompress, -tilt, thick, -Math.PI, Math.PI, 'gold');
+        bgCtx.globalAlpha = 0.98 * (1 - merge);
+        drawGoldBand(bgCtx, rightX, cy - curveY, r, r * ellipseCompress, tilt, thick, -Math.PI, Math.PI, 'rose');
+        if (merge < 0.55) {
+          bgCtx.globalAlpha = 0.96 * (1 - merge / 0.55);
+          drawGoldBand(bgCtx, leftX, cy + curveY, r, r * ellipseCompress, -tilt, thick, -0.75, 0.25, 'gold');
+        }
+        bgCtx.restore();
+      }
+
+      if (merge > 0.05) {
+        bgCtx.save();
+        bgCtx.globalAlpha = smoothstep(0.05, 0.92, merge) * lerp(0.98, 0.88, grow);
+        drawGoldBand(bgCtx, cx, cy, r, r, spin * grow, thick, -Math.PI, Math.PI, 'gold');
+
+        // Animated filigree companion rings rotating as the merged ring grows
+        if (grow > 0.06) {
+          const ringAnimA = smoothstep(0.06, 0.65, grow);
+          bgCtx.save();
+          bgCtx.translate(cx, cy);
+
+          // Inner delicate rotating dashed gold ring
+          bgCtx.save();
+          bgCtx.rotate(-sec * 0.28);
+          bgCtx.strokeStyle = 'rgba(196, 154, 85, ' + (0.46 * ringAnimA).toFixed(2) + ')';
+          bgCtx.lineWidth = 1.15;
+          bgCtx.setLineDash([4, 7]);
+          bgCtx.beginPath();
+          bgCtx.arc(0, 0, Math.max(8, r * 0.915), 0, Math.PI * 2);
+          bgCtx.stroke();
+          bgCtx.restore();
+
+          // Outer shimmering twin arc accents rotating clockwise
+          bgCtx.save();
+          bgCtx.rotate(sec * 0.22);
+          bgCtx.strokeStyle = 'rgba(234, 208, 152, ' + (0.58 * ringAnimA).toFixed(2) + ')';
+          bgCtx.lineWidth = 1.35;
+          bgCtx.lineCap = 'round';
+          bgCtx.beginPath();
+          bgCtx.arc(0, 0, r * 1.055, -0.55, 0.72);
+          bgCtx.stroke();
+          bgCtx.beginPath();
+          bgCtx.arc(0, 0, r * 1.055, Math.PI - 0.55, Math.PI + 0.72);
+          bgCtx.stroke();
+          bgCtx.restore();
+
+          bgCtx.restore();
+        }
+        bgCtx.restore();
+      }
+
+      // Luminous merge glint + expanding ripple wave when both rings fuse into one (0.90s -> 1.72s)
+      const sparkPeak = Math.sin(clamp((sec - 0.90) / 0.58, 0, 1) * Math.PI);
+      if (sparkPeak > 0.01) {
+        drawSparkStar(bgCtx, cx, cy, 28 * sparkPeak, sparkPeak * 0.9, '#fff9df');
+        drawSparkStar(bgCtx, cx, cy - rInner * 0.85, 19 * sparkPeak, sparkPeak * 0.85);
+        drawSparkStar(bgCtx, cx, cy + rInner * 0.85, 16 * sparkPeak, sparkPeak * 0.80);
+        const rippleU = clamp((sec - 0.94) / 0.76, 0, 1);
+        bgCtx.save();
+        bgCtx.strokeStyle = 'rgba(196, 154, 85, ' + (0.46 * (1 - rippleU)).toFixed(2) + ')';
+        bgCtx.lineWidth = 1.5;
+        bgCtx.beginPath();
+        bgCtx.arc(cx, cy, lerp(rInner * 0.8, rInner * 3.4, easeOutCubic(rippleU)), 0, Math.PI * 2);
+        bgCtx.stroke();
+        bgCtx.restore();
+      }
+
+      // Orbiting jewel glints riding around the growing merged ring
+      if (sec > 1.48) {
+        const orbitFade = smoothstep(1.48, 2.05, sec);
+        for (let k = 0; k < 4; k++) {
+          const ang = sec * (k % 2 === 0 ? 0.44 : -0.34) + k * (Math.PI * 0.5);
+          const starSize = (k % 2 === 0 ? 10 : 7.5) * (0.5 + 0.5 * grow);
+          const starCol = k % 2 === 0 ? '#fff6cf' : '#f8d7be';
+          drawSparkStar(bgCtx, cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, starSize, orbitFade * 0.92, starCol);
+        }
+      }
+
+      // Outer ambient golden stardust
+      for (let i = 0; i < SPARK_SEEDS.length; i++) {
+        const s = SPARK_SEEDS[i];
+        const ang = s.phase + sec * 0.16;
+        const dist = Math.min(w * 0.40, 278) + (i % 4) * 26;
+        const mx = cx + Math.cos(ang) * dist;
+        const my = cy + Math.sin(ang) * (dist * 0.76);
+        bgCtx.fillStyle = 'rgba(196, 154, 85, ' + (0.34 * smoothstep(0.6, 1.8, sec)).toFixed(2) + ')';
+        bgCtx.beginPath();
+        bgCtx.arc(mx, my, s.size, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+
+      // Reveal logo & brand inside the growing merged ring
+      const logoReveal = easeOutCubic(clamp((grow - 0.12) / 0.74, 0, 1));
+      const cardIn = easeOutCubic((sec - 1.54) / 0.78);
+      revealCard.style.opacity = smoothstep(1.50, 1.98, sec).toFixed(3);
+      revealCard.style.transform = sec <= 2.40
+        ? 'translate3d(0, ' + lerp(8, 0, cardIn).toFixed(2) + 'px, 0) scale(' + lerp(0.86, 1, cardIn).toFixed(4) + ')'
+        : 'translate3d(0, 0, 0)';
+
+      setCardTypography(
+        smoothstep(1.74, 2.12, sec),
+        smoothstep(0.08, 0.72, grow),
+        lerp(0.32, 1.0, logoReveal),
+        smoothstep(1.78, 2.18, sec),
+        smoothstep(1.88, 2.28, sec),
+        smoothstep(1.98, 2.38, sec)
+      );
+    }
+
+    function tick(now) {
+      if (!lastTs) lastTs = now;
+      const dt = Math.min(now - lastTs, 120);
+      lastTs = now;
+
+      if (!paused && !done) {
+        elapsedMs += dt;
+        const effectiveMs = IS_EMBED ? (elapsedMs % TOTAL_MS) : elapsedMs;
+        renderFrame(effectiveMs);
+        if (!IS_EMBED && elapsedMs >= TOTAL_MS) {
+          finishLoader();
+          return;
+        }
+      }
+      if (!done && !paused) rafId = requestAnimationFrame(tick);
+    }
+
+    function finishLoader() {
+      if (IS_EMBED || done) return;
+      done = true;
+      cancelAnimationFrame(rafId);
+      progressBar.style.transform = 'scaleX(1)';
+      timerLabel.textContent = '5.0s / 5.0s';
+      loaderEl.classList.add('is-done');
+      ctrlBar.classList.add('is-hidden');
+      siteMain.removeAttribute('inert');
+    }
+
+    function replayLoader() {
+      cancelAnimationFrame(rafId);
+      done = false;
+      paused = false;
+      pauseBtn.textContent = 'Pause';
+      loaderEl.classList.remove('is-done');
+      if (!IS_EMBED) ctrlBar.classList.remove('is-hidden');
+      siteMain.setAttribute('inert', '');
+      elapsedMs = reducedMotion ? 2600 : 0;
+      lastTs = 0;
+      resize();
+      renderFrame(elapsedMs);
+      if (!reducedMotion) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    pauseBtn.addEventListener('click', () => {
+      if (done) return;
+      paused = !paused;
+      pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+      if (!paused) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !done && !IS_EMBED) finishLoader();
+    });
+
+    window.__scrubTo = function (ms) {
+      cancelAnimationFrame(rafId);
+      done = false;
+      paused = true;
+      pauseBtn.textContent = 'Resume';
+      loaderEl.classList.remove('is-done');
+      if (!IS_EMBED) ctrlBar.classList.remove('is-hidden');
+      elapsedMs = clamp(ms, 0, TOTAL_MS);
+      resize();
+      renderFrame(elapsedMs);
+    };
+
+    window.finishLoader = finishLoader;
+    window.replayLoader = replayLoader;
+
+    replayLoader();
+  </script>
+</body>
+
+</html>

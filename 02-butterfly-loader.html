@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Patrika Studio — Butterfly Preloader</title>
+  <style>
+    :root {
+      --forest: #104030;
+      --forest-deep: #072c21;
+      --burgundy: #701020;
+      --gold: #c49a55;
+      --gold-bright: #f0d79a;
+      --ivory: #faf7f0;
+      --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+      --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      font-family: var(--serif);
+      color: var(--forest);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 28px 20px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 30%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%);
+    }
+
+    .site-box {
+      max-width: 520px;
+      padding: clamp(24px, 4vw, 38px);
+      background: rgba(255, 253, 248, 0.94);
+      border: 1px solid rgba(196, 154, 85, 0.48);
+      border-radius: 18px;
+      box-shadow: 0 22px 58px rgba(16, 64, 48, 0.08);
+    }
+
+    .site-box h1 {
+      margin: 0 0 10px;
+      font: 600 clamp(24px, 4vw, 34px) / 1.2 var(--serif);
+      color: var(--forest);
+    }
+
+    .site-box p {
+      margin: 0 0 20px;
+      font: 400 14px / 1.55 var(--sans);
+      color: #555;
+    }
+
+    .btn-pill {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: var(--forest);
+      color: #ead098;
+      font: 600 11px / 1 var(--sans);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 42%, #fffefb 0%, #f9f4e8 54%, #efe5d1 100%);
+      overflow: hidden;
+      transition: opacity 0.48s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.48s;
+    }
+
+    #loader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.20;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.15'/%3E%3C/svg%3E");
+    }
+
+    .outer-frame {
+      position: absolute;
+      inset: clamp(12px, 2.8vw, 24px);
+      z-index: 1;
+      border: 1px solid rgba(196, 154, 85, 0.32);
+      pointer-events: none;
+    }
+
+    .outer-frame span {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border: 0 solid var(--gold);
+    }
+
+    .outer-frame .tl {
+      top: -1px;
+      left: -1px;
+      border-top-width: 1.5px;
+      border-left-width: 1.5px;
+    }
+
+    .outer-frame .tr {
+      top: -1px;
+      right: -1px;
+      border-top-width: 1.5px;
+      border-right-width: 1.5px;
+    }
+
+    .outer-frame .bl {
+      bottom: -1px;
+      left: -1px;
+      border-bottom-width: 1.5px;
+      border-left-width: 1.5px;
+    }
+
+    .outer-frame .br {
+      bottom: -1px;
+      right: -1px;
+      border-bottom-width: 1.5px;
+      border-right-width: 1.5px;
+    }
+
+    #sceneCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .stage-panel {
+      position: relative;
+      z-index: 2;
+      width: min(86vw, 420px);
+      padding: clamp(26px, 4vw, 34px) clamp(22px, 4vw, 30px) clamp(22px, 3.4vw, 28px);
+      text-align: center;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 253, 248, 0.94) 0%, rgba(255, 252, 244, 0.84) 70%, rgba(255, 251, 240, 0) 100%);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .crest-badge {
+      position: relative;
+      overflow: hidden;
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 14px;
+      padding: 9px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #17523e, var(--forest-deep));
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 12px 28px rgba(16, 64, 48, 0.20);
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .crest-sheen {
+      position: absolute;
+      inset: 0;
+      width: 65%;
+      background: linear-gradient(108deg, transparent 10%, rgba(255, 232, 165, 0.54) 50%, transparent 90%);
+      transform: translate3d(-160%, 0, 0);
+      pointer-events: none;
+    }
+
+    .crest-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand {
+      margin: 0;
+      font: 600 clamp(21px, 4.4vw, 28px) / 1.12 var(--serif);
+      letter-spacing: 0.2em;
+      padding-left: 0.2em;
+      color: var(--forest);
+      opacity: 0;
+    }
+
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 132px;
+      margin: 11px auto 10px;
+      opacity: 0;
+    }
+
+    .ornament-rule span {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .ornament-rule i {
+      width: 5px;
+      height: 5px;
+      background: var(--burgundy);
+      transform: rotate(45deg);
+    }
+
+    .tagline {
+      margin: 0 0 4px;
+      font: italic 500 clamp(14px, 2.5vw, 16px) / 1.3 var(--serif);
+      color: var(--forest);
+      opacity: 0;
+    }
+
+    .caption {
+      margin: 0 0 15px;
+      font: 600 9.5px / 1.35 var(--sans);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      opacity: 0;
+    }
+
+    .rule-bar {
+      width: min(168px, 64%);
+      height: 2px;
+      margin: 0 auto;
+      border-radius: 999px;
+      background: rgba(196, 154, 85, 0.24);
+      overflow: hidden;
+    }
+
+    .rule-fill {
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--gold), var(--forest), var(--gold));
+    }
+
+    .preview-controls {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 9995;
+      display: flex;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(196, 154, 85, 0.55);
+      background: rgba(255, 253, 248, 0.92);
+      color: var(--forest);
+      font: 600 11px / 1 var(--sans);
+      cursor: pointer;
+    }
+
+    body.is-embed main,
+    body.is-embed .preview-controls {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #loader {
+        transition: none !important;
+      }
+
+      .rule-fill {
+        transform: scaleX(1) !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main id="siteMain" inert>
+    <div class="site-box">
+      <h1>Patrika Studio</h1>
+      <p>Butterfly preloader completed cleanly — drop this standalone HTML file into any wedding celebration page.</p>
+      <button class="btn-pill" type="button" onclick="replay()">Replay Loader</button>
+    </div>
+  </main>
+
+  <div id="loader" role="status" aria-label="Patrika Studio — Butterfly loading">
+    <div class="paper-grain" aria-hidden="true"></div>
+    <div class="outer-frame" aria-hidden="true">
+      <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+    </div>
+
+    <div class="stage-panel" id="stagePanel">
+      <div class="crest-badge" id="crestBadge">
+        <img
+          src="data:image/png;base64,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"
+          alt="PS" />
+        <div class="crest-sheen" id="crestSheen"></div>
+      </div>
+      <h2 class="brand" id="brandEl">PATRIKA STUDIO</h2>
+      <div class="ornament-rule" id="ruleEl" aria-hidden="true"><span></span><i></i><span></span></div>
+      <p class="tagline" id="taglineEl">Where Every Celebration Begins</p>
+      <p class="caption" id="captionEl">Gilded in Every Detail</p>
+      <div class="rule-bar" aria-hidden="true">
+        <div class="rule-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <canvas id="sceneCanvas" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="preview-controls" id="ctrlBar">
+    <button class="mini-btn" type="button" onclick="replay()">Replay</button>
+    <button class="mini-btn" type="button" onclick="dismiss()">Enter Site</button>
+  </div>
+
+  <script>
+    const IS_EMBED = new URLSearchParams(location.search).has('embed') || window.self !== window.top;
+    if (IS_EMBED) document.body.classList.add('is-embed');
+
+    const TOTAL_MS = 2800;
+    const CYCLE_MS = 3800;
+    const loader = document.getElementById('loader');
+    const siteMain = document.getElementById('siteMain');
+    const progressBar = document.getElementById('progressBar');
+    const ctrlBar = document.getElementById('ctrlBar');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const stagePanel = document.getElementById('stagePanel');
+    const crestBadge = document.getElementById('crestBadge');
+    const crestSheen = document.getElementById('crestSheen');
+    const brandEl = document.getElementById('brandEl');
+    const ruleEl = document.getElementById('ruleEl');
+    const taglineEl = document.getElementById('taglineEl');
+    const captionEl = document.getElementById('captionEl');
+
+    const canvas = document.getElementById('sceneCanvas');
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, dpr = 1;
+    function fit() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    }
+    window.addEventListener('resize', fit);
+    fit();
+
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function smoothstep(e0, e1, x) {
+      const t = clamp01((x - e0) / (e1 - e0));
+      return t * t * (3 - 2 * t);
+    }
+    function easeOutCubic(t) {
+      const u = clamp01(t);
+      return 1 - Math.pow(1 - u, 3);
+    }
+    function lerpAngle(a, b, t) {
+      let d = (b - a + Math.PI) % (Math.PI * 2);
+      if (d < 0) d += Math.PI * 2;
+      return a + (d - Math.PI) * t;
+    }
+    function cubicBezierPt(p0, p1, p2, p3, t) {
+      const u = 1 - t, tt = t * t, uu = u * u;
+      return [
+        uu * u * p0[0] + 3 * uu * t * p1[0] + 3 * u * tt * p2[0] + tt * t * p3[0],
+        uu * u * p0[1] + 3 * uu * t * p1[1] + 3 * u * tt * p2[1] + tt * t * p3[1]
+      ];
+    }
+    function cubicBezierDeriv(p0, p1, p2, p3, t) {
+      const u = 1 - t;
+      return [
+        3 * u * u * (p1[0] - p0[0]) + 6 * u * t * (p2[0] - p1[0]) + 3 * t * t * (p3[0] - p2[0]),
+        3 * u * u * (p1[1] - p0[1]) + 6 * u * t * (p2[1] - p1[1]) + 3 * t * t * (p3[1] - p2[1])
+      ];
+    }
+
+    // Subtle floating gold dust motes
+    const motes = Array.from({ length: 24 }, (_, i) => ({
+      rx: ((i * 37 + 17) % 100) / 100,
+      ry: ((i * 59 + 11) % 100) / 100,
+      vy: 0.032 + (i % 4) * 0.012,
+      r: 1.1 + (i % 3) * 0.7,
+      p: i * 0.85
+    }));
+
+    function drawDust(sec) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      for (const m of motes) {
+        const x = (m.rx + Math.sin(sec * 1.4 + m.p) * 0.022) * w;
+        const y = ((m.ry - sec * m.vy + 10) % 1) * h;
+        const a = 0.22 + 0.26 * (0.5 + 0.5 * Math.sin(sec * 2.8 + m.p));
+        ctx.fillStyle = 'rgba(196, 154, 85, ' + a.toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(x, y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Photorealistic organic butterfly with scalloped wing margins, chitin venation, marginal pearl spots & segmented body
+    function drawLuxuryButterfly(cx, cy, sz, flapPhase, headingRad, bankTilt, alpha, blushTone) {
+      if (alpha <= 0.01) return;
+      const raw = Math.sin(flapPhase);
+      const shaped = Math.sin(flapPhase + 0.16 * raw);
+      const openness = 0.56 + 0.44 * (0.5 + 0.5 * shaped);
+      const scaleL = Math.max(0.46, openness - bankTilt * 0.14);
+      const scaleR = Math.max(0.46, openness + bankTilt * 0.14);
+      const dihedL = (1 - scaleL) * 0.14;
+      const dihedR = (1 - scaleR) * 0.14;
+      const heave = -raw * sz * 0.024;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(cx, cy + heave);
+      ctx.rotate(headingRad);
+
+      const drawRealWingSide = (dir, sc, dihed) => {
+        ctx.save();
+        ctx.transform(dir * sc, dihed * dir, 0, 0.94 + 0.06 * sc, 0, 0);
+
+        // Soft directional paper shadow beneath wing
+        ctx.shadowColor = 'rgba(24, 18, 12, 0.22)';
+        ctx.shadowBlur = 11;
+        ctx.shadowOffsetX = dir * 2;
+        ctx.shadowOffsetY = 6;
+
+        // 1. Forewing (organic falcate tip + subtly scalloped outer margin)
+        const fg = ctx.createRadialGradient(sz * 0.10, -sz * 0.08, sz * 0.04, sz * 0.46, -sz * 0.24, sz * 0.78);
+        if (blushTone) {
+          fg.addColorStop(0, '#5a222b');
+          fg.addColorStop(0.22, '#c87d84');
+          fg.addColorStop(0.56, '#efd2cc');
+          fg.addColorStop(0.80, '#a85a62');
+          fg.addColorStop(1, '#2d1a1c');
+        } else {
+          fg.addColorStop(0, '#4a3319');
+          fg.addColorStop(0.20, '#c8923e');
+          fg.addColorStop(0.56, '#f6e4b8');
+          fg.addColorStop(0.80, '#b57b2e');
+          fg.addColorStop(1, '#261b12');
+        }
+
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.moveTo(0, -sz * 0.05);
+        ctx.bezierCurveTo(sz * 0.20, -sz * 0.36, sz * 0.56, -sz * 0.58, sz * 0.86, -sz * 0.46);
+        ctx.bezierCurveTo(sz * 0.92, -sz * 0.42, sz * 0.89, -sz * 0.30, sz * 0.82, -sz * 0.22);
+        ctx.quadraticCurveTo(sz * 0.83, -sz * 0.15, sz * 0.75, -sz * 0.09);
+        ctx.quadraticCurveTo(sz * 0.75, -sz * 0.01, sz * 0.66, sz * 0.04);
+        ctx.bezierCurveTo(sz * 0.48, sz * 0.12, sz * 0.20, sz * 0.10, 0, sz * 0.05);
+        ctx.closePath();
+        ctx.fill();
+
+        // 2. Hindwing (organic scalloped edge + delicate swallowtail lobe)
+        const hg = ctx.createRadialGradient(sz * 0.08, sz * 0.12, sz * 0.03, sz * 0.34, sz * 0.28, sz * 0.58);
+        if (blushTone) {
+          hg.addColorStop(0, '#4e1e26');
+          hg.addColorStop(0.28, '#be737a');
+          hg.addColorStop(0.62, '#ecd0ca');
+          hg.addColorStop(0.84, '#924b53');
+          hg.addColorStop(1, '#2a181a');
+        } else {
+          hg.addColorStop(0, '#3f2b14');
+          hg.addColorStop(0.26, '#bf8937');
+          hg.addColorStop(0.62, '#f3dfb0');
+          hg.addColorStop(0.84, '#9f6924');
+          hg.addColorStop(1, '#241910');
+        }
+
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.moveTo(0, sz * 0.04);
+        ctx.bezierCurveTo(sz * 0.26, sz * 0.05, sz * 0.56, sz * 0.12, sz * 0.62, sz * 0.28);
+        ctx.quadraticCurveTo(sz * 0.59, sz * 0.36, sz * 0.50, sz * 0.39);
+        ctx.quadraticCurveTo(sz * 0.54, sz * 0.52, sz * 0.46, sz * 0.62);
+        ctx.quadraticCurveTo(sz * 0.38, sz * 0.53, sz * 0.34, sz * 0.48);
+        ctx.quadraticCurveTo(sz * 0.24, sz * 0.54, sz * 0.16, sz * 0.46);
+        ctx.bezierCurveTo(sz * 0.07, sz * 0.38, sz * 0.02, sz * 0.26, 0, sz * 0.16);
+        ctx.closePath();
+        ctx.fill();
+
+        // Turn off shadow for fine internal chitin venation & spots
+        ctx.shadowColor = 'transparent';
+
+        // 3. Organic dark chitin wing veins (forewing + hindwing)
+        ctx.strokeStyle = blushTone ? 'rgba(48, 20, 24, 0.58)' : 'rgba(42, 28, 16, 0.58)';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = Math.max(0.65, sz * 0.013);
+        ctx.beginPath();
+        // Forewing discal cell + branching veins
+        ctx.moveTo(sz * 0.03, -sz * 0.02);
+        ctx.quadraticCurveTo(sz * 0.24, -sz * 0.16, sz * 0.44, -sz * 0.22);
+        ctx.lineTo(sz * 0.78, -sz * 0.41);
+        ctx.moveTo(sz * 0.44, -sz * 0.22);
+        ctx.quadraticCurveTo(sz * 0.60, -sz * 0.24, sz * 0.80, -sz * 0.24);
+        ctx.moveTo(sz * 0.38, -sz * 0.14);
+        ctx.quadraticCurveTo(sz * 0.56, -sz * 0.12, sz * 0.73, -sz * 0.10);
+        ctx.moveTo(sz * 0.04, sz * 0.01);
+        ctx.quadraticCurveTo(sz * 0.32, sz * 0.01, sz * 0.64, sz * 0.02);
+        // Hindwing veins
+        ctx.moveTo(sz * 0.03, sz * 0.07);
+        ctx.quadraticCurveTo(sz * 0.28, sz * 0.14, sz * 0.54, sz * 0.26);
+        ctx.moveTo(sz * 0.04, sz * 0.10);
+        ctx.quadraticCurveTo(sz * 0.24, sz * 0.26, sz * 0.44, sz * 0.53);
+        ctx.moveTo(sz * 0.03, sz * 0.13);
+        ctx.quadraticCurveTo(sz * 0.14, sz * 0.30, sz * 0.20, sz * 0.44);
+        ctx.stroke();
+
+        // 4. Pearl-cream submarginal wing spots along dark outer border
+        ctx.fillStyle = 'rgba(255, 250, 236, 0.86)';
+        const spots = [
+          [0.80, -0.37, 0.020], [0.76, -0.26, 0.022], [0.71, -0.15, 0.022], [0.64, -0.04, 0.020],
+          [0.54, 0.24, 0.018], [0.47, 0.34, 0.019], [0.32, 0.43, 0.018], [0.19, 0.41, 0.016]
+        ];
+        for (const [sx, sy, sr] of spots) {
+          ctx.beginPath();
+          ctx.ellipse(sz * sx, sz * sy, sz * sr * 1.15, sz * sr * 0.82, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. Subtle warm sunlit iridescent sheen on upper wing
+        const sheen = ctx.createLinearGradient(0, -sz * 0.4, sz * 0.7, sz * 0.2);
+        sheen.addColorStop(0, 'rgba(255, 248, 224, 0.24)');
+        sheen.addColorStop(0.5, 'rgba(255, 240, 200, 0.06)');
+        sheen.addColorStop(1, 'rgba(255, 240, 200, 0)');
+        ctx.fillStyle = sheen;
+        ctx.beginPath();
+        ctx.ellipse(sz * 0.34, -sz * 0.14, sz * 0.34, sz * 0.18, -0.32, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      };
+
+      drawRealWingSide(-1, scaleL, dihedL);
+      drawRealWingSide(1, scaleR, dihedR);
+
+      // Realistic fuzzy thorax, head with eyes, segmented abdomen & clubbed antennae
+      ctx.shadowColor = 'rgba(24, 18, 12, 0.22)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 3;
+
+      const bodyGrad = ctx.createLinearGradient(-sz * 0.04, 0, sz * 0.04, 0);
+      bodyGrad.addColorStop(0, '#1f1814');
+      bodyGrad.addColorStop(0.45, '#4b3b30');
+      bodyGrad.addColorStop(1, '#18120e');
+
+      // Abdomen (tapered, subtly segmented)
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, sz * 0.13, sz * 0.032, sz * 0.15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Thorax
+      ctx.beginPath();
+      ctx.ellipse(0, -sz * 0.04, sz * 0.042, sz * 0.085, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head & compound eyes
+      ctx.beginPath();
+      ctx.arc(0, -sz * 0.14, sz * 0.028, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.shadowColor = 'transparent';
+      // Fine abdomen segment rings
+      ctx.strokeStyle = 'rgba(232, 206, 158, 0.28)';
+      ctx.lineWidth = Math.max(0.5, sz * 0.008);
+      for (let s = 0.06; s <= 0.22; s += 0.04) {
+        ctx.beginPath();
+        ctx.moveTo(-sz * 0.024, sz * s);
+        ctx.quadraticCurveTo(0, sz * (s + 0.012), sz * 0.024, sz * s);
+        ctx.stroke();
+      }
+
+      // Clubbed antennae
+      ctx.strokeStyle = '#241b15';
+      ctx.lineWidth = Math.max(0.75, sz * 0.011);
+      ctx.beginPath();
+      ctx.moveTo(-sz * 0.012, -sz * 0.16);
+      ctx.quadraticCurveTo(-sz * 0.08, -sz * 0.30, -sz * 0.15, -sz * 0.34);
+      ctx.moveTo(sz * 0.012, -sz * 0.16);
+      ctx.quadraticCurveTo(sz * 0.08, -sz * 0.30, sz * 0.15, -sz * 0.34);
+      ctx.stroke();
+
+      ctx.fillStyle = '#3a2b20';
+      ctx.beginPath();
+      ctx.ellipse(-sz * 0.155, -sz * 0.342, sz * 0.016, sz * 0.010, -0.5, 0, Math.PI * 2);
+      ctx.ellipse(sz * 0.155, -sz * 0.342, sz * 0.016, sz * 0.010, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawStardustTrail(p0, p1, p2, p3, uNow, sec, seed, rgb) {
+      for (let i = 0; i < 16; i++) {
+        const lag = 0.018 + i * 0.038;
+        const ut = uNow - lag;
+        if (ut <= 0.02 || ut >= 0.99) continue;
+        const age = lag * 1.3 + Math.max(0, sec - 1.3) * 0.72;
+        const fade = smoothstep(0.02, 0.14, ut) * Math.max(0, 1 - age / 1.35);
+        if (fade <= 0.02) continue;
+        const pt = cubicBezierPt(p0, p1, p2, p3, ut);
+        const sx = pt[0] + Math.sin(seed * 7 + i * 1.8 + sec * 2.2) * (4 + i * 0.7);
+        const sy = pt[1] - age * 6 + Math.cos(seed * 5 + i * 2.1 + sec * 1.7) * (3 + i * 0.5);
+        const r = Math.max(0.7, (2.3 - i * 0.1) * fade);
+        ctx.fillStyle = 'rgba(' + rgb + ', ' + (fade * 0.65).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function wrapUnit(u) {
+      const s = 1.16;
+      return (((u % s) + s) % s) - 0.08;
+    }
+
+    function centerClearAlpha(fx, fy) {
+      const rx = Math.max(w * 0.22, Math.min(w * 0.44, 235));
+      const ry = (stagePanel ? Math.max(stagePanel.offsetHeight, 260) : 280) * 0.54;
+      const dx = (fx - w * 0.5) / rx;
+      const dy = (fy - h * 0.5) / ry;
+      return smoothstep(0.88, 1.24, Math.hypot(dx, dy));
+    }
+
+    function edgeClearAlpha(fx, fy) {
+      const mx = Math.max(24, w * 0.04);
+      const my = Math.max(24, h * 0.04);
+      return Math.min(smoothstep(-w * 0.06, mx, fx), smoothstep(w * 1.06, w - mx, fx))
+        * Math.min(smoothstep(-24, my, fy), smoothstep(h + 24, h - my, fy));
+    }
+
+    // 10 small ambient butterflies with independent random paths, speeds & unsynchronized wingbeats
+    const MINI_FLOCK = Array.from({ length: 10 }, (_, i) => {
+      const r1 = Math.sin(i * 12.9898 + 4.14) * 43758.5453;
+      const r2 = Math.sin(i * 78.233 + 1.73) * 28411.9137;
+      const r3 = Math.sin(i * 39.425 + 9.21) * 19283.4712;
+      const f1 = r1 - Math.floor(r1);
+      const f2 = r2 - Math.floor(r2);
+      const f3 = r3 - Math.floor(r3);
+      const ang = f1 * Math.PI * 2;
+      const spd = 0.032 + f2 * 0.036;
+      return {
+        x0: (i % 2 === 0 ? 0.08 + f1 * 0.24 : 0.68 + f1 * 0.24),
+        y0: 0.10 + f2 * 0.80,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd * 0.72 - 0.010,
+        wx1: 0.7 + f1 * 1.1,
+        wx2: 1.3 + f3 * 1.2,
+        wy1: 0.9 + f2 * 1.1,
+        wy2: 1.6 + f1 * 1.0,
+        px: f1 * Math.PI * 2,
+        py: f2 * Math.PI * 2,
+        sz: 21 + f3 * 13,
+        flapSpd: 9.4 + f2 * 6.4,
+        flapPhase: f3 * Math.PI * 2,
+        alpha: 0.40 + f1 * 0.26,
+        blush: i % 2 === 1
+      };
+    });
+
+    function sampleMini(b, t) {
+      return [
+        b.x0 + t * b.vx + Math.sin(t * b.wx1 + b.px) * 0.038 + Math.cos(t * b.wx2 + b.py) * 0.020,
+        b.y0 + t * b.vy + Math.sin(t * b.wy1 + b.py) * 0.034 + Math.cos(t * b.wy2 + b.px) * 0.018
+      ];
+    }
+
+    function renderSec(sec) {
+      drawDust(sec);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const panelW = stagePanel ? stagePanel.offsetWidth : Math.min(w * 0.86, 420);
+      const panelH = stagePanel ? stagePanel.offsetHeight : 250;
+      const szHero = clamp(Math.min(w, h) * 0.13, 56, 84);
+      const mobScale = w < 540 ? 0.84 : 1;
+
+      // Render small random ambient butterflies across the screen (unsynchronized)
+      const miniFade = smoothstep(0.08, 0.75, sec);
+      for (const b of MINI_FLOCK) {
+        const cur = sampleMini(b, sec);
+        const nxt = sampleMini(b, sec + 0.03);
+        const bx = wrapUnit(cur[0]) * w;
+        const by = wrapUnit(cur[1]) * h;
+        const a = b.alpha * miniFade * centerClearAlpha(bx, by) * edgeClearAlpha(bx, by);
+        if (a <= 0.02) continue;
+        const heading = Math.atan2((nxt[1] - cur[1]) * h, (nxt[0] - cur[0]) * w) + Math.PI * 0.5;
+        const flap = sec * b.flapSpd + b.flapPhase + Math.sin(sec * 2.1 + b.px) * 0.8;
+        drawLuxuryButterfly(bx, by, b.sz * mobScale, flap, heading, Math.sin(sec * 2.3 + b.py) * 0.25, a, b.blush);
+      }
+
+      // 1. Gilded Gold-Pearl Butterfly: sweeps from lower-left in an S-arc to upper-right of the card
+      const endX1 = Math.min(w - 52, cx + panelW * 0.44);
+      const endY1 = Math.max(54, cy - panelH * 0.42);
+      const p1_0 = [-w * 0.06, h * 0.76];
+      const p1_1 = [cx - panelW * 0.52, cy + 44];
+      const p1_2 = [cx + panelW * 0.06, cy - panelH * 0.58];
+      const p1_3 = [endX1, endY1];
+      const t1 = clamp01(sec / 1.32);
+      const u1 = easeOutCubic(t1);
+      const rest1 = smoothstep(0.72, 1.0, t1);
+      const orb1 = Math.max(0, sec - 1.56);
+      const orbBlend1 = smoothstep(1.56, 2.24, sec);
+      const pt1 = cubicBezierPt(p1_0, p1_1, p1_2, p1_3, u1);
+      const drv1 = cubicBezierDeriv(p1_0, p1_1, p1_2, p1_3, Math.min(u1, 0.96));
+      const orbRx1 = Math.min(w * 0.16, 86);
+      const orbRy1 = Math.min(h * 0.14, 54);
+      // Organic multi-harmonic wandering flutter + bursty climb/glide cadence
+      const ox1 = (Math.sin(orb1 * 1.15) * 0.65 + Math.sin(orb1 * 0.67 + 0.5) * 0.35) * orbRx1;
+      const oy1 = (Math.sin(orb1 * 1.85) * 0.60 - Math.cos(orb1 * 0.92) * 0.40) * orbRy1;
+      const ovx1 = (Math.cos(orb1 * 1.15) * 0.75 + Math.cos(orb1 * 0.67 + 0.5) * 0.23) * orbRx1;
+      const ovy1 = (Math.cos(orb1 * 1.85) * 1.11 + Math.sin(orb1 * 0.92) * 0.37) * orbRy1;
+      const headFly1 = Math.atan2(drv1[1], drv1[0]) + Math.PI * 0.5;
+      const headOrb1 = Math.atan2(ovy1, ovx1) + Math.PI * 0.5;
+      const head1 = lerpAngle(lerpAngle(headFly1, -0.52 + Math.sin(sec * 1.9) * 0.05, rest1), headOrb1, orbBlend1);
+      const flap1 = lerp(lerp(sec * 11.5, sec * 5.2 + 2.1, rest1), sec * 9.8 + Math.sin(sec * 2.4) * 1.4 + 2.1, orbBlend1);
+      drawStardustTrail(p1_0, p1_1, p1_2, p1_3, u1, sec, 1, '196, 154, 85');
+      drawLuxuryButterfly(
+        pt1[0] + rest1 * (1 - orbBlend1) * Math.sin(sec * 1.8) * 3 + orbBlend1 * ox1,
+        pt1[1] + rest1 * (1 - orbBlend1) * Math.cos(sec * 2.6) * 2.5 + orbBlend1 * oy1,
+        szHero,
+        flap1,
+        head1,
+        (1 - rest1) * 0.30 + orbBlend1 * Math.sin(orb1 * 1.9) * 0.22,
+        smoothstep(0.0, 0.22, sec),
+        false
+      );
+
+      // 2. Rose-Champagne Companion: sweeps from upper-right in a counter-arc to lower-left of the card
+      const endX2 = Math.max(52, cx - panelW * 0.44);
+      const endY2 = Math.min(h - 54, cy + panelH * 0.38);
+      const p2_0 = [w * 1.06, h * 0.22];
+      const p2_1 = [cx + panelW * 0.48, cy - 52];
+      const p2_2 = [cx - panelW * 0.14, cy + panelH * 0.54];
+      const p2_3 = [endX2, endY2];
+      const t2 = clamp01((sec - 0.12) / 1.34);
+      const u2 = easeOutCubic(t2);
+      const rest2 = smoothstep(0.72, 1.0, t2);
+      const orb2 = Math.max(0, sec - 1.68);
+      const orbBlend2 = smoothstep(1.68, 2.36, sec);
+      const pt2 = cubicBezierPt(p2_0, p2_1, p2_2, p2_3, u2);
+      const drv2 = cubicBezierDeriv(p2_0, p2_1, p2_2, p2_3, Math.min(u2, 0.96));
+      const ox2 = (-Math.sin(orb2 * 1.02 + 0.7) * 0.62 + Math.cos(orb2 * 0.59 + 1.2) * 0.38) * orbRx1;
+      const oy2 = (-Math.sin(orb2 * 1.72 + 0.4) * 0.60 + Math.cos(orb2 * 0.84 + 0.8) * 0.40) * orbRy1;
+      const ovx2 = (-Math.cos(orb2 * 1.02 + 0.7) * 0.63 - Math.sin(orb2 * 0.59 + 1.2) * 0.22) * orbRx1;
+      const ovy2 = (-Math.cos(orb2 * 1.72 + 0.4) * 1.03 - Math.sin(orb2 * 0.84 + 0.8) * 0.34) * orbRy1;
+      const headFly2 = Math.atan2(drv2[1], drv2[0]) + Math.PI * 0.5;
+      const headOrb2 = Math.atan2(ovy2, ovx2) + Math.PI * 0.5;
+      const head2 = lerpAngle(lerpAngle(headFly2, 0.58 + Math.cos(sec * 1.7) * 0.05, rest2), headOrb2, orbBlend2);
+      const flap2 = lerp(lerp(sec * 12.2 + 1.4, sec * 5.4 + 3.6, rest2), sec * 10.4 + Math.cos(sec * 2.1 + 0.8) * 1.4 + 3.6, orbBlend2);
+      drawStardustTrail(p2_0, p2_1, p2_2, p2_3, u2, sec, 2, '204, 142, 152');
+      drawLuxuryButterfly(
+        pt2[0] + rest2 * (1 - orbBlend2) * Math.cos(sec * 1.7) * 2.8 + orbBlend2 * ox2,
+        pt2[1] + rest2 * (1 - orbBlend2) * Math.sin(sec * 2.4) * 2.4 + orbBlend2 * oy2,
+        szHero * 0.84,
+        flap2,
+        head2,
+        (1 - rest2) * -0.28 + orbBlend2 * Math.cos(orb2 * 1.8) * 0.22,
+        smoothstep(0.10, 0.34, sec),
+        true
+      );
+
+      // Reveal Patrika Studio lockup cleanly inside the golden stardust weave
+      const revealU = easeOutCubic(clamp01((sec - 0.52) / 0.72));
+      stagePanel.style.opacity = smoothstep(0.48, 0.96, sec).toFixed(3);
+      stagePanel.style.transform = 'translate3d(0, ' + lerp(10, 0, revealU).toFixed(2) + 'px, 0) scale(' + lerp(0.95, 1, revealU).toFixed(4) + ')';
+      crestBadge.style.opacity = smoothstep(0.52, 0.90, sec).toFixed(3);
+      brandEl.style.opacity = smoothstep(0.64, 1.02, sec).toFixed(3);
+      ruleEl.style.opacity = smoothstep(0.72, 1.10, sec).toFixed(3);
+      taglineEl.style.opacity = smoothstep(0.80, 1.20, sec).toFixed(3);
+      captionEl.style.opacity = smoothstep(0.88, 1.28, sec).toFixed(3);
+
+      const sheenU = clamp01((sec - 1.14) / 0.65);
+      crestSheen.style.transform = 'translate3d(' + lerp(-140, 220, sheenU).toFixed(1) + '%, 0, 0)';
+    }
+
+    let done = false;
+    let rafId = 0;
+    let lastTs = 0;
+    let elapsed = 0;
+
+    function dismiss() {
+      if (IS_EMBED || done) return;
+      done = true;
+      cancelAnimationFrame(rafId);
+      progressBar.style.transform = 'scaleX(1)';
+      loader.classList.add('is-done');
+      ctrlBar.style.display = 'none';
+      siteMain.removeAttribute('inert');
+    }
+
+    function replay() {
+      cancelAnimationFrame(rafId);
+      done = false;
+      lastTs = 0;
+      elapsed = 0;
+      progressBar.style.transform = 'scaleX(0)';
+      loader.classList.remove('is-done');
+      if (!IS_EMBED) ctrlBar.style.display = 'flex';
+      siteMain.setAttribute('inert', '');
+      if (!reducedMotion) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        renderSec(1.75);
+      }
+    }
+
+    function loop(now) {
+      if (!lastTs) lastTs = now;
+      const dt = Math.min(Math.max(now - lastTs, 0), 120);
+      lastTs = now;
+      elapsed += dt;
+      const sec = elapsed / 1000;
+      const prog = IS_EMBED ? ((elapsed % TOTAL_MS) / TOTAL_MS) : clamp01(elapsed / TOTAL_MS);
+      progressBar.style.transform = 'scaleX(' + prog.toFixed(4) + ')';
+      renderSec(sec);
+
+      if (!IS_EMBED && elapsed >= TOTAL_MS) {
+        dismiss();
+        return;
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !IS_EMBED) dismiss();
+    });
+
+    if (!reducedMotion) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      renderSec(1.75);
+    }
+  </script>
+</body>
+
+</html>

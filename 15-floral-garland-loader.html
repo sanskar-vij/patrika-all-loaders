@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patrika Studio — Marigold &amp; Jasmine Garland Loader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Lora:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root { --cream: #FCFBF8; --ink: #232920; --emerald: #113D30; --burgundy: #7A1F2B; --gold: #DDC48C; --gold-deep: #C49A55; --marigold: #E59824; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--cream); color: var(--ink); font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    .loader-stage {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 46% 36%, #FFFDF8 0%, #F7F1E5 58%, #ECE2CF 100%);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s; z-index: 50;
+    }
+    .loader-stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .paper-grain {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.32;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+    }
+
+    #floraCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; }
+
+    .center-card {
+      position: relative; z-index: 4; width: min(430px, 88vw); margin-top: 54px; padding: 36px 30px 30px;
+      border-radius: 22px; background: rgba(252, 251, 248, 0.86);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(196, 154, 85, 0.45);
+      box-shadow: 0 26px 56px rgba(32, 26, 16, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      text-align: center; opacity: 0; transform: translateY(14px) scale(0.97);
+      animation: cardSettle 0.85s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes cardSettle { to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .crest-badge {
+      width: 78px; height: 78px; margin: 0 auto 18px; border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #1A5645, #113D30 75%, #0A281F 100%);
+      border: 1.5px solid rgba(221, 196, 140, 0.82);
+      box-shadow: 0 10px 26px rgba(17, 61, 48, 0.24), 0 0 0 5px rgba(221, 196, 140, 0.16);
+      display: grid; place-items: center;
+    }
+    .crest-badge img { width: 46px; height: auto; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.38)); }
+    .kicker { font-size: 10.5px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--emerald); font-weight: 600; margin-bottom: 8px; }
+    .brand-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(30px, 4.6vw, 40px); font-weight: 600; letter-spacing: 0.06em; color: var(--ink); line-height: 1.08; }
+    .brand-subtitle { font-family: 'Lora', Georgia, serif; font-style: italic; font-size: 14.5px; color: var(--burgundy); margin-top: 6px; }
+    .divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px auto 12px; width: 170px; }
+    .divider span { height: 1px; flex: 1; background: linear-gradient(90deg, transparent, rgba(196,154,85,0.75), transparent); }
+    .divider i { width: 6px; height: 6px; background: var(--marigold); transform: rotate(45deg); display: block; }
+    .status-text { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(35,41,32,0.68); }
+
+    .preview-controls { position: fixed; bottom: 20px; right: 20px; z-index: 60; }
+    .preview-btn { padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(17,61,48,0.25); background: rgba(252,251,248,0.92); color: var(--ink); font-size: 12px; cursor: pointer; }
+    .embedded .preview-controls { display: none !important; }
+    .demo-revealed { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; background: var(--cream); }
+    .demo-revealed h2 { font-family: 'Cormorant Garamond', serif; font-size: 34px; color: var(--emerald); }
+  </style>
+</head>
+<body>
+  <div class="demo-revealed"><div><h2>Patrika Studio</h2><p>Marigold &amp; Jasmine toran suite ready.</p></div></div>
+
+  <div class="loader-stage" id="loaderStage" role="status" aria-label="Loading Patrika Studio">
+    <div class="paper-grain"></div>
+    <canvas id="floraCanvas"></canvas>
+    <div class="center-card">
+      <div class="crest-badge">
+        <img src="data:image/png;base64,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" alt="Patrika Studio PS Crest" />
+      </div>
+      <div class="kicker">Auspicious Welcome</div>
+      <h1 class="brand-title">PATRIKA STUDIO</h1>
+      <p class="brand-subtitle">Marigold, Jasmine &amp; Crimson Rose Toran</p>
+      <div class="divider"><span></span><i></i><span></span></div>
+      <div class="status-text">Weaving fresh florals…</div>
+    </div>
+  </div>
+
+  <div class="preview-controls"><button class="preview-btn" id="replayBtn" type="button">Replay Loader</button></div>
+
+  <script>
+    (function () {
+      const IS_EMBED = new URLSearchParams(location.search).has('embed') || window.self !== window.top;
+      if (IS_EMBED) document.documentElement.classList.add('embedded');
+
+      const stage = document.getElementById('loaderStage');
+      const canvas = document.getElementById('floraCanvas');
+      const ctx = canvas.getContext('2d');
+      const replayBtn = document.getElementById('replayBtn');
+
+      let W = 0, H = 0, dpr = 1, startTime = performance.now(), dismissTimer = null;
+
+      function makeSprite(size, drawFn) {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const g = c.getContext('2d');
+        g.translate(size / 2, size / 2);
+        drawFn(g, size * 0.42);
+        return c;
+      }
+
+      // 1. Volumetric 3D Fluffy Genda (Marigold) with 150 Fibonacci-packed ruffled florets & spherical lighting
+      function createMarigold(hueShift) {
+        return makeSprite(180, (g, r) => {
+          // Soft ambient drop shadow & deep floral core
+          g.shadowColor = 'rgba(42, 16, 2, 0.35)';
+          g.shadowBlur = 12; g.shadowOffsetY = 7;
+          const baseGrad = g.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
+          baseGrad.addColorStop(0, hueShift ? '#C44A06' : '#E0780E');
+          baseGrad.addColorStop(0.65, hueShift ? '#8E2D03' : '#A64204');
+          baseGrad.addColorStop(1, '#581901');
+          g.fillStyle = baseGrad;
+          g.beginPath(); g.arc(0, 0, r * 0.94, 0, Math.PI * 2); g.fill();
+          g.shadowColor = 'transparent';
+
+          const total = 155;
+          const golden = 2.3999632;
+          // Draw from outer perimeter inward so inner florets layer naturally over outer bases
+          for (let i = total - 1; i >= 0; i--) {
+            const frac = i / total; // 0 = center, 1 = rim
+            const dist = Math.sqrt(frac) * r * 0.86;
+            const ang = i * golden;
+            const px = Math.cos(ang) * dist;
+            const py = Math.sin(ang) * dist;
+
+            // Spherical 3D normal lighting from top-left (-0.65, -0.65)
+            const nx = px / r, ny = py / r;
+            const light = Math.max(0, Math.min(1, 0.55 - nx * 0.45 - ny * 0.52));
+
+            const fLen = r * (0.16 + 0.14 * frac);
+            const fWid = fLen * 0.62;
+            const rot = ang + Math.sin(i * 1.7) * 0.35;
+
+            g.save();
+            g.translate(px, py);
+            g.rotate(rot);
+
+            // Subsurface crevice shadow beneath floret
+            g.fillStyle = 'rgba(65, 18, 2, 0.42)';
+            g.beginPath();
+            g.ellipse(fLen * 0.35, 1.5, fLen * 0.58, fWid * 0.62, 0, 0, Math.PI * 2);
+            g.fill();
+
+            // Crinkled marigold floret gradient
+            const fg = g.createLinearGradient(-fLen * 0.2, 0, fLen, 0);
+            if (hueShift) {
+              fg.addColorStop(0, '#7C2402');
+              fg.addColorStop(0.5, light > 0.5 ? '#E6630D' : '#C24607');
+              fg.addColorStop(1, light > 0.6 ? '#FFB942' : '#F2861D');
+            } else {
+              fg.addColorStop(0, '#8A3203');
+              fg.addColorStop(0.5, light > 0.5 ? '#F5961D' : '#D66E0C');
+              fg.addColorStop(1, light > 0.6 ? '#FFE694' : '#FFBA3B');
+            }
+            g.fillStyle = fg;
+
+            // Scalloped ruffled petal silhouette
+            g.beginPath();
+            g.moveTo(0, 0);
+            g.bezierCurveTo(fLen * 0.28, -fWid, fLen * 0.72, -fWid * 0.9, fLen * 0.95, -fWid * 0.32);
+            g.quadraticCurveTo(fLen * 0.88, -fWid * 0.1, fLen * 1.04, 0);
+            g.quadraticCurveTo(fLen * 0.88, fWid * 0.1, fLen * 0.95, fWid * 0.32);
+            g.bezierCurveTo(fLen * 0.72, fWid * 0.9, fLen * 0.28, fWid, 0, 0);
+            g.fill();
+
+            // Crisp sunlit top edge on upper-left florets
+            if (light > 0.52) {
+              g.strokeStyle = `rgba(255, 246, 204, ${(light - 0.35) * 0.55})`;
+              g.lineWidth = 0.8;
+              g.stroke();
+            }
+            g.restore();
+          }
+        });
+      }
+
+      const marigoldGold = createMarigold(false);
+      const marigoldSaffron = createMarigold(true);
+
+      // 2. Painterly Velvety Crimson Rose (soft layered petals, no harsh lines)
+      const roseSprite = makeSprite(170, (g, r) => {
+        g.shadowColor = 'rgba(32, 4, 10, 0.38)';
+        g.shadowBlur = 12; g.shadowOffsetY = 7;
+        g.fillStyle = '#38060D';
+        g.beginPath(); g.arc(0, 0, r * 0.92, 0, Math.PI * 2); g.fill();
+        g.shadowColor = 'transparent';
+
+        const petals = 18;
+        const golden = 2.39996;
+        for (let i = 0; i < petals; i++) {
+          const prog = i / (petals - 1); // 0 outer -> 1 tight center
+          const rad = r * (0.94 - prog * 0.66);
+          const ang = i * golden;
+          g.save();
+          g.rotate(ang);
+
+          // Soft shadow cast onto underlying petals
+          g.fillStyle = 'rgba(26, 2, 6, 0.35)';
+          g.beginPath();
+          g.ellipse(rad * 0.32, 2, rad * 0.64, rad * 0.52, 0.15, 0, Math.PI * 2);
+          g.fill();
+
+          // Velvety rose petal with sunlit curled rim
+          const pg = g.createRadialGradient(rad * 0.25, 0, rad * 0.08, rad * 0.38, 0, rad * 0.78);
+          pg.addColorStop(0, prog > 0.6 ? '#4C0A14' : '#68121E');
+          pg.addColorStop(0.68, '#971F30');
+          pg.addColorStop(0.92, '#C83E51');
+          pg.addColorStop(1, '#E87484');
+          g.fillStyle = pg;
+
+          g.beginPath();
+          g.moveTo(0, -rad * 0.25);
+          g.bezierCurveTo(rad * 0.45, -rad * 0.68, rad * 1.02, -rad * 0.42, rad * 0.98, 0);
+          g.bezierCurveTo(rad * 1.02, rad * 0.42, rad * 0.45, rad * 0.68, 0, rad * 0.25);
+          g.quadraticCurveTo(-rad * 0.18, 0, 0, -rad * 0.25);
+          g.fill();
+          g.restore();
+        }
+      });
+
+      // 3. Plump Mogra (Jasmine) Cluster (3-4 creamy 3D buds & open star bloom)
+      const jasmineCluster = makeSprite(110, (g, r) => {
+        const buds = [
+          { x: -r * 0.36, y: r * 0.18, s: 0.58, rot: -0.6 },
+          { x: r * 0.38, y: r * 0.14, s: 0.56, rot: 0.7 },
+          { x: 0, y: -r * 0.34, s: 0.62, rot: 0.1 }
+        ];
+        // Draw back buds
+        for (const b of buds) {
+          g.save(); g.translate(b.x, b.y); g.rotate(b.rot);
+          g.shadowColor = 'rgba(30, 24, 14, 0.22)'; g.shadowBlur = 5; g.shadowOffsetY = 3;
+          const bg = g.createRadialGradient(-r * 0.1, -r * 0.1, 1, 0, 0, r * b.s);
+          bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(0.65, '#F2ECDC'); bg.addColorStop(1, '#CFC6AE');
+          g.fillStyle = bg;
+          g.beginPath(); g.ellipse(0, 0, r * b.s * 0.52, r * b.s * 0.85, 0, 0, Math.PI * 2); g.fill();
+          g.restore();
+        }
+        // Center open mogra star blossom
+        g.save();
+        g.shadowColor = 'rgba(30, 24, 14, 0.25)'; g.shadowBlur = 6; g.shadowOffsetY = 4;
+        for (let i = 0; i < 6; i++) {
+          g.save(); g.rotate((i / 6) * Math.PI * 2);
+          const jg = g.createLinearGradient(0, 0, r * 0.78, 0);
+          jg.addColorStop(0, '#D7CEB6'); jg.addColorStop(0.4, '#FAF7F0'); jg.addColorStop(1, '#FFFFFF');
+          g.fillStyle = jg;
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.bezierCurveTo(r * 0.28, -r * 0.24, r * 0.68, -r * 0.18, r * 0.78, 0);
+          g.bezierCurveTo(r * 0.68, r * 0.18, r * 0.28, r * 0.24, 0, 0);
+          g.fill();
+          g.restore();
+        }
+        g.shadowColor = 'transparent';
+        const cg = g.createRadialGradient(-1, -1, 0.5, 0, 0, r * 0.18);
+        cg.addColorStop(0, '#F7E094'); cg.addColorStop(1, '#758A4A');
+        g.fillStyle = cg; g.beginPath(); g.arc(0, 0, r * 0.16, 0, Math.PI * 2); g.fill();
+        g.restore();
+      });
+
+      // 4. Glossy Veined Mango Leaf
+      const leafSprite = makeSprite(100, (g, r) => {
+        g.shadowColor = 'rgba(18, 22, 12, 0.3)'; g.shadowBlur = 7; g.shadowOffsetY = 5;
+        const lg = g.createLinearGradient(-r * 0.3, -r, r * 0.3, r);
+        lg.addColorStop(0, '#338768'); lg.addColorStop(0.5, '#18503D'); lg.addColorStop(1, '#082219');
+        g.fillStyle = lg;
+        g.beginPath();
+        g.moveTo(0, -r * 0.95);
+        g.bezierCurveTo(r * 0.42, -r * 0.35, r * 0.38, r * 0.45, 0, r * 0.98);
+        g.bezierCurveTo(-r * 0.38, r * 0.45, -r * 0.42, -r * 0.35, 0, -r * 0.95);
+        g.fill();
+        g.shadowColor = 'transparent';
+        g.strokeStyle = 'rgba(214, 198, 138, 0.45)'; g.lineWidth = 1.1;
+        g.beginPath(); g.moveTo(0, -r * 0.88); g.lineTo(0, r * 0.88); g.stroke();
+      });
+
+      const petals = Array.from({ length: 28 }, (_, i) => ({
+        xRatio: (i * 0.137) % 1, yRatio: (i * 0.193) % 1,
+        size: 7.5 + (i % 4) * 2.5, speed: 0.04 + (i % 5) * 0.013,
+        swayAmp: 18 + (i % 4) * 8, phase: i * 0.85,
+        rotSpeed: (i % 2 === 0 ? 1 : -1) * (0.7 + (i % 3) * 0.4),
+        kind: i % 3, blur: i % 5 === 0
+      }));
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawSprite(sprite, x, y, drawSize, rot) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+        ctx.drawImage(sprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+        ctx.restore();
+      }
+
+      // Lush densely packed overlapping toran swag
+      function drawSwagArc(x0, y0, x1, y1, sag, t, phaseOffset) {
+        const steps = 22;
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps, sway = Math.sin(t * 1.4 + phaseOffset + u * Math.PI) * 3.5;
+          const px = x0 + (x1 - x0) * u, py = y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * sag + sway;
+          if (i % 2 === 0 && i > 0 && i < steps) {
+            drawSprite(leafSprite, px - 6, py + 20, 36, (u - 0.5) * 0.5 - 0.2);
+            drawSprite(leafSprite, px + 6, py + 20, 34, (u - 0.5) * 0.5 + 0.2);
+          }
+        }
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps, sway = Math.sin(t * 1.4 + phaseOffset + u * Math.PI) * 3.5;
+          const px = x0 + (x1 - x0) * u, py = y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * sag + sway;
+          if (i === 11) {
+            drawSprite(roseSprite, px, py, 52, Math.sin(t * 0.4 + i) * 0.12);
+          } else if (i % 4 === 0) {
+            drawSprite(i % 8 === 0 ? marigoldGold : marigoldSaffron, px, py, 48, i * 0.6 + t * 0.1);
+          } else if (i % 2 === 0) {
+            drawSprite(i % 3 === 0 ? marigoldSaffron : marigoldGold, px, py, 42, i * 0.9);
+          } else {
+            drawSprite(jasmineCluster, px, py, 36, i * 0.7);
+          }
+        }
+      }
+
+      // Densely woven hanging mogra & marigold ladi
+      function drawHangingLadi(x, topY, len, t, phase) {
+        const sway = Math.sin(t * 1.5 + phase) * 5;
+        const count = Math.floor(len / 18);
+        for (let i = 0; i <= count; i++) {
+          const u = i / count, bx = x + sway * u * u, by = topY + len * u;
+          if (i === count) {
+            drawSprite(roseSprite, bx, by, 40, phase);
+            const bg = ctx.createRadialGradient(bx - 1, by + 18, 0.5, bx, by + 19, 5);
+            bg.addColorStop(0, '#FFF1C9'); bg.addColorStop(1, '#9E7330');
+            ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by + 19, 4.5, 0, Math.PI * 2); ctx.fill();
+          } else if (i % 3 === 0) {
+            drawSprite(i % 2 === 0 ? marigoldGold : marigoldSaffron, bx, by, 34, i * 0.8);
+          } else {
+            drawSprite(jasmineCluster, bx, by, 29, i * 1.1);
+          }
+        }
+      }
+
+      function render(now) {
+        const t = (now - startTime) * 0.001;
+        ctx.clearRect(0, 0, W, H);
+
+        for (const p of petals) {
+          const py = ((p.yRatio + t * p.speed) % 1.1 - 0.05) * H;
+          const px = p.xRatio * W + Math.sin(t * 1.4 + p.phase) * p.swayAmp;
+          ctx.save(); ctx.translate(px, py); ctx.rotate(t * p.rotSpeed + p.phase);
+          if (p.blur) ctx.filter = 'blur(1.2px)';
+          ctx.shadowColor = 'rgba(30,20,10,0.18)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 3;
+          ctx.globalAlpha = p.blur ? 0.65 : 0.9;
+          const pg = ctx.createLinearGradient(-p.size, 0, p.size, 0);
+          if (p.kind === 0) { pg.addColorStop(0, '#C95A0A'); pg.addColorStop(1, '#FFB836'); }
+          else if (p.kind === 1) { pg.addColorStop(0, '#5A101B'); pg.addColorStop(1, '#C84255'); }
+          else { pg.addColorStop(0, '#E3DCC9'); pg.addColorStop(1, '#FFFFFF'); }
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.moveTo(-p.size, 0);
+          ctx.bezierCurveTo(-p.size * 0.4, -p.size * 0.85, p.size * 0.6, -p.size * 0.65, p.size, 0);
+          ctx.bezierCurveTo(p.size * 0.5, p.size * 0.55, -p.size * 0.4, p.size * 0.45, -p.size, 0);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const sideLen = Math.min(H * 0.42, 240);
+        drawHangingLadi(Math.max(28, W * 0.055), 14, sideLen, t, 0.2);
+        drawHangingLadi(Math.max(66, W * 0.105), 16, sideLen * 0.72, t, 1.1);
+        drawHangingLadi(Math.min(W - 28, W * 0.945), 14, sideLen, t, 2.0);
+        drawHangingLadi(Math.min(W - 66, W * 0.895), 16, sideLen * 0.72, t, 2.8);
+
+        const toranTop = Math.min(18, H * 0.03), sag = Math.min(82, H * 0.13);
+        drawSwagArc(0, toranTop, W * 0.34, toranTop + 8, sag * 0.85, t, 0);
+        drawSwagArc(W * 0.34, toranTop + 8, W * 0.66, toranTop + 8, sag, t, 1.3);
+        drawSwagArc(W * 0.66, toranTop + 8, W, toranTop, sag * 0.85, t, 2.6);
+
+        drawSprite(marigoldGold, W * 0.34, toranTop + 8, 54, t * 0.12);
+        drawSprite(marigoldGold, W * 0.66, toranTop + 8, 54, -t * 0.12);
+        requestAnimationFrame(render);
+      }
+
+      function scheduleDismiss() {
+        clearTimeout(dismissTimer);
+        if (IS_EMBED) return;
+        dismissTimer = setTimeout(() => stage.classList.add('is-hidden'), 2800);
+      }
+
+      replayBtn.addEventListener('click', () => { stage.classList.remove('is-hidden'); startTime = performance.now(); scheduleDismiss(); });
+      window.addEventListener('resize', resize);
+      resize(); requestAnimationFrame(render); scheduleDismiss();
+    })();
+  </script>
+</body>
+</html>

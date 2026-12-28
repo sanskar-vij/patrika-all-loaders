@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Patrika Studio — Calligraphy Pen Loader</title>
+  <style>
+    :root {
+      --forest: #104030;
+      --forest-deep: #072c21;
+      --burgundy: #701020;
+      --gold: #c49a55;
+      --gold-bright: #edd293;
+      --ivory: #faf7f0;
+      --card: #fffdf8;
+      --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+      --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      font-family: var(--serif);
+      color: var(--forest);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 28px 20px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 30%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%);
+    }
+
+    .site-box {
+      max-width: 520px;
+      padding: clamp(24px, 4vw, 38px);
+      background: rgba(255, 253, 248, 0.94);
+      border: 1px solid rgba(196, 154, 85, 0.48);
+      border-radius: 18px;
+      box-shadow: 0 22px 58px rgba(16, 64, 48, 0.08);
+    }
+
+    .site-box h1 {
+      margin: 0 0 10px;
+      font: 600 clamp(24px, 4vw, 34px) / 1.2 var(--serif);
+      color: var(--forest);
+    }
+
+    .site-box p {
+      margin: 0 0 20px;
+      font: 400 14px / 1.55 var(--sans);
+      color: #555;
+    }
+
+    .btn-pill {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: var(--forest);
+      color: #ead098;
+      font: 600 11px / 1 var(--sans);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 40%, #fffefb 0%, #f8f3e7 54%, #efe5d1 100%);
+      overflow: hidden;
+      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s;
+    }
+
+    #loader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.15'/%3E%3C/svg%3E");
+    }
+
+    .outer-frame {
+      position: absolute;
+      inset: clamp(12px, 2.8vw, 24px);
+      border: 1px solid rgba(196, 154, 85, 0.34);
+      pointer-events: none;
+    }
+
+    .outer-frame::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(16, 64, 48, 0.08);
+    }
+
+    .outer-frame span {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border: 0 solid var(--gold);
+    }
+
+    .outer-frame .tl { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; }
+    .outer-frame .tr { top: -1px; right: -1px; border-top-width: 1.5px; border-right-width: 1.5px; }
+    .outer-frame .bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+    .outer-frame .br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+    /* Tactile Ivory Stationery Card */
+    .stationery-card {
+      position: relative;
+      z-index: 2;
+      width: min(88vw, 430px);
+      padding: clamp(22px, 3.8vw, 30px) clamp(20px, 4vw, 32px) clamp(20px, 3.2vw, 26px);
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 28%, #ffffff 0%, #fffcf4 68%, #f8f0df 100%);
+      border: 1px solid rgba(196, 154, 85, 0.62);
+      box-shadow:
+        0 0 0 5px rgba(255, 253, 248, 0.65),
+        0 24px 60px rgba(16, 64, 48, 0.14),
+        inset 0 0 0 7px rgba(255, 253, 248, 0.7),
+        inset 0 0 0 8px rgba(196, 154, 85, 0.24);
+      text-align: center;
+    }
+
+    .draw-stage {
+      position: relative;
+      width: min(70vw, 252px);
+      height: 158px;
+      margin: 0 auto 10px;
+    }
+
+    .draw-stage svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    .crest-overlay {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%) scale(0.9);
+      width: 62px;
+      height: 62px;
+      padding: 10px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #17523e, var(--forest-deep));
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 12px 26px rgba(16, 64, 48, 0.22);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .crest-overlay img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .crest-sheen {
+      position: absolute;
+      inset: 0;
+      width: 65%;
+      background: linear-gradient(108deg, transparent 10%, rgba(255, 232, 165, 0.56) 50%, transparent 90%);
+      transform: translate3d(-160%, 0, 0);
+      pointer-events: none;
+    }
+
+    .ink-path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brand {
+      margin: 0;
+      font: 600 clamp(21px, 4.2vw, 27px) / 1.12 var(--serif);
+      letter-spacing: 0.2em;
+      padding-left: 0.2em;
+      color: var(--forest);
+      opacity: 0;
+    }
+
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 136px;
+      margin: 10px auto 9px;
+      opacity: 0;
+    }
+
+    .ornament-rule span {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .ornament-rule i {
+      width: 5px;
+      height: 5px;
+      background: var(--burgundy);
+      transform: rotate(45deg);
+    }
+
+    .tagline {
+      margin: 0 0 4px;
+      font: italic 500 clamp(14px, 2.5vw, 16px) / 1.3 var(--serif);
+      color: var(--forest);
+      opacity: 0;
+    }
+
+    .caption {
+      margin: 0 0 14px;
+      font: 600 9.5px / 1.35 var(--sans);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      opacity: 0;
+    }
+
+    .rule-bar {
+      width: min(168px, 64%);
+      height: 2px;
+      margin: 0 auto;
+      border-radius: 999px;
+      background: rgba(196, 154, 85, 0.24);
+      overflow: hidden;
+    }
+
+    .rule-fill {
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--gold), var(--forest), var(--gold));
+    }
+
+    .preview-controls {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 9995;
+      display: flex;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(196, 154, 85, 0.55);
+      background: rgba(255, 253, 248, 0.92);
+      color: var(--forest);
+      font: 600 11px / 1 var(--sans);
+      cursor: pointer;
+    }
+
+    body.is-embed main,
+    body.is-embed .preview-controls {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #loader {
+        transition: none !important;
+      }
+
+      .rule-fill {
+        transform: scaleX(1) !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main id="siteMain" inert>
+    <div class="site-box">
+      <h1>Patrika Studio</h1>
+      <p>Calligraphy Pen preloader completed cleanly — handcrafted digital wedding invitations.</p>
+      <button class="btn-pill" type="button" onclick="replay()">Replay Loader</button>
+    </div>
+  </main>
+
+  <div id="loader" role="status" aria-label="Patrika Studio — Calligraphy Pen loading">
+    <div class="paper-grain" aria-hidden="true"></div>
+    <div class="outer-frame" aria-hidden="true">
+      <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+    </div>
+
+    <div class="stationery-card">
+      <div class="draw-stage">
+        <svg viewBox="0 0 260 165" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldInk" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#a87c35" />
+              <stop offset="50%" stop-color="#dfc07a" />
+              <stop offset="100%" stop-color="#9e7430" />
+            </linearGradient>
+            <linearGradient id="penBarrel" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#072219" />
+              <stop offset="45%" stop-color="#185540" />
+              <stop offset="72%" stop-color="#0c3628" />
+              <stop offset="100%" stop-color="#061d15" />
+            </linearGradient>
+            <linearGradient id="penGold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#9b7130" />
+              <stop offset="42%" stop-color="#f2da9a" />
+              <stop offset="78%" stop-color="#c49a55" />
+              <stop offset="100%" stop-color="#876126" />
+            </linearGradient>
+            <filter id="nibGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="2.5" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Subtle watermark arch guide -->
+          <path d="M 38 152 L 38 66 Q 38 36 86 24 Q 118 16 130 8 Q 142 16 174 24 Q 222 36 222 66 L 222 152"
+            fill="rgba(250, 245, 232, 0.55)" stroke="rgba(196, 154, 85, 0.16)" stroke-width="1" />
+
+          <!-- Stroke 1: Royal Heritage Arch -->
+          <path id="pArch" class="ink-path" stroke="url(#goldInk)" stroke-width="1.65"
+            d="M 38 152 L 38 66 C 38 34 86 26 130 9 C 174 26 222 34 222 66 L 222 152" />
+
+          <!-- Stroke 2: Inner Hairline Arch -->
+          <path id="pInner" class="ink-path" stroke="#104030" stroke-opacity="0.55" stroke-width="0.95"
+            d="M 46 150 L 46 69 C 46 41 90 34 130 18 C 170 34 214 41 214 69 L 214 150" />
+
+          <!-- Stroke 3 & 4: Crown Botanical Flourishes -->
+          <path id="pLeafL" class="ink-path" stroke="url(#goldInk)" stroke-width="1.3"
+            d="M 130 28 C 118 28 106 33 96 42 C 107 40 119 36 130 28" />
+          <path id="pLeafR" class="ink-path" stroke="url(#goldInk)" stroke-width="1.3"
+            d="M 130 28 C 142 28 154 33 164 42 C 153 40 141 36 130 28" />
+
+          <!-- Stroke 5 & 6: Calligraphic PS Monogram Sketch -->
+          <path id="pMonoP" class="ink-path" stroke="#104030" stroke-width="1.9"
+            d="M 114 114 L 114 66 C 114 66 137 64 137 78 C 137 92 114 91 114 91" />
+          <path id="pMonoS" class="ink-path" stroke="url(#goldInk)" stroke-width="1.9"
+            d="M 148 75 C 144 68 128 70 128 80 C 128 91 151 91 151 103 C 151 114 131 116 125 107" />
+
+          <!-- Nib Ink Spark -->
+          <circle id="inkSpark" cx="0" cy="0" r="3" fill="#ffe6a3" opacity="0" filter="url(#nibGlow)" />
+
+          <!-- Realistic 18k Gold & Forest-Lacquer Fountain Pen (tip at 0,0) -->
+          <g id="fountainPen" opacity="0">
+            <ellipse id="penShadow" cx="22" cy="10" rx="16" ry="3.5" fill="rgba(16, 64, 48, 0.14)"
+              transform="rotate(-34)" />
+            <g transform="rotate(-36)">
+              <!-- 18k Gold Nib -->
+              <path d="M 0 0 L 9 -18 L 19 -14 L 19 -3 L 0 0 Z" fill="url(#penGold)" stroke="#7b561c"
+                stroke-width="0.45" />
+              <line x1="0" y1="0" x2="13" y2="-10" stroke="#5b3e11" stroke-width="0.7" />
+              <circle cx="13" cy="-10" r="1.1" fill="#5b3e11" />
+              <!-- Brushed Gold Collar -->
+              <rect x="18" y="-15.5" width="7" height="13" rx="1.2" transform="rotate(-18 18 -15.5)"
+                fill="url(#penGold)" />
+              <!-- Deep Emerald Lacquer Barrel -->
+              <path d="M 24 -17 L 116 -52 C 121 -54 126 -47 121 -43 L 28 -4 Z" fill="url(#penBarrel)" />
+              <!-- Gold Barrel Trim Ring -->
+              <path d="M 25 -17.5 L 31 -19.8 L 34 -6.4 L 28 -4 Z" fill="url(#penGold)" />
+              <!-- Specular Lacquer Highlight -->
+              <line x1="34" y1="-15" x2="112" y2="-45" stroke="rgba(255, 255, 255, 0.24)" stroke-width="1.6"
+                stroke-linecap="round" />
+            </g>
+          </g>
+        </svg>
+
+        <div class="crest-overlay" id="crestOverlay">
+          <img
+            src="data:image/png;base64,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"
+            alt="PS" />
+          <div class="crest-sheen" id="crestSheen"></div>
+        </div>
+      </div>
+
+      <h2 class="brand" id="brandEl">PATRIKA STUDIO</h2>
+      <div class="ornament-rule" id="ruleEl" aria-hidden="true"><span></span><i></i><span></span></div>
+      <p class="tagline" id="taglineEl">Where Every Celebration Begins</p>
+      <p class="caption" id="captionEl">Handcrafted Royal Invitations</p>
+      <div class="rule-bar" aria-hidden="true">
+        <div class="rule-fill" id="progressBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview-controls" id="ctrlBar">
+    <button class="mini-btn" type="button" onclick="replay()">Replay</button>
+    <button class="mini-btn" type="button" onclick="dismiss()">Enter Site</button>
+  </div>
+
+  <script>
+    const IS_EMBED = new URLSearchParams(location.search).has('embed') || window.self !== window.top;
+    if (IS_EMBED) document.body.classList.add('is-embed');
+
+    const TOTAL_MS = 4800;
+    const CYCLE_MS = 5600;
+    const loader = document.getElementById('loader');
+    const siteMain = document.getElementById('siteMain');
+    const progressBar = document.getElementById('progressBar');
+    const ctrlBar = document.getElementById('ctrlBar');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const pen = document.getElementById('fountainPen');
+    const spark = document.getElementById('inkSpark');
+    const crestOverlay = document.getElementById('crestOverlay');
+    const crestSheen = document.getElementById('crestSheen');
+    const brandEl = document.getElementById('brandEl');
+    const ruleEl = document.getElementById('ruleEl');
+    const taglineEl = document.getElementById('taglineEl');
+    const captionEl = document.getElementById('captionEl');
+
+    const STROKES = [
+      { el: document.getElementById('pArch'),  start: 0.12, dur: 1.05 },
+      { el: document.getElementById('pInner'), start: 1.05, dur: 0.72 },
+      { el: document.getElementById('pLeafL'), start: 1.72, dur: 0.34 },
+      { el: document.getElementById('pLeafR'), start: 2.02, dur: 0.34 },
+      { el: document.getElementById('pMonoP'), start: 2.36, dur: 0.44 },
+      { el: document.getElementById('pMonoS'), start: 2.78, dur: 0.52 },
+    ].map(s => {
+      const len = s.el.getTotalLength();
+      s.len = len;
+      s.el.style.strokeDasharray = String(len);
+      s.el.style.strokeDashoffset = String(len);
+      return s;
+    });
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function smoothstep(e0, e1, x) {
+      const t = clamp01((x - e0) / (e1 - e0));
+      return t * t * (3 - 2 * t);
+    }
+    function easeOutCubic(t) {
+      const u = clamp01(t);
+      return 1 - Math.pow(1 - u, 3);
+    }
+
+    let done = false;
+    let rafId = 0;
+    let lastTs = 0;
+    let elapsed = 0;
+
+    function renderSec(sec) {
+      let penX = 130, penY = 95, penAlpha = 0, penAngle = 0, sparkAlpha = 0;
+
+      for (let i = 0; i < STROKES.length; i++) {
+        const s = STROKES[i];
+        const u = clamp01((sec - s.start) / s.dur);
+        const eased = u < 1 ? easeOutCubic(u) : 1;
+        s.el.style.strokeDashoffset = (s.len * (1 - eased)).toFixed(2);
+        s.el.style.opacity = sec >= s.start ? '1' : '0';
+
+        if (sec >= s.start && sec <= s.start + s.dur) {
+          const pt = s.el.getPointAtLength(s.len * eased);
+          const pt2 = s.el.getPointAtLength(Math.min(s.len, s.len * eased + 2));
+          penX = pt.x;
+          penY = pt.y;
+          penAngle = Math.max(-7, Math.min(7, (pt2.x - pt.x) * 2.2));
+          penAlpha = smoothstep(0.12, 0.28, sec);
+          sparkAlpha = 0.72 * Math.sin(u * Math.PI);
+        } else if (i < STROKES.length - 1) {
+          const nxt = STROKES[i + 1];
+          if (sec > s.start + s.dur && sec < nxt.start) {
+            const g = clamp01((sec - (s.start + s.dur)) / (nxt.start - (s.start + s.dur)));
+            const p0 = s.el.getPointAtLength(s.len);
+            const p1 = nxt.el.getPointAtLength(0);
+            penX = lerp(p0.x, p1.x, g);
+            penY = lerp(p0.y, p1.y, g) - Math.sin(g * Math.PI) * 7;
+            penAlpha = 0.92;
+          }
+        }
+      }
+
+      // Lift pen gracefully away after PS monogram trace completes (3.30s -> 3.70s)
+      const last = STROKES[STROKES.length - 1];
+      const liftStart = last.start + last.dur;
+      if (sec > liftStart && sec < liftStart + 0.42) {
+        const uLift = easeOutCubic((sec - liftStart) / 0.42);
+        const pEnd = last.el.getPointAtLength(last.len);
+        penX = pEnd.x + uLift * 18;
+        penY = pEnd.y - uLift * 20;
+        penAlpha = 1 - uLift;
+      }
+
+      pen.style.opacity = penAlpha.toFixed(3);
+      pen.setAttribute('transform', `translate(${penX.toFixed(2)} ${penY.toFixed(2)}) rotate(${penAngle.toFixed(2)})`);
+      spark.setAttribute('cx', penX.toFixed(2));
+      spark.setAttribute('cy', penY.toFixed(2));
+      spark.setAttribute('opacity', sparkAlpha.toFixed(3));
+
+      // Bloom real Patrika Studio crest badge over the traced monogram
+      const crestU = easeOutCubic(clamp01((sec - 3.15) / 0.55));
+      crestOverlay.style.opacity = crestU.toFixed(3);
+      crestOverlay.style.transform = `translate(-50%, -50%) scale(${lerp(0.86, 1.0, crestU).toFixed(4)})`;
+
+      const sheenU = clamp01((sec - 3.65) / 0.72);
+      crestSheen.style.transform = `translate3d(${lerp(-140, 220, sheenU).toFixed(1)}%, 0, 0)`;
+
+      // Reveal typography cleanly below
+      brandEl.style.opacity = smoothstep(2.65, 3.25, sec).toFixed(3);
+      ruleEl.style.opacity = smoothstep(2.90, 3.45, sec).toFixed(3);
+      taglineEl.style.opacity = smoothstep(3.15, 3.75, sec).toFixed(3);
+      captionEl.style.opacity = smoothstep(3.38, 3.98, sec).toFixed(3);
+    }
+
+    function dismiss() {
+      if (IS_EMBED || done) return;
+      done = true;
+      cancelAnimationFrame(rafId);
+      progressBar.style.transform = 'scaleX(1)';
+      loader.classList.add('is-done');
+      ctrlBar.style.display = 'none';
+      siteMain.removeAttribute('inert');
+    }
+
+    function replay() {
+      cancelAnimationFrame(rafId);
+      done = false;
+      lastTs = 0;
+      elapsed = 0;
+      progressBar.style.transform = 'scaleX(0)';
+      loader.classList.remove('is-done');
+      if (!IS_EMBED) ctrlBar.style.display = 'flex';
+      siteMain.setAttribute('inert', '');
+      if (!reducedMotion) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        renderSec(4.4);
+      }
+    }
+
+    function loop(now) {
+      if (!lastTs) lastTs = now;
+      const dt = Math.min(Math.max(now - lastTs, 0), 120);
+      lastTs = now;
+      elapsed += dt;
+
+      const sec = IS_EMBED ? ((elapsed % CYCLE_MS) / 1000) : (elapsed / 1000);
+      const prog = IS_EMBED ? clamp01(sec / (TOTAL_MS / 1000)) : clamp01(elapsed / TOTAL_MS);
+      progressBar.style.transform = 'scaleX(' + prog.toFixed(4) + ')';
+      renderSec(sec);
+
+      if (!IS_EMBED && elapsed >= TOTAL_MS) {
+        dismiss();
+        return;
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !IS_EMBED) dismiss();
+    });
+
+    if (!reducedMotion) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      renderSec(4.4);
+    }
+  </script>
+</body>
+
+</html>

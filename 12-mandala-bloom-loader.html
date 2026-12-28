@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Patrika Studio — Sacred Mandala Bloom Loader</title>
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --ink: #232920;
+      --forest: #113d30;
+      --forest-deep: #072c21;
+      --burgundy: #7a1f2b;
+      --gold: #ddc48c;
+      --gold-rich: #c49a55;
+      --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+      --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; font-family: var(--serif); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    main { min-height: 100svh; display: grid; place-items: center; padding: 28px 20px; text-align: center; background: var(--bg); }
+    .site-box { max-width: 520px; padding: clamp(24px, 4vw, 38px); background: #fff; border: 1px solid #dcded3; border-radius: 18px; box-shadow: 0 22px 58px rgba(17, 61, 48, 0.08); }
+    .site-box h1 { margin: 0 0 10px; font: 600 clamp(24px, 4vw, 34px)/1.2 var(--serif); color: var(--forest); }
+    .site-box p { margin: 0 0 20px; font: 400 14px/1.55 var(--sans); color: #6a6d65; }
+    .btn-pill { padding: 10px 22px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font: 600 11px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 46%, #ffffff 0%, #fcfbf8 58%, #f1e9d8 100%);
+      overflow: hidden;
+      transition: opacity 0.48s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.48s;
+    }
+    #loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    #mandalaCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+    .center-lockup {
+      position: relative;
+      z-index: 2;
+      padding: 26px 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(252, 251, 248, 0.96) 56%, rgba(252, 251, 248, 0) 100%);
+      text-align: center;
+    }
+
+    .crest-badge {
+      position: relative;
+      overflow: hidden;
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+      padding: 9px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #17523e, var(--forest-deep));
+      border: 1.5px solid var(--gold-rich);
+      box-shadow: 0 12px 26px rgba(17, 61, 48, 0.24);
+      display: grid;
+      place-items: center;
+      animation: popIn 0.7s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.84); } to { opacity: 1; transform: scale(1); } }
+    .crest-badge img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .crest-sheen {
+      position: absolute;
+      inset: 0;
+      width: 65%;
+      background: linear-gradient(108deg, transparent 10%, rgba(255, 232, 165, 0.54) 50%, transparent 90%);
+      transform: translate3d(-160%, 0, 0);
+      animation: sheenSweep 0.9s 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes sheenSweep { to { transform: translate3d(240%, 0, 0); } }
+
+    .brand { margin: 0; font: 600 clamp(18px, 3.8vw, 23px)/1.12 var(--serif); letter-spacing: 0.16em; padding-left: 0.16em; color: var(--ink); }
+    .tagline { margin: 7px 0 12px; font: italic 500 clamp(13px, 2.3vw, 15px)/1.3 var(--serif); color: var(--forest); }
+    .rule-bar { width: 132px; height: 2px; margin: 0 auto; border-radius: 999px; background: rgba(196, 154, 85, 0.24); overflow: hidden; }
+    .rule-fill { width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, var(--gold-rich), var(--forest), var(--burgundy)); }
+
+    .preview-controls { position: fixed; right: 16px; bottom: 16px; z-index: 9995; display: flex; gap: 8px; }
+    .mini-btn { padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(196, 154, 85, 0.55); background: rgba(255, 253, 248, 0.94); color: var(--forest); font: 600 11px/1 var(--sans); cursor: pointer; }
+    body.is-embed main, body.is-embed .preview-controls { display: none; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .rule-fill { transform: scaleX(1) !important; } }
+  </style>
+</head>
+
+<body>
+  <main id="siteMain" inert>
+    <div class="site-box">
+      <h1>Patrika Studio</h1>
+      <p>Sacred Mandala Bloom preloader completed cleanly — matched to patrikastudio.com.</p>
+      <button class="btn-pill" type="button" onclick="replay()">Replay Loader</button>
+    </div>
+  </main>
+
+  <div id="loader" role="status" aria-label="Patrika Studio — Sacred Mandala loading">
+    <canvas id="mandalaCanvas" aria-hidden="true"></canvas>
+
+    <div class="center-lockup">
+      <div class="crest-badge">
+        <img src="data:image/png;base64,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" alt="PS" />
+        <div class="crest-sheen"></div>
+      </div>
+      <h2 class="brand">PATRIKA STUDIO</h2>
+      <p class="tagline">Where Every Celebration Begins</p>
+      <div class="rule-bar" aria-hidden="true"><div class="rule-fill" id="progressBar"></div></div>
+    </div>
+  </div>
+
+  <div class="preview-controls" id="ctrlBar">
+    <button class="mini-btn" type="button" onclick="replay()">Replay</button>
+    <button class="mini-btn" type="button" onclick="dismiss()">Enter Site</button>
+  </div>
+
+  <script>
+    const IS_EMBED = new URLSearchParams(location.search).has('embed') || window.self !== window.top;
+    if (IS_EMBED) document.body.classList.add('is-embed');
+
+    const canvas = document.getElementById('mandalaCanvas'), ctx = canvas.getContext('2d');
+    let w = 0, h = 0, dpr = 1;
+    function fit() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    window.addEventListener('resize', fit); fit();
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function easeOutCubic(t) { return 1 - Math.pow(1 - clamp01(t), 3); }
+
+    function drawPolyMeshRing(cx, cy, segs, rIn, rMid, rOut, rot, baseRgb, wireColor, bloom, sec) {
+      if (bloom <= 0.01) return;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.shadowColor = 'rgba(28, 22, 14, 0.14)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 5;
+
+      const step = (Math.PI * 2) / segs;
+      const curMid = rIn + (rMid - rIn) * bloom;
+      const curOut = rIn + (rOut - rIn) * bloom;
+      const lightAngle = -Math.PI * 0.72; // Top-left warm directional light
+
+      for (let i = 0; i < segs; i++) {
+        const a0 = i * step;
+        const aHalf = a0 + step * 0.5;
+        const a1 = a0 + step;
+        // Directional specular shading based on facet angle
+        const worldAng = aHalf + rot;
+        const spec = 0.5 + 0.5 * Math.cos(worldAng - lightAngle);
+
+        const ix0 = Math.cos(a0) * rIn, iy0 = Math.sin(a0) * rIn;
+        const ix1 = Math.cos(a1) * rIn, iy1 = Math.sin(a1) * rIn;
+        const mx0 = Math.cos(a0) * curMid, my0 = Math.sin(a0) * curMid;
+        const mx1 = Math.cos(a1) * curMid, my1 = Math.sin(a1) * curMid;
+        const mxC = Math.cos(aHalf) * curMid, myC = Math.sin(aHalf) * curMid;
+        const oxC = Math.cos(aHalf) * curOut, oyC = Math.sin(aHalf) * curOut;
+
+        const aL = (0.14 + 0.24 * spec).toFixed(3);
+        const aR = (0.07 + 0.12 * (1 - spec)).toFixed(3);
+        const aOL = (0.24 + 0.34 * spec).toFixed(3);
+        const aOR = (0.12 + 0.18 * (1 - spec)).toFixed(3);
+
+        ctx.fillStyle = `rgba(${baseRgb}, ${aL})`;
+        ctx.beginPath(); ctx.moveTo(ix0, iy0); ctx.lineTo(mxC, myC); ctx.lineTo(mx0, my0); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = `rgba(${baseRgb}, ${aR})`;
+        ctx.beginPath(); ctx.moveTo(ix0, iy0); ctx.lineTo(ix1, iy1); ctx.lineTo(mxC, myC); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = `rgba(${baseRgb}, ${aOL})`;
+        ctx.beginPath(); ctx.moveTo(mx0, my0); ctx.lineTo(oxC, oyC); ctx.lineTo(mxC, myC); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = `rgba(${baseRgb}, ${aOR})`;
+        ctx.beginPath(); ctx.moveTo(mxC, myC); ctx.lineTo(oxC, oyC); ctx.lineTo(mx1, my1); ctx.closePath(); ctx.fill();
+
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = wireColor;
+        ctx.lineWidth = 0.72;
+        ctx.beginPath();
+        ctx.moveTo(ix0, iy0); ctx.lineTo(mx0, my0); ctx.lineTo(oxC, oyC); ctx.lineTo(mx1, my1); ctx.lineTo(ix1, iy1);
+        ctx.moveTo(ix0, iy0); ctx.lineTo(mxC, myC); ctx.lineTo(oxC, oyC);
+        ctx.moveTo(mx0, my0); ctx.lineTo(mxC, myC); ctx.lineTo(mx1, my1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSacredMeshWeb(cx, cy, verts, radius, hop1, hop2, rot, strokeColor, bloom) {
+      if (bloom <= 0.02) return;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      const r = radius * bloom;
+      const pts = [];
+      for (let i = 0; i < verts; i++) {
+        const a = (i / verts) * Math.PI * 2;
+        pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+      }
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 0.68;
+      ctx.beginPath();
+      for (let i = 0; i < verts; i++) {
+        const [x0, y0] = pts[i];
+        const [x1, y1] = pts[(i + hop1) % verts];
+        const [x2, y2] = pts[(i + hop2) % verts];
+        ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+        ctx.moveTo(x0, y0); ctx.lineTo(x2, y2);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderSec(sec) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.5;
+      const maxR = Math.min(w, h) * 0.42;
+      const b1 = easeOutCubic(sec / 0.75);
+      const b2 = easeOutCubic((sec - 0.14) / 0.85);
+      const b3 = easeOutCubic((sec - 0.28) / 0.90);
+      const b4 = easeOutCubic((sec - 0.42) / 0.95);
+
+      drawSacredMeshWeb(cx, cy, 36, maxR * 1.03, 7, 13, sec * 0.04, 'rgba(196, 154, 85, 0.24)', b4);
+      drawSacredMeshWeb(cx, cy, 24, maxR * 0.82, 5, 9, -sec * 0.06, 'rgba(17, 61, 48, 0.20)', b3);
+
+      drawPolyMeshRing(cx, cy, 36, maxR * 0.72, maxR * 0.89, maxR * 1.05, sec * 0.06, '212, 175, 108', 'rgba(176, 132, 62, 0.62)', b4, sec);
+      drawPolyMeshRing(cx, cy, 24, maxR * 0.55, maxR * 0.72, maxR * 0.87, -sec * 0.09, '122, 31, 43', 'rgba(122, 31, 43, 0.52)', b3, sec);
+      drawPolyMeshRing(cx, cy, 18, maxR * 0.40, maxR * 0.56, maxR * 0.70, sec * 0.11, '17, 61, 48', 'rgba(17, 61, 48, 0.55)', b2, sec);
+      drawPolyMeshRing(cx, cy, 12, maxR * 0.25, maxR * 0.38, maxR * 0.50, -sec * 0.14, '221, 196, 140', 'rgba(176, 132, 62, 0.72)', b1, sec);
+
+      if (b4 > 0.15) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(196, 154, 85, 0.42)';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.arc(cx, cy, maxR * 1.07 * b4, 0, Math.PI * 2); ctx.stroke();
+
+        for (let i = 0; i < 36; i++) {
+          const a = ((i + 0.5) / 36) * Math.PI * 2 + sec * 0.06;
+          const vx = cx + Math.cos(a) * maxR * 1.05 * b4;
+          const vy = cy + Math.sin(a) * maxR * 1.05 * b4;
+          const pulse = 0.55 + 0.45 * Math.sin(sec * 3 + i * 0.7);
+          ctx.fillStyle = 'rgba(196, 154, 85, ' + (0.88 * b4 * pulse).toFixed(2) + ')';
+          ctx.beginPath(); ctx.arc(vx, vy, 2.0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    const TOTAL_MS = 3200, CYCLE_MS = 4200;
+    const loader = document.getElementById('loader');
+    const siteMain = document.getElementById('siteMain');
+    const progressBar = document.getElementById('progressBar');
+    const ctrlBar = document.getElementById('ctrlBar');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let done = false, rafId = 0, lastTs = 0, elapsed = 0;
+
+    function dismiss() {
+      if (IS_EMBED || done) return;
+      done = true; cancelAnimationFrame(rafId);
+      progressBar.style.transform = 'scaleX(1)';
+      loader.classList.add('is-done'); ctrlBar.style.display = 'none'; siteMain.removeAttribute('inert');
+    }
+    function replay() {
+      cancelAnimationFrame(rafId); done = false; lastTs = 0; elapsed = 0;
+      progressBar.style.transform = 'scaleX(0)'; loader.classList.remove('is-done');
+      if (!IS_EMBED) ctrlBar.style.display = 'flex';
+      siteMain.setAttribute('inert', '');
+      if (!reducedMotion) rafId = requestAnimationFrame(loop); else renderSec(1.8);
+    }
+    function loop(now) {
+      if (!lastTs) lastTs = now;
+      const dt = Math.min(Math.max(now - lastTs, 0), 120);
+      lastTs = now; elapsed += dt;
+      if (IS_EMBED && elapsed >= CYCLE_MS) { replay(); return; }
+      renderSec(elapsed / 1000);
+      progressBar.style.transform = 'scaleX(' + Math.min(elapsed / TOTAL_MS, 1).toFixed(4) + ')';
+      if (!IS_EMBED && elapsed >= TOTAL_MS) { dismiss(); return; }
+      rafId = requestAnimationFrame(loop);
+    }
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && !IS_EMBED) dismiss(); });
+    if (!reducedMotion) rafId = requestAnimationFrame(loop); else renderSec(1.8);
+  </script>
+</body>
+
+</html>

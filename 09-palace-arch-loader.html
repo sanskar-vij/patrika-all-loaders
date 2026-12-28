@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patrika Studio — Heritage Palace Arch Loader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Lora:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #FCFBF8;
+      --ink: #232920;
+      --emerald: #113D30;
+      --burgundy: #7A1F2B;
+      --gold: #DDC48C;
+      --gold-deep: #C49A55;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--cream); color: var(--ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .loader-stage {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background:
+        radial-gradient(circle at 38% 28%, rgba(255, 246, 224, 0.95) 0%, rgba(247, 241, 228, 0.9) 48%, #EAE1CE 100%);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+      z-index: 50;
+    }
+    .loader-stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    /* Subtle handmade cotton paper grain */
+    .paper-grain {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.32;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+    }
+
+    #dustCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+    .arch-portal {
+      position: relative; z-index: 4;
+      width: min(440px, 88vw); height: min(500px, 82vh);
+      perspective: 1400px;
+      filter: drop-shadow(0 28px 46px rgba(35, 28, 18, 0.16));
+    }
+
+    /* Carved sandstone & gold-inlaid Mughal arch frame */
+    .arch-frame {
+      position: absolute; inset: 0;
+      border-radius: 220px 220px 14px 14px;
+      background:
+        linear-gradient(145deg, #FFFDF9 0%, #F7F1E4 55%, #EBE0CC 100%);
+      border: 1.5px solid rgba(196, 154, 85, 0.65);
+      box-shadow:
+        inset 0 2px 14px rgba(255, 255, 255, 0.9),
+        inset 0 -18px 34px rgba(164, 134, 86, 0.18),
+        inset 0 0 0 10px rgba(252, 251, 248, 0.72),
+        inset 0 0 0 11.5px rgba(196, 154, 85, 0.42);
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Warm sunlight beam entering courtyard */
+    .sunbeam {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(125deg, rgba(255, 243, 210, 0.52) 0%, rgba(255, 243, 210, 0) 58%);
+    }
+
+    .arch-svg {
+      position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px);
+      pointer-events: none; z-index: 2;
+    }
+
+    .courtyard-core {
+      position: relative; z-index: 3;
+      text-align: center; padding: 36px 48px 24px;
+      opacity: 0; transform: translateY(10px) scale(0.96);
+      animation: coreReveal 0.9s 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes coreReveal { to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .crest-badge {
+      width: 74px; height: 74px; margin: 0 auto 16px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 30% 25%, #1B5A48, #113D30 72%, #08231B 100%);
+      border: 1.5px solid rgba(221, 196, 140, 0.85);
+      box-shadow:
+        0 12px 26px rgba(17, 61, 48, 0.28),
+        inset 0 1px 2px rgba(255, 245, 214, 0.35);
+      display: grid; place-items: center;
+    }
+    .crest-badge img { width: 44px; height: auto; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.4)); }
+
+    .brand-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(23px, 3.5vw, 31px); font-weight: 600;
+      letter-spacing: 0.07em; color: var(--ink);
+    }
+    .brand-sub {
+      font-family: 'Lora', Georgia, serif; font-style: italic;
+      font-size: 14.5px; color: var(--ink); opacity: 0.82; margin-top: 8px;
+    }
+    .kicker {
+      font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase;
+      color: var(--burgundy); font-weight: 600; margin-top: 10px;
+    }
+    .divider {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin: 14px auto; width: 150px;
+    }
+    .divider span { height: 1px; flex: 1; background: linear-gradient(90deg, transparent, var(--gold-deep), transparent); }
+    .divider i { width: 6px; height: 6px; background: var(--burgundy); transform: rotate(45deg); display: block; }
+
+    .progress-track {
+      width: 165px; height: 2px; margin: 14px auto 0;
+      background: rgba(35, 41, 32, 0.12); border-radius: 99px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--emerald), var(--gold-deep), var(--burgundy));
+      animation: fillLine 3.1s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes fillLine { to { width: 100%; } }
+
+    /* Carved emerald & brass palace doors */
+    .door {
+      position: absolute; top: 0; bottom: 0; width: 50%; z-index: 6;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 7px),
+        linear-gradient(135deg, #164B3C 0%, #0E3429 52%, #071F18 100%);
+      border: 1.5px solid rgba(221, 196, 140, 0.65);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+      backface-visibility: visible;
+    }
+    .door::before {
+      content: ''; position: absolute; inset: 18px 14px;
+      border: 1px solid rgba(221, 196, 140, 0.45);
+      background:
+        radial-gradient(circle at 50% 32%, rgba(221, 196, 140, 0.12) 0%, transparent 55%),
+        repeating-linear-gradient(45deg, rgba(221, 196, 140, 0.08) 0 1px, transparent 1px 12px),
+        repeating-linear-gradient(-45deg, rgba(221, 196, 140, 0.08) 0 1px, transparent 1px 12px);
+    }
+    /* Brass ring knocker */
+    .door::after {
+      content: ''; position: absolute; top: 54%; width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid #E8CFA0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45), inset 0 1px 2px rgba(255,255,255,0.5);
+      background: radial-gradient(circle at 35% 35%, #FFF1C9, #A67B38);
+    }
+    .door.left {
+      left: 0; border-radius: 220px 0 0 14px; transform-origin: left center;
+      transform: rotateY(0deg);
+    }
+    .door.left::after { right: 16px; }
+    .door.right {
+      right: 0; border-radius: 0 220px 14px 0; transform-origin: right center;
+      transform: rotateY(0deg);
+    }
+    .door.right::after { left: 16px; }
+
+    .arch-portal.is-open .door.left { transform: rotateY(-76deg); box-shadow: 12px 0 28px rgba(0,0,0,0.28); }
+    .arch-portal.is-open .door.right { transform: rotateY(76deg); box-shadow: -12px 0 28px rgba(0,0,0,0.28); }
+
+    .preview-controls { position: fixed; bottom: 20px; right: 20px; z-index: 60; }
+    .preview-btn {
+      padding: 9px 16px; border-radius: 999px;
+      border: 1px solid rgba(17, 61, 48, 0.25); background: rgba(252, 251, 248, 0.92);
+      color: var(--ink); font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .embedded .preview-controls { display: none !important; }
+
+    .demo-revealed {
+      position: fixed; inset: 0; display: grid; place-items: center; text-align: center;
+      background: var(--cream); color: var(--ink);
+    }
+    .demo-revealed h2 { font-family: 'Cormorant Garamond', serif; font-size: 34px; color: var(--emerald); }
+  </style>
+</head>
+<body>
+  <div class="demo-revealed"><div><h2>Patrika Studio</h2><p>Heritage Palace Arch suite ready.</p></div></div>
+
+  <div class="loader-stage" id="loaderStage" role="status" aria-label="Loading Patrika Studio">
+    <div class="paper-grain"></div>
+    <canvas id="dustCanvas"></canvas>
+
+    <div class="arch-portal" id="archPortal">
+      <div class="arch-frame">
+        <div class="sunbeam"></div>
+        <svg class="arch-svg" viewBox="0 0 380 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 440 V190 C16 140 50 112 72 95 C92 78 106 54 134 45 C160 36 176 22 190 12 C204 22 220 36 246 45 C274 54 288 78 308 95 C330 112 364 140 364 190 V440 Z" stroke="#C49A55" stroke-width="1.3" stroke-opacity="0.72"/>
+          <path d="M26 432 V194 C26 148 58 122 79 106 C98 90 112 66 138 57 C163 48 178 34 190 24 C202 34 217 48 242 57 C268 66 282 90 301 106 C322 122 354 148 354 194 V432 Z" stroke="#DDC48C" stroke-width="0.9" stroke-opacity="0.85"/>
+          <circle cx="190" cy="12" r="3.5" fill="#7A1F2B"/>
+        </svg>
+
+        <div class="courtyard-core">
+          <div class="crest-badge">
+            <img src="data:image/png;base64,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" alt="Patrika Studio PS Crest" />
+          </div>
+          <h1 class="brand-title">PATRIKA STUDIO</h1>
+          <div class="divider"><span></span><i></i><span></span></div>
+          <p class="brand-sub">Where Every Celebration Begins</p>
+          <div class="kicker">Royal Heritage Invitations</div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+
+        <div class="door left"></div>
+        <div class="door right"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview-controls"><button class="preview-btn" id="replayBtn" type="button">Replay Loader</button></div>
+
+  <script>
+    (function () {
+      const IS_EMBED = new URLSearchParams(location.search).has('embed') || window.self !== window.top;
+      if (IS_EMBED) document.documentElement.classList.add('embedded');
+
+      const stage = document.getElementById('loaderStage');
+      const portal = document.getElementById('archPortal');
+      const canvas = document.getElementById('dustCanvas');
+      const ctx = canvas.getContext('2d');
+      const replayBtn = document.getElementById('replayBtn');
+      const progressFill = document.getElementById('progressFill');
+
+      let W = 0, H = 0, dpr = 1, startTime = performance.now(), dismissTimer = null;
+      const motes = Array.from({ length: 40 }, (_, i) => ({
+        x: (i * 0.193) % 1, y: (i * 0.271) % 1,
+        r: 1 + (i % 4) * 0.7, speed: 0.012 + (i % 5) * 0.004, phase: i * 0.9
+      }));
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function openDoors() {
+        portal.classList.remove('is-open');
+        requestAnimationFrame(() => setTimeout(() => portal.classList.add('is-open'), 180));
+      }
+
+      function render(now) {
+        const t = (now - startTime) * 0.001;
+        ctx.clearRect(0, 0, W, H);
+        for (const m of motes) {
+          const mx = ((m.x + Math.sin(t * 0.6 + m.phase) * 0.02 + 1) % 1) * W;
+          const my = ((m.y - t * m.speed + 2) % 1) * H;
+          const alpha = 0.2 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2 + m.phase));
+          const g = ctx.createRadialGradient(mx, my, 0, mx, my, m.r * 3.5);
+          g.addColorStop(0, `rgba(255, 240, 198, ${alpha})`);
+          g.addColorStop(1, 'rgba(221, 196, 140, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(mx, my, m.r * 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+        requestAnimationFrame(render);
+      }
+
+      function scheduleDismiss() {
+        clearTimeout(dismissTimer);
+        if (IS_EMBED) return;
+        dismissTimer = setTimeout(() => stage.classList.add('is-hidden'), 3400);
+      }
+
+      function replay() {
+        stage.classList.remove('is-hidden');
+        startTime = performance.now();
+        progressFill.style.animation = 'none'; void progressFill.offsetWidth;
+        progressFill.style.animation = 'fillLine 3.1s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards';
+        openDoors();
+        scheduleDismiss();
+      }
+
+      replayBtn.addEventListener('click', replay);
+      window.addEventListener('resize', resize);
+      resize(); openDoors(); requestAnimationFrame(render); scheduleDismiss();
+    })();
+  </script>
+</body>
+</html>
