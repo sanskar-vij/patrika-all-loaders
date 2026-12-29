@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Patrika Studio — Royal Book Reveal Loader</title>
+  <style>
+    :root {
+      --forest: #104030;
+      --forest-deep: #072c21;
+      --burgundy: #701020;
+      --gold: #c49a55;
+      --gold-deep: #805c22;
+      --gold-bright: #ead098;
+      --ivory: #fbf7ef;
+      --page: #fffdf8;
+      --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+      --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--ivory);
+      color: var(--forest);
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .demo-revealed {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%);
+      color: var(--forest);
+    }
+
+    .demo-box {
+      max-width: 460px;
+      padding: clamp(24px, 4vw, 38px);
+      background: rgba(255, 253, 248, 0.94);
+      border: 1px solid rgba(196, 154, 85, 0.48);
+      border-radius: 20px;
+      box-shadow: 0 22px 58px rgba(16, 64, 48, 0.08);
+    }
+
+    .demo-box h2 { margin: 0 0 8px; font: 600 clamp(26px, 4.2vw, 36px) / 1.15 var(--serif); letter-spacing: 0.06em; }
+    .demo-box p { margin: 0 0 18px; font: 400 14px / 1.55 var(--sans); color: #555; }
+    .demo-replay {
+      padding: 10px 22px; border-radius: 999px; border: 1px solid var(--gold);
+      background: var(--forest); color: var(--gold-bright); font: 600 11px / 1 var(--sans);
+      letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
+    }
+
+    .loader-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(24px, 4vh, 36px);
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #fffef9 0%, #faf5eb 66%, #efe5d2 100%);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+      perspective: 2200px;
+    }
+
+    .loader-stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.24;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+    }
+
+    #sparkCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .outer-frame {
+      position: absolute;
+      inset: clamp(12px, 2.4vw, 22px);
+      z-index: 1;
+      border: 1px solid rgba(196, 154, 85, 0.34);
+      pointer-events: none;
+    }
+    .outer-frame span { position: absolute; width: 14px; height: 14px; border: 0 solid var(--gold); }
+    .outer-frame .tl { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; }
+    .outer-frame .tr { top: -1px; right: -1px; border-top-width: 1.5px; border-right-width: 1.5px; }
+    .outer-frame .bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+    .outer-frame .br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+    /* 3D Book Assembly — wide, open airy spread */
+    .book-scene {
+      position: relative;
+      z-index: 2;
+      --bw: clamp(192px, 36vw, 258px);
+      --bh: clamp(248px, 46vw, 328px);
+      width: var(--bw);
+      height: var(--bh);
+      transform-style: preserve-3d;
+      transform: translateX(0) rotateX(6deg) rotateZ(-0.5deg);
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .loader-stage.is-open .book-scene {
+      transform: translateX(calc(var(--bw) * 0.5)) rotateX(4deg) rotateZ(0deg);
+    }
+
+    /* Soft tabletop shadow beneath the book */
+    .book-shadow {
+      position: absolute;
+      inset: 14px -12px -18px -12px;
+      border-radius: 14px;
+      background: radial-gradient(ellipse at center, rgba(16, 44, 34, 0.32) 0%, rgba(16, 44, 34, 0) 74%);
+      filter: blur(10px);
+      transform: translateZ(-24px);
+      transition: inset 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .loader-stage.is-open .book-shadow {
+      inset: 16px -18px -20px calc(var(--bw) * -1.02);
+    }
+
+    /* Back cover & gilded page block */
+    .book-base {
+      position: absolute;
+      inset: 0;
+      border-radius: 4px 12px 12px 4px;
+      background: linear-gradient(155deg, #164e3b 0%, var(--forest-deep) 100%);
+      border: 1px solid var(--gold);
+      box-shadow: inset 6px 0 14px rgba(0, 0, 0, 0.35), 4px 0 0 #d8c290, 8px 0 0 #c49a55, 10px 4px 16px rgba(7, 44, 33, 0.28);
+      transform: translateZ(-6px);
+    }
+
+    /* Right-hand permanent final page holding the Patrika Studio Logo */
+    .page-reveal {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      bottom: 5px;
+      left: 3px;
+      border-radius: 2px 9px 9px 2px;
+      background: linear-gradient(90deg, #e8dcc6 0%, #fffdf8 10%, #fcf8ef 92%, #efe4cf 100%);
+      border: 1px solid rgba(196, 154, 85, 0.45);
+      box-shadow: inset 14px 0 22px -12px rgba(16, 44, 34, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 16px;
+      transform: translateZ(1px);
+    }
+
+    .page-reveal::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(196, 154, 85, 0.42);
+      pointer-events: none;
+    }
+
+    .reveal-crest {
+      width: clamp(58px, 10vw, 76px);
+      height: clamp(58px, 10vw, 76px);
+      padding: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #19523f, var(--forest-deep) 82%);
+      border: 1px solid rgba(196, 154, 85, 0.72);
+      box-shadow: 0 8px 20px rgba(16, 44, 34, 0.16);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      opacity: 0;
+      transform: scale(0.88) translateY(6px);
+      transition: opacity 0.8s 0.85s ease, transform 0.9s 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .loader-stage.is-open .reveal-crest { opacity: 1; transform: scale(1) translateY(0); }
+    .reveal-crest img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    .reveal-kicker {
+      font: 600 8.5px / 1 var(--sans);
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      margin-bottom: 6px;
+      opacity: 0;
+      transition: opacity 0.75s 1.15s ease;
+    }
+    .reveal-title {
+      margin: 0;
+      font: 600 clamp(16px, 3vw, 22px) / 1.12 var(--serif);
+      letter-spacing: 0.16em;
+      padding-left: 0.16em;
+      color: var(--forest);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.75s 1.25s ease, transform 0.8s 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-rule {
+      width: 68px;
+      height: 1px;
+      margin: 10px auto 8px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0;
+      transition: opacity 0.7s 1.35s ease;
+    }
+    .reveal-sub {
+      margin: 0;
+      font: italic 400 clamp(10.5px, 1.8vw, 12.5px) / 1.3 var(--serif);
+      color: rgba(16, 64, 48, 0.72);
+      opacity: 0;
+      transition: opacity 0.7s 1.45s ease;
+    }
+
+    .loader-stage.is-open .reveal-kicker,
+    .loader-stage.is-open .reveal-title,
+    .loader-stage.is-open .reveal-rule,
+    .loader-stage.is-open .reveal-sub {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Animated inner flipping leaves */
+    .leaf {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      bottom: 5px;
+      left: 3px;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      border-radius: 2px 9px 9px 2px;
+      transition: transform 1.25s cubic-bezier(0.28, 0.1, 0.25, 1);
+    }
+
+    .leaf-front, .leaf-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 2px 9px 9px 2px;
+      background: linear-gradient(90deg, #e8dcc5 0%, #fffdf8 12%, #f8f3e8 94%, #e8dbc4 100%);
+      border: 1px solid rgba(196, 154, 85, 0.35);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .leaf-back {
+      transform: rotateY(180deg);
+      border-radius: 9px 2px 2px 9px;
+      background: linear-gradient(270deg, #e8dcc5 0%, #fffdf8 12%, #f8f3e8 94%, #e8dbc4 100%);
+    }
+
+    .leaf-quote {
+      font: italic 400 clamp(11px, 1.9vw, 13px) / 1.55 var(--serif);
+      color: rgba(16, 64, 48, 0.56);
+    }
+
+    .leaf-1 { z-index: 4; transform: rotateY(0deg) translateZ(4px); transition-delay: 0.42s; }
+    .leaf-2 { z-index: 3; transform: rotateY(0deg) translateZ(2px); transition-delay: 0.62s; }
+
+    .loader-stage.is-open .leaf-1 { transform: rotateY(-176deg) translateZ(4px); }
+    .loader-stage.is-open .leaf-2 { transform: rotateY(-172deg) translateZ(2px); }
+
+    /* Hardcover Front Cover */
+    .front-cover {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transform: rotateY(0deg) translateZ(6px);
+      transition: transform 1.18s cubic-bezier(0.26, 0.12, 0.22, 1) 0.16s;
+    }
+
+    .loader-stage.is-open .front-cover {
+      transform: rotateY(-178deg) translateZ(6px);
+    }
+
+    .cover-face, .cover-inside {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 4px 12px 12px 4px;
+    }
+
+    .cover-face {
+      background: linear-gradient(148deg, #1b5c46 0%, var(--forest) 48%, var(--forest-deep) 100%);
+      border: 1.5px solid var(--gold);
+      box-shadow:
+        inset 10px 0 18px rgba(0, 0, 0, 0.35),
+        inset 0 0 0 6px rgba(196, 154, 85, 0.12),
+        0 18px 34px rgba(7, 44, 33, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 18px;
+      overflow: hidden;
+    }
+
+    /* Gold foil border embossed on the cover */
+    .cover-face::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(234, 208, 152, 0.58);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    /* Diagonal foil sheen sweep across the closed book */
+    .cover-face::after {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background: linear-gradient(115deg, transparent 38%, rgba(255, 241, 201, 0.28) 50%, transparent 62%);
+      transform: translateX(-110%);
+      animation: coverSheen 2.4s 0.15s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes coverSheen {
+      0% { transform: translateX(-110%); }
+      55%, 100% { transform: translateX(110%); }
+    }
+
+    .cover-crest {
+      width: 58px;
+      height: 58px;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.42));
+      position: relative;
+      z-index: 2;
+    }
+    .cover-crest img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    .cover-title {
+      font: 600 clamp(15px, 2.8vw, 19px) / 1.15 var(--serif);
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+      background: linear-gradient(135deg, #fff3cf 0%, #e2c78e 45%, #b48742 75%, #fff3cf 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-sub {
+      margin-top: 8px;
+      font: 600 8px / 1 var(--sans);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(234, 208, 152, 0.78);
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-inside {
+      transform: rotateY(180deg);
+      border-radius: 12px 4px 4px 12px;
+      background: linear-gradient(270deg, #0d3629 0%, #144d3a 100%);
+      border: 1px solid rgba(196, 154, 85, 0.55);
+      box-shadow: inset -12px 0 24px rgba(0, 0, 0, 0.36);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .cover-inside-frame {
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(234, 208, 152, 0.32);
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: rgba(234, 208, 152, 0.85);
+      font: italic 400 12px / 1.5 var(--serif);
+      padding: 14px;
+    }
+
+    /* Bottom caption & progress bar */
+    .stage-foot {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rule-bar {
+      width: min(140px, 44vw);
+      height: 1px;
+      background: rgba(16, 64, 48, 0.16);
+      overflow: hidden;
+    }
+    .rule-fill {
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: rgba(16, 64, 48, 0.72);
+    }
+
+    .status-label {
+      font: 600 9px / 1 var(--sans);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(16, 64, 48, 0.58);
+    }
+
+    .preview-controls { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; gap: 8px; }
+    .preview-btn {
+      padding: 8px 15px; border-radius: 999px; border: 1px solid rgba(196, 154, 85, 0.62);
+      background: rgba(255, 253, 248, 0.94); color: var(--forest); font: 600 11px / 1 var(--sans);
+      cursor: pointer;
+    }
+
+    body.is-embed .demo-revealed,
+    body.is-embed .preview-controls { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .book-scene, .front-cover, .leaf, .reveal-crest, .reveal-title { transition-duration: 0.2s; }
+      .cover-face::after { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-revealed">
+    <div class="demo-box">
+      <h2>PATRIKA STUDIO</h2>
+      <p>Royal book reveal completed cleanly.</p>
+      <button class="demo-replay" type="button" id="siteReplayBtn">Replay Book</button>
+    </div>
+  </div>
+
+  <div class="loader-stage" id="loaderStage" role="status" aria-label="Opening Patrika Studio Royal Book">
+    <div class="paper-grain" aria-hidden="true"></div>
+    <canvas id="sparkCanvas" aria-hidden="true"></canvas>
+    <div class="outer-frame" aria-hidden="true">
+      <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+    </div>
+
+    <div class="book-scene">
+      <div class="book-shadow" aria-hidden="true"></div>
+      <div class="book-base" aria-hidden="true"></div>
+
+      <!-- Final open page with Patrika Studio crest & lockup -->
+      <div class="page-reveal">
+        <div class="reveal-crest">
+          <img src="data:image/png;base64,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" alt="Patrika Studio PS Crest" />
+        </div>
+        <div class="reveal-kicker">Royal Invitation Suite</div>
+        <h1 class="reveal-title">PATRIKA</h1>
+        <div class="reveal-rule"></div>
+        <p class="reveal-sub">Where Every Chapter Begins</p>
+      </div>
+
+      <!-- Inner flipping parchment pages -->
+      <div class="leaf leaf-2" aria-hidden="true">
+        <div class="leaf-front"><div class="leaf-quote">&ldquo;Crafted in foil,<br />pressed with grace.&rdquo;</div></div>
+        <div class="leaf-back"><div class="leaf-quote">Patrika Studio<br />Royal Edition</div></div>
+      </div>
+      <div class="leaf leaf-1" aria-hidden="true">
+        <div class="leaf-front"><div class="leaf-quote">&ldquo;Two hearts,<br />one timeless story.&rdquo;</div></div>
+        <div class="leaf-back"><div class="leaf-quote">&ldquo;Every detail,<br />unfolded with love.&rdquo;</div></div>
+      </div>
+
+      <!-- Front emerald velvet hardcover -->
+      <div class="front-cover" aria-hidden="true">
+        <div class="cover-face">
+          <div class="cover-crest">
+            <img src="data:image/png;base64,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" alt="" />
+          </div>
+          <div class="cover-title">PATRIKA</div>
+          <div class="cover-sub">Royal Codex</div>
+        </div>
+        <div class="cover-inside">
+          <div class="cover-inside-frame">
+            &ldquo;May every page of this union shimmer with grace, laughter &amp; warmth.&rdquo;
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-foot">
+      <div class="rule-bar" aria-hidden="true">
+        <div class="rule-fill" id="progressBar"></div>
+      </div>
+      <div class="status-label" id="statusLabel">Opening the royal codex…</div>
+    </div>
+  </div>
+
+  <div class="preview-controls">
+    <button class="preview-btn" type="button" id="replayBtn">Replay</button>
+    <button class="preview-btn" type="button" id="enterBtn">Enter Site</button>
+  </div>
+
+  <script>
+    (function () {
+      const IS_EMBED = new URLSearchParams(location.search).has("embed") || window.self !== window.top;
+      if (IS_EMBED) document.body.classList.add("is-embed");
+
+      const stage = document.getElementById("loaderStage");
+      const progressBar = document.getElementById("progressBar");
+      const statusLabel = document.getElementById("statusLabel");
+      const replayBtn = document.getElementById("replayBtn");
+      const enterBtn = document.getElementById("enterBtn");
+      const siteReplayBtn = document.getElementById("siteReplayBtn");
+
+      const canvas = document.getElementById("sparkCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const TOTAL_MS = 4600;
+      let W = 0, H = 0, dpr = 1;
+      let startTime = performance.now();
+      let opened = false;
+      let dismissed = false;
+      let loopTimer = 0;
+
+      const sparks = Array.from({ length: 42 }, (_, i) => ({
+        rx: 0.32 + ((i * 19) % 36) / 100,
+        ry: 0.35 + ((i * 23) % 34) / 100,
+        vy: 0.05 + (i % 5) * 0.016,
+        vx: (i % 2 === 0 ? 1 : -1) * (0.008 + (i % 3) * 0.006),
+        r: 1.0 + (i % 4) * 0.75,
+        phase: i * 0.7,
+      }));
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function render(now) {
+        const elapsed = now - startTime;
+        const p = Math.min(1, elapsed / TOTAL_MS);
+        progressBar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+
+        if (!opened && elapsed >= 620) {
+          opened = true;
+          stage.classList.add("is-open");
+        }
+
+        if (p < 0.25) statusLabel.textContent = "Opening the royal codex…";
+        else if (p < 0.58) statusLabel.textContent = "Turning gilded pages…";
+        else statusLabel.textContent = "Patrika Studio";
+
+        ctx.clearRect(0, 0, W, H);
+        if (opened) {
+          const glowAge = Math.min(1, (elapsed - 620) / 1400);
+          for (const s of sparks) {
+            const t = elapsed / 1000;
+            const y = ((s.ry - t * s.vy + 10) % 0.65) * H + H * 0.1;
+            const x = s.rx * W + Math.sin(t * 1.4 + s.phase) * 20;
+            const a = glowAge * (0.28 + 0.46 * (0.5 + 0.5 * Math.sin(t * 3.1 + s.phase)));
+            ctx.fillStyle = "rgba(216, 173, 90, " + a.toFixed(2) + ")";
+            ctx.beginPath();
+            ctx.arc(x, y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (!IS_EMBED && !dismissed && elapsed >= TOTAL_MS) {
+          dismiss();
+          return;
+        }
+        if (IS_EMBED && elapsed >= TOTAL_MS + 900) {
+          replay();
+          return;
+        }
+        requestAnimationFrame(render);
+      }
+
+      function dismiss() {
+        if (IS_EMBED || dismissed) return;
+        dismissed = true;
+        stage.classList.add("is-hidden");
+      }
+
+      function replay() {
+        clearTimeout(loopTimer);
+        dismissed = false;
+        opened = false;
+        stage.classList.remove("is-hidden", "is-open");
+        void stage.offsetWidth;
+        startTime = performance.now();
+        requestAnimationFrame(render);
+      }
+
+      replayBtn.addEventListener("click", replay);
+      enterBtn.addEventListener("click", dismiss);
+      siteReplayBtn.addEventListener("click", replay);
+      window.addEventListener("resize", resize);
+      resize();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

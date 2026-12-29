@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Patrika Studio — Waterfall Loader</title>
+  <style>
+    :root {
+      --forest: #104030;
+      --gold: #c49a55;
+      --gold-bright: #ead098;
+      --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+      --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141a18;
+      color: #f4f1ea;
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .demo-revealed {
+      position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px;
+      background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%);
+      color: var(--forest);
+    }
+    .demo-box {
+      max-width: 460px; padding: clamp(24px, 4vw, 38px);
+      background: rgba(255, 253, 248, 0.94); border: 1px solid rgba(196, 154, 85, 0.48);
+      border-radius: 20px; box-shadow: 0 22px 58px rgba(16, 64, 48, 0.08);
+    }
+    .demo-box h2 { margin: 0 0 8px; font: 600 clamp(26px, 4.2vw, 36px) / 1.15 var(--serif); letter-spacing: 0.06em; }
+    .demo-box p { margin: 0 0 18px; font: 400 14px / 1.55 var(--sans); color: #555; }
+    .demo-replay {
+      padding: 10px 22px; border-radius: 999px; border: 1px solid var(--gold);
+      background: var(--forest); color: var(--gold-bright); font: 600 11px / 1 var(--sans);
+      letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
+    }
+
+    .loader-stage {
+      position: fixed; inset: 0; z-index: 50; overflow: hidden;
+      background: #141a18;
+      transition: opacity 0.65s ease, visibility 0.65s;
+    }
+    .loader-stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+
+    .film-grain {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      opacity: 0.14; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    }
+
+    .vignette {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 42%, rgba(8,12,11,0.52) 100%);
+    }
+
+    /* Quiet minimal editorial typography */
+    .brand-lockup {
+      position: absolute; left: 0; right: 0; bottom: clamp(24px, 5vh, 46px); z-index: 3;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 0 20px; pointer-events: none;
+    }
+    .brand-title {
+      margin: 0;
+      font: 400 clamp(19px, 3.2vw, 27px) / 1.15 var(--serif);
+      letter-spacing: 0.30em; padding-left: 0.30em;
+      color: rgba(246, 243, 236, 0.92);
+    }
+    .tagline {
+      margin: 7px 0 16px;
+      font: italic 400 12.5px / 1.3 var(--serif);
+      color: rgba(226, 222, 212, 0.64);
+    }
+    .rule-bar {
+      width: min(128px, 40vw); height: 1px;
+      background: rgba(244, 241, 234, 0.18); overflow: hidden;
+    }
+    .rule-fill {
+      width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0);
+      background: rgba(244, 241, 234, 0.72);
+    }
+
+    .preview-controls { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; gap: 8px; }
+    .preview-btn {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(244, 241, 234, 0.35);
+      background: rgba(16, 22, 20, 0.78); color: #f4f1ea; font: 500 11px / 1 var(--sans); cursor: pointer;
+    }
+    body.is-embed .demo-revealed, body.is-embed .preview-controls { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="demo-revealed"><div class="demo-box"><h2>PATRIKA STUDIO</h2><p>Waterfall loader completed cleanly.</p><button class="demo-replay" type="button" id="siteReplayBtn">Replay Loader</button></div></div>
+
+  <div class="loader-stage" id="loaderStage" role="status" aria-label="Loading Patrika Studio">
+    <canvas id="wfCanvas" aria-hidden="true"></canvas>
+    <div class="film-grain" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="brand-lockup">
+      <h1 class="brand-title">PATRIKA STUDIO</h1>
+      <p class="tagline">Quietly unfolding</p>
+      <div class="rule-bar" aria-hidden="true"><div class="rule-fill" id="progressBar"></div></div>
+    </div>
+  </div>
+
+  <div class="preview-controls">
+    <button class="preview-btn" type="button" id="replayBtn">Replay</button>
+    <button class="preview-btn" type="button" id="enterBtn">Enter Site</button>
+  </div>
+
+  <script>
+    (function () {
+      const IS_EMBED = new URLSearchParams(location.search).has("embed") || window.self !== window.top;
+      if (IS_EMBED) document.body.classList.add("is-embed");
+
+      const stage = document.getElementById("loaderStage");
+      const canvas = document.getElementById("wfCanvas");
+      const ctx = canvas.getContext("2d");
+      const progressBar = document.getElementById("progressBar");
+      const TOTAL_MS = 4800;
+      let W = 0, H = 0, dpr = 1, startTime = performance.now(), dismissed = false;
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const r = mulberry32(9021);
+
+      // 180 long-exposure silk filaments naturally clustered into 3 rock fissures
+      const fissures = [-0.28, 0.0, 0.29];
+      const filaments = Array.from({ length: 180 }, (_, i) => {
+        const f = fissures[i % 3];
+        const spread = i % 3 === 1 ? 0.16 : 0.095;
+        const g = (r() + r() + r() - 1.5) * spread;
+        return {
+          xNorm: f + g,
+          w: 0.7 + r() * 3.4,
+          speed: 0.44 + r() * 0.62,
+          phase: r(),
+          len: 0.24 + r() * 0.34,
+          alpha: 0.05 + r() * 0.18,
+        };
+      });
+
+      // Rock strata horizontal bands for dark basalt cliff face
+      const strata = Array.from({ length: 28 }, (_, i) => ({
+        yNorm: i / 28,
+        h: 8 + r() * 20,
+        shade: Math.floor(20 + r() * 24),
+        off: (r() - 0.5) * 18,
+      }));
+
+      // Soft drifting mist layers near plunge pool
+      const mist = Array.from({ length: 20 }, () => ({
+        xNorm: (r() - 0.5) * 0.9,
+        rad: 70 + r() * 110,
+        speed: 0.08 + r() * 0.09,
+        phase: r(),
+        drift: (r() - 0.5) * 32,
+      }));
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function render(now) {
+        const elapsed = now - startTime;
+        const t = elapsed / 1000;
+        const prog = IS_EMBED ? (elapsed % TOTAL_MS) / TOTAL_MS : Math.min(1, elapsed / TOTAL_MS);
+        progressBar.style.transform = "scaleX(" + prog.toFixed(4) + ")";
+
+        const cx = W * 0.5;
+        const lipY = H * 0.20;
+        const poolY = H * 0.72;
+        const fallW = Math.min(W * 0.56, 560);
+        const fallH = poolY - lipY;
+
+        // Overcast misty slate-forest sky with soft sunlit break above the ridge
+        const sky = ctx.createLinearGradient(0, 0, 0, lipY + 24);
+        sky.addColorStop(0, "#465552");
+        sky.addColorStop(1, "#1e2926");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, lipY + 28);
+
+        const skyLight = ctx.createRadialGradient(cx - fallW * 0.12, lipY * 0.4, 8, cx, lipY * 0.6, fallW * 0.95);
+        skyLight.addColorStop(0, "rgba(232, 236, 228, 0.22)");
+        skyLight.addColorStop(1, "rgba(232, 236, 228, 0)");
+        ctx.fillStyle = skyLight;
+        ctx.fillRect(0, 0, W, lipY + 24);
+
+        // Organic curved basalt cliff shelf
+        ctx.fillStyle = "#171f1d";
+        ctx.beginPath();
+        ctx.moveTo(0, poolY + 12);
+        for (let x = 0; x <= W; x += 28) {
+          const u = x / W;
+          const ridge = Math.sin(u * 10.5) * 7 + Math.cos(u * 23) * 3;
+          ctx.lineTo(x, lipY + ridge);
+        }
+        ctx.lineTo(W, poolY + 12);
+        ctx.closePath();
+        ctx.fill();
+
+        for (const s of strata) {
+          const sy = lipY + 6 + s.yNorm * (fallH - 6);
+          ctx.fillStyle = "rgb(" + s.shade + "," + (s.shade + 5) + "," + (s.shade + 3) + ")";
+          ctx.globalAlpha = 0.40;
+          ctx.fillRect(0, sy, W, s.h);
+        }
+        ctx.globalAlpha = 1;
+
+        // Subtle moss tint on outer wet basalt rocks
+        const mossL = ctx.createLinearGradient(0, lipY, cx - fallW * 0.4, lipY);
+        mossL.addColorStop(0, "rgba(28, 46, 36, 0.55)");
+        mossL.addColorStop(1, "rgba(28, 46, 36, 0)");
+        ctx.fillStyle = mossL;
+        ctx.fillRect(0, lipY, cx - fallW * 0.35, fallH);
+        const mossR = ctx.createLinearGradient(W, lipY, cx + fallW * 0.4, lipY);
+        mossR.addColorStop(0, "rgba(28, 46, 36, 0.55)");
+        mossR.addColorStop(1, "rgba(28, 46, 36, 0)");
+        ctx.fillStyle = mossR;
+        ctx.fillRect(cx + fallW * 0.35, lipY, W, fallH);
+
+        // Long-exposure soft silk waterfall base veil
+        const veil = ctx.createLinearGradient(cx - fallW * 0.52, lipY, cx + fallW * 0.52, lipY);
+        veil.addColorStop(0, "rgba(218, 224, 222, 0)");
+        veil.addColorStop(0.18, "rgba(218, 224, 222, 0.14)");
+        veil.addColorStop(0.48, "rgba(236, 240, 238, 0.38)");
+        veil.addColorStop(0.82, "rgba(218, 224, 222, 0.14)");
+        veil.addColorStop(1, "rgba(218, 224, 222, 0)");
+        ctx.fillStyle = veil;
+        ctx.fillRect(cx - fallW * 0.52, lipY, fallW * 1.04, fallH + 6);
+
+        // 140 fine vertical silk motion-blur filaments
+        for (const f of filaments) {
+          const p = (t * f.speed + f.phase) % 1;
+          const x = cx + f.xNorm * fallW * (1 + p * 0.08);
+          const seg = f.len * fallH;
+          const y0 = Math.max(lipY, lipY + p * (fallH + seg) - seg);
+          const y1 = Math.min(poolY + 6, lipY + p * (fallH + seg));
+          if (y1 <= y0) continue;
+
+          const g = ctx.createLinearGradient(x, y0, x, y1);
+          g.addColorStop(0, "rgba(242, 245, 244, 0)");
+          g.addColorStop(0.5, "rgba(242, 245, 244, " + f.alpha.toFixed(3) + ")");
+          g.addColorStop(1, "rgba(242, 245, 244, 0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(x - f.w * 0.5, y0, f.w, y1 - y0);
+        }
+
+        // Calm dark slate mirror pool
+        const pool = ctx.createLinearGradient(0, poolY, 0, H);
+        pool.addColorStop(0, "#1c2625");
+        pool.addColorStop(0.45, "#111817");
+        pool.addColorStop(1, "#0a0e0d");
+        ctx.fillStyle = pool;
+        ctx.fillRect(0, poolY, W, H - poolY);
+
+        // Soft diffused waterfall reflection + subtle horizontal ripples in pool
+        const refl = ctx.createRadialGradient(cx, poolY + 12, 8, cx, poolY + 34, fallW * 0.65);
+        refl.addColorStop(0, "rgba(220, 226, 224, 0.24)");
+        refl.addColorStop(1, "rgba(22, 30, 28, 0)");
+        ctx.fillStyle = refl;
+        ctx.fillRect(0, poolY, W, H - poolY);
+
+        for (let i = 0; i < 6; i++) {
+          const ry = poolY + 8 + i * 10;
+          const shift = Math.sin(t * 1.4 + i * 1.1) * 14;
+          ctx.fillStyle = "rgba(224, 232, 230, " + (0.10 - i * 0.013).toFixed(3) + ")";
+          ctx.fillRect(cx - fallW * (0.34 - i * 0.03) + shift, ry, fallW * (0.68 - i * 0.06), 1.5);
+        }
+
+        // Soft low drifting mist clouds across the rock pool
+        for (const m of mist) {
+          const mp = (t * m.speed + m.phase) % 1;
+          const mx = cx + m.xNorm * fallW * 1.15 + Math.sin(t * 0.4 + m.phase * 6) * m.drift;
+          const my = poolY - mp * 54 + 14;
+          const ma = Math.sin(mp * Math.PI) * 0.16;
+          const mg = ctx.createRadialGradient(mx, my, 4, mx, my, m.rad);
+          mg.addColorStop(0, "rgba(228, 234, 232, " + ma.toFixed(3) + ")");
+          mg.addColorStop(1, "rgba(228, 234, 232, 0)");
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.arc(mx, my, m.rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (!IS_EMBED && !dismissed && elapsed >= TOTAL_MS) { dismissed = true; stage.classList.add("is-hidden"); return; }
+        requestAnimationFrame(render);
+      }
+
+      const replay = () => { dismissed = false; startTime = performance.now(); stage.classList.remove("is-hidden"); requestAnimationFrame(render); };
+      document.getElementById("replayBtn").onclick = replay;
+      document.getElementById("enterBtn").onclick = () => { dismissed = true; stage.classList.add("is-hidden"); };
+      document.getElementById("siteReplayBtn").onclick = replay;
+      window.addEventListener("resize", resize);
+      resize(); requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

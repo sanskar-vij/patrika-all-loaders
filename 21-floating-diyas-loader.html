@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Patrika Studio — Realistic Floating Diyas Loader</title>
+  <style>
+    :root {
+      --forest: #104030;
+      --gold: #c49a55;
+      --gold-bright: #ead098;
+      --ivory: #fcfaf4;
+      --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+      --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #071920; color: var(--ivory); font-family: var(--serif); -webkit-font-smoothing: antialiased; }
+    .demo-revealed { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%); color: var(--forest); }
+    .demo-box { max-width: 460px; padding: clamp(24px, 4vw, 38px); background: rgba(255, 253, 248, 0.94); border: 1px solid rgba(196, 154, 85, 0.48); border-radius: 20px; box-shadow: 0 22px 58px rgba(16, 64, 48, 0.08); }
+    .demo-box h2 { margin: 0 0 8px; font: 600 clamp(26px, 4.2vw, 36px) / 1.15 var(--serif); letter-spacing: 0.06em; }
+    .demo-box p { margin: 0 0 18px; font: 400 14px / 1.55 var(--sans); color: #555; }
+    .demo-replay { padding: 10px 22px; border-radius: 999px; border: 1px solid var(--gold); background: var(--forest); color: var(--gold-bright); font: 600 11px / 1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+
+    .loader-stage { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #071920; transition: opacity 0.65s ease, visibility 0.65s; }
+    .loader-stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    .outer-frame { position: absolute; inset: clamp(12px, 2.4vw, 22px); z-index: 2; border: 1px solid rgba(234, 208, 152, 0.26); pointer-events: none; }
+    .outer-frame span { position: absolute; width: 14px; height: 14px; border: 0 solid var(--gold-bright); }
+    .outer-frame .tl { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; }
+    .outer-frame .tr { top: -1px; right: -1px; border-top-width: 1.5px; border-right-width: 1.5px; }
+    .outer-frame .bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+    .outer-frame .br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+    .brand-lockup { position: absolute; left: 0; right: 0; top: 19%; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 20px; pointer-events: none; }
+    .crest-badge { width: 38px; height: 38px; padding: 6px; margin-bottom: 14px; border-radius: 50%; background: rgba(10, 26, 28, 0.55); border: 1px solid rgba(234, 208, 152, 0.45); display: grid; place-items: center; }
+    .crest-badge img { width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0.92; }
+    .kicker { display: none; }
+    .brand-title { margin: 0; font: 400 clamp(20px, 3.6vw, 30px) / 1.15 var(--serif); letter-spacing: 0.28em; padding-left: 0.28em; color: rgba(252, 248, 240, 0.94); }
+    .tagline { margin: 8px 0 18px; font: italic 400 clamp(12.5px, 1.8vw, 14px) / 1.3 var(--serif); color: rgba(234, 224, 204, 0.66); }
+    .rule-bar { width: min(140px, 44vw); height: 1px; background: rgba(234, 208, 152, 0.16); overflow: hidden; }
+    .rule-fill { width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0); background: rgba(234, 208, 152, 0.68); }
+
+    .preview-controls { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; gap: 8px; }
+    .preview-btn { padding: 8px 15px; border-radius: 999px; border: 1px solid rgba(234, 208, 152, 0.55); background: rgba(8, 30, 36, 0.88); color: var(--gold-bright); font: 600 11px / 1 var(--sans); cursor: pointer; }
+    body.is-embed .demo-revealed, body.is-embed .preview-controls { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="demo-revealed"><div class="demo-box"><h2>PATRIKA STUDIO</h2><p>Floating Diyas loader completed cleanly.</p><button class="demo-replay" type="button" id="siteReplayBtn">Replay Loader</button></div></div>
+  <div class="loader-stage" id="loaderStage" role="status" aria-label="Loading Patrika Studio">
+    <canvas id="diyaCanvas" aria-hidden="true"></canvas>
+    <div class="outer-frame" aria-hidden="true"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+    <div class="brand-lockup">
+      <div class="crest-badge"><img src="data:image/png;base64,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" alt="Patrika Studio PS Crest" /></div>
+      <div class="kicker">Auspicious Glow</div>
+      <h1 class="brand-title">PATRIKA STUDIO</h1>
+      <p class="tagline">Illuminating Every Celebration</p>
+      <div class="rule-bar" aria-hidden="true"><div class="rule-fill" id="progressBar"></div></div>
+    </div>
+  </div>
+  <div class="preview-controls"><button class="preview-btn" type="button" id="replayBtn">Replay</button><button class="preview-btn" type="button" id="enterBtn">Enter Site</button></div>
+
+  <script>
+    (function () {
+      const IS_EMBED = new URLSearchParams(location.search).has("embed") || window.self !== window.top;
+      if (IS_EMBED) document.body.classList.add("is-embed");
+      const stage = document.getElementById("loaderStage");
+      const canvas = document.getElementById("diyaCanvas");
+      const ctx = canvas.getContext("2d");
+      const progressBar = document.getElementById("progressBar");
+      const TOTAL_MS = 4800;
+      let W = 0, H = 0, dpr = 1, startTime = performance.now(), dismissed = false;
+
+      // Distant ghāt bokeh lights on the horizon
+      const ghatLights = Array.from({ length: 24 }, (_, i) => ({
+        x: (i + 0.5) / 24 + ((i % 3) - 1) * 0.008,
+        y: 0.49 + (i % 2) * 0.012,
+        r: 4 + (i % 4) * 3.5,
+        p: i * 0.7,
+      }));
+
+      // Layered floating diyas sorted back-to-front by depth (y)
+      const diyas = [
+        { x: 0.12, y: 0.59, s: 0.56, sp: 0.009, p: 0.2 },
+        { x: 0.78, y: 0.60, s: 0.60, sp: 0.010, p: 4.1 },
+        { x: 0.36, y: 0.64, s: 0.72, sp: 0.011, p: 2.5 },
+        { x: 0.62, y: 0.68, s: 0.84, sp: 0.009, p: 3.1 },
+        { x: 0.22, y: 0.73, s: 0.96, sp: 0.010, p: 1.4 },
+        { x: 0.84, y: 0.76, s: 1.04, sp: 0.011, p: 5.2 },
+        { x: 0.48, y: 0.82, s: 1.24, sp: 0.008, p: 0.9 },
+        { x: 0.70, y: 0.89, s: 1.32, sp: 0.009, p: 2.8 },
+      ];
+
+      const embers = Array.from({ length: 26 }, (_, i) => ({
+        x: (i * 0.137) % 1, y: 0.14 + ((i * 0.27) % 0.7), p: i * 1.3, r: 0.9 + (i % 3) * 0.55,
+      }));
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawRealisticDiya(x, y, s, t, phase) {
+        const flick = 0.92 + Math.sin(t * 10.4 + phase) * 0.05 + Math.sin(t * 19.1 + phase * 1.7) * 0.035;
+        const sway = Math.sin(t * 6.8 + phase) * 1.8 * s;
+
+        // 1. Broken shimmering wavy water reflection ribbons stretching downward
+        for (let i = 0; i < 9; i++) {
+          const d = i * 6.5 * s;
+          const waveX = Math.sin(t * 3.1 + phase + i * 0.8) * (3 + i * 0.8) * s;
+          const w = (18 - i * 1.1) * s * flick;
+          const a = (0.34 - i * 0.032) * flick;
+          ctx.fillStyle = "rgba(255, 198, 92, " + Math.max(0.02, a).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.ellipse(x + waveX, y + 14 * s + d, Math.max(2, w), 2.4 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. Soft concentric ripple rings illuminated by the flame
+        for (let r = 0; r < 2; r++) {
+          const rp = (t * 0.28 + phase * 0.2 + r * 0.5) % 1;
+          ctx.strokeStyle = "rgba(234, 208, 152, " + ((1 - rp) * 0.26).toFixed(3) + ")";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(x, y + 7 * s, (22 + rp * 34) * s, (5.5 + rp * 7.5) * s, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 3. Restrained, realistic warm falloff (no artificial neon orb)
+        const halo = ctx.createRadialGradient(x, y - 12 * s, 1, x, y - 12 * s, 44 * s * flick);
+        halo.addColorStop(0, "rgba(255, 210, 134, 0.28)");
+        halo.addColorStop(0.42, "rgba(218, 138, 48, 0.08)");
+        halo.addColorStop(1, "rgba(218, 138, 48, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(x, y - 12 * s, 44 * s * flick, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 4. Floating marigold & lotus petals cradling the base of the diya
+        for (let p = 0; p < 7; p++) {
+          const pa = (p / 7) * Math.PI * 2 + phase;
+          const px = x + Math.cos(pa) * 18 * s;
+          const py = y + 5 * s + Math.sin(pa) * 4.5 * s;
+          ctx.fillStyle = p % 2 === 0 ? "#c96218" : "#e59824";
+          ctx.beginPath();
+          ctx.ellipse(px, py, 6.2 * s, 2.8 * s, pa * 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. Sculpted terracotta clay bowl with rim & molten ghee pool
+        const bowl = ctx.createLinearGradient(x - 18 * s, y, x + 18 * s, y + 12 * s);
+        bowl.addColorStop(0, "#b86b35");
+        bowl.addColorStop(0.45, "#873e1c");
+        bowl.addColorStop(1, "#431a0a");
+        ctx.fillStyle = bowl;
+        ctx.beginPath();
+        ctx.moveTo(x - 18 * s, y - 1 * s);
+        ctx.quadraticCurveTo(x, y + 15 * s, x + 18 * s, y - 1 * s);
+        ctx.quadraticCurveTo(x, y + 5.5 * s, x - 18 * s, y - 1 * s);
+        ctx.fill();
+
+        // Golden illuminated inner rim
+        ctx.strokeStyle = "rgba(244, 200, 122, 0.72)";
+        ctx.lineWidth = Math.max(0.8, 1.3 * s);
+        ctx.beginPath();
+        ctx.ellipse(x, y - 0.8 * s, 16.5 * s, 4.4 * s, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Glowing ghee pool inside bowl
+        const ghee = ctx.createRadialGradient(x, y - 1 * s, 1, x, y - 1 * s, 13 * s);
+        ghee.addColorStop(0, "rgba(255, 224, 138, 0.92)");
+        ghee.addColorStop(1, "rgba(182, 92, 26, 0.88)");
+        ctx.fillStyle = ghee;
+        ctx.beginPath();
+        ctx.ellipse(x, y - 1 * s, 13.5 * s, 3.2 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Small dark cotton wick
+        ctx.strokeStyle = "#2b160c";
+        ctx.lineWidth = Math.max(1, 1.5 * s);
+        ctx.beginPath();
+        ctx.moveTo(x, y - 1 * s);
+        ctx.lineTo(x + sway * 0.15, y - 5.5 * s);
+        ctx.stroke();
+
+        // 6. Realistic multi-layer flame (blue base -> amber body -> bright white core)
+        // Outer amber-orange tongue
+        ctx.fillStyle = "rgba(255, 146, 26, 0.94)";
+        ctx.beginPath();
+        ctx.moveTo(x, y - 4 * s);
+        ctx.bezierCurveTo(x - 7.5 * s, y - 12 * s, x - 3 * s + sway * 0.6, y - 22 * s * flick, x + sway, y - 27 * s * flick);
+        ctx.bezierCurveTo(x + 3 * s + sway * 0.6, y - 22 * s * flick, x + 7.5 * s, y - 12 * s, x, y - 4 * s);
+        ctx.fill();
+
+        // Bright golden inner flame
+        ctx.fillStyle = "rgba(255, 228, 128, 0.96)";
+        ctx.beginPath();
+        ctx.moveTo(x, y - 5 * s);
+        ctx.quadraticCurveTo(x - 4.2 * s, y - 12 * s, x + sway * 0.55, y - 19 * s * flick);
+        ctx.quadraticCurveTo(x + 4.2 * s, y - 12 * s, x, y - 5 * s);
+        ctx.fill();
+
+        // White-hot core + faint blue base
+        ctx.fillStyle = "#fffdf2";
+        ctx.beginPath();
+        ctx.ellipse(x, y - 9 * s, 2.2 * s, 4.4 * s * flick, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(110, 168, 255, 0.55)";
+        ctx.beginPath();
+        ctx.ellipse(x, y - 4.8 * s, 2.5 * s, 1.4 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function render(now) {
+        const elapsed = now - startTime;
+        const t = elapsed / 1000;
+        const prog = IS_EMBED ? (elapsed % TOTAL_MS) / TOTAL_MS : Math.min(1, elapsed / TOTAL_MS);
+        progressBar.style.transform = "scaleX(" + prog.toFixed(4) + ")";
+
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, "#081c26");
+        bg.addColorStop(0.46, "#0f3335");
+        bg.addColorStop(0.54, "#0a2729");
+        bg.addColorStop(1, "#041014");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft misty dusk horizon band
+        const hz = ctx.createLinearGradient(0, H * 0.45, 0, H * 0.56);
+        hz.addColorStop(0, "rgba(234, 208, 152, 0)");
+        hz.addColorStop(0.5, "rgba(234, 208, 152, 0.14)");
+        hz.addColorStop(1, "rgba(234, 208, 152, 0)");
+        ctx.fillStyle = hz;
+        ctx.fillRect(0, H * 0.45, W, H * 0.11);
+
+        // Soft bokeh ghāt temple lights far across the water
+        for (const gl of ghatLights) {
+          const a = 0.24 + 0.18 * Math.sin(t * 1.8 + gl.p);
+          const g = ctx.createRadialGradient(gl.x * W, gl.y * H, 1, gl.x * W, gl.y * H, gl.r * 2.2);
+          g.addColorStop(0, "rgba(255, 224, 150, " + a.toFixed(2) + ")");
+          g.addColorStop(1, "rgba(255, 190, 92, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(gl.x * W, gl.y * H, gl.r * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const e of embers) {
+          const a = 0.2 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2.6 + e.p));
+          ctx.fillStyle = "rgba(255, 232, 168, " + a.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(((e.x + Math.sin(t * 0.4 + e.p) * 0.02) % 1) * W, (e.y - (t * 0.02) % 0.6 + 1) % 0.85 * H, e.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const d of diyas) {
+          const dx = ((d.x + t * d.sp) % 1.16 - 0.08) * W;
+          const dy = d.y * H + Math.sin(t * 1.3 + d.p) * 2.8;
+          drawRealisticDiya(dx, dy, d.s, t, d.p);
+        }
+
+        if (!IS_EMBED && !dismissed && elapsed >= TOTAL_MS) { dismissed = true; stage.classList.add("is-hidden"); return; }
+        requestAnimationFrame(render);
+      }
+
+      const replay = () => { dismissed = false; startTime = performance.now(); stage.classList.remove("is-hidden"); requestAnimationFrame(render); };
+      document.getElementById("replayBtn").onclick = replay;
+      document.getElementById("enterBtn").onclick = () => { dismissed = true; stage.classList.add("is-hidden"); };
+      document.getElementById("siteReplayBtn").onclick = replay;
+      window.addEventListener("resize", resize);
+      resize(); requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

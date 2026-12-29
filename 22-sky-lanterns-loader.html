@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Patrika Studio — Realistic Sky Lanterns Loader</title>
+  <style>
+    :root {
+      --forest: #104030;
+      --gold: #c49a55;
+      --gold-bright: #ead098;
+      --ivory: #fcfaf4;
+      --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+      --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #100c24; color: var(--ivory); font-family: var(--serif); -webkit-font-smoothing: antialiased; }
+    .demo-revealed { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%); color: var(--forest); }
+    .demo-box { max-width: 460px; padding: clamp(24px, 4vw, 38px); background: rgba(255, 253, 248, 0.94); border: 1px solid rgba(196, 154, 85, 0.48); border-radius: 20px; box-shadow: 0 22px 58px rgba(16, 64, 48, 0.08); }
+    .demo-box h2 { margin: 0 0 8px; font: 600 clamp(26px, 4.2vw, 36px) / 1.15 var(--serif); letter-spacing: 0.06em; }
+    .demo-box p { margin: 0 0 18px; font: 400 14px / 1.55 var(--sans); color: #555; }
+    .demo-replay { padding: 10px 22px; border-radius: 999px; border: 1px solid var(--gold); background: var(--forest); color: var(--gold-bright); font: 600 11px / 1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+
+    .loader-stage { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #100c24; transition: opacity 0.65s ease, visibility 0.65s; }
+    .loader-stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    .outer-frame { position: absolute; inset: clamp(12px, 2.4vw, 22px); z-index: 2; border: 1px solid rgba(234, 208, 152, 0.26); pointer-events: none; }
+    .outer-frame span { position: absolute; width: 14px; height: 14px; border: 0 solid var(--gold-bright); }
+    .outer-frame .tl { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; }
+    .outer-frame .tr { top: -1px; right: -1px; border-top-width: 1.5px; border-right-width: 1.5px; }
+    .outer-frame .bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+    .outer-frame .br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+    .brand-lockup { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 20px; pointer-events: none; }
+    .crest-badge { width: 38px; height: 38px; padding: 6px; margin-bottom: 14px; border-radius: 50%; background: rgba(14, 12, 26, 0.45); border: 1px solid rgba(234, 208, 152, 0.42); display: grid; place-items: center; }
+    .crest-badge img { width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0.92; }
+    .kicker { display: none; }
+    .brand-title { margin: 0; font: 400 clamp(22px, 3.8vw, 32px) / 1.15 var(--serif); letter-spacing: 0.28em; padding-left: 0.28em; color: rgba(252, 248, 240, 0.94); }
+    .tagline { margin: 8px 0 18px; font: italic 400 clamp(12.5px, 1.8vw, 14px) / 1.3 var(--serif); color: rgba(236, 224, 206, 0.68); }
+    .rule-bar { width: min(140px, 44vw); height: 1px; background: rgba(234, 208, 152, 0.16); overflow: hidden; }
+    .rule-fill { width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0); background: rgba(234, 208, 152, 0.68); }
+
+    .preview-controls { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; gap: 8px; }
+    .preview-btn { padding: 8px 15px; border-radius: 999px; border: 1px solid rgba(234, 208, 152, 0.55); background: rgba(24, 18, 42, 0.88); color: var(--gold-bright); font: 600 11px / 1 var(--sans); cursor: pointer; }
+    body.is-embed .demo-revealed, body.is-embed .preview-controls { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="demo-revealed"><div class="demo-box"><h2>PATRIKA STUDIO</h2><p>Sky Lanterns loader completed cleanly.</p><button class="demo-replay" type="button" id="siteReplayBtn">Replay Loader</button></div></div>
+  <div class="loader-stage" id="loaderStage" role="status" aria-label="Loading Patrika Studio">
+    <canvas id="skyCanvas" aria-hidden="true"></canvas>
+    <div class="outer-frame" aria-hidden="true"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+    <div class="brand-lockup">
+      <div class="crest-badge"><img src="data:image/png;base64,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" alt="Patrika Studio PS Crest" /></div>
+      <div class="kicker">Wishes Rising</div>
+      <h1 class="brand-title">PATRIKA STUDIO</h1>
+      <p class="tagline">A Thousand Wishes, One Celebration</p>
+      <div class="rule-bar" aria-hidden="true"><div class="rule-fill" id="progressBar"></div></div>
+    </div>
+  </div>
+  <div class="preview-controls"><button class="preview-btn" type="button" id="replayBtn">Replay</button><button class="preview-btn" type="button" id="enterBtn">Enter Site</button></div>
+
+  <script>
+    (function () {
+      const IS_EMBED = new URLSearchParams(location.search).has("embed") || window.self !== window.top;
+      if (IS_EMBED) document.body.classList.add("is-embed");
+      const stage = document.getElementById("loaderStage");
+      const canvas = document.getElementById("skyCanvas");
+      const ctx = canvas.getContext("2d");
+      const progressBar = document.getElementById("progressBar");
+      const TOTAL_MS = 4800;
+      let W = 0, H = 0, dpr = 1, startTime = performance.now(), dismissed = false;
+
+      const stars = Array.from({ length: 72 }, (_, i) => ({ x: (i * 0.173) % 1, y: (i * 0.119) % 0.68, r: 0.6 + (i % 3) * 0.5, p: i * 0.9 }));
+      // Depth-sorted lanterns from tiny distant glowing dots to crisp foreground paper lamps
+      const lanterns = Array.from({ length: 30 }, (_, i) => ({
+        x: ((i * 19 + 7) % 100) / 100,
+        y: ((i * 37) % 100) / 100,
+        s: 0.34 + Math.pow(i / 29, 1.4) * 1.15,
+        sp: 0.025 + (i / 29) * 0.055,
+        sway: 6 + (i % 5) * 5,
+        tilt: (i % 2 === 0 ? 1 : -1) * 0.05,
+        p: i * 1.1,
+      }));
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // Authentic tapered translucent paper sky lantern with bamboo ribs & glowing wick
+      function drawRealisticLantern(x, y, s, t, p, baseTilt) {
+        const glow = 0.90 + Math.sin(t * 7.2 + p) * 0.06 + Math.sin(t * 14.5 + p * 2) * 0.04;
+        const topW = 24 * s, botW = 14 * s, h = 28 * s;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(baseTilt + Math.sin(t * 1.1 + p) * 0.045);
+
+        // Restrained natural atmospheric light falloff
+        const halo = ctx.createRadialGradient(0, h * 0.15, 1, 0, 0, 38 * s);
+        halo.addColorStop(0, "rgba(255, 206, 124, " + (0.24 * glow).toFixed(3) + ")");
+        halo.addColorStop(0.42, "rgba(220, 128, 48, " + (0.07 * glow).toFixed(3) + ")");
+        halo.addColorStop(1, "rgba(220, 128, 48, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(0, 0, 38 * s, 0, Math.PI * 2); ctx.fill();
+
+        // Translucent bell-shaped rice paper body
+        const bodyPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(-botW * 0.5, h * 0.5);
+          ctx.bezierCurveTo(-topW * 0.58, h * 0.15, -topW * 0.54, -h * 0.42, -topW * 0.28, -h * 0.5);
+          ctx.quadraticCurveTo(0, -h * 0.55, topW * 0.28, -h * 0.5);
+          ctx.bezierCurveTo(topW * 0.54, -h * 0.42, topW * 0.58, h * 0.15, botW * 0.5, h * 0.5);
+          ctx.closePath();
+        };
+
+        const paperG = ctx.createRadialGradient(0, h * 0.22, 1, 0, 0, h * 0.85);
+        paperG.addColorStop(0, "#fff8cf");
+        paperG.addColorStop(0.28, "#ffcf74");
+        paperG.addColorStop(0.68, "#eb8b30");
+        paperG.addColorStop(1, "#8f3216");
+        bodyPath();
+        ctx.fillStyle = paperG;
+        ctx.fill();
+
+        // Delicate bamboo vertical ribs & subtle paper seams
+        if (s > 0.52) {
+          ctx.strokeStyle = "rgba(110, 38, 12, 0.28)";
+          ctx.lineWidth = Math.max(0.6, 0.85 * s);
+          ctx.beginPath();
+          ctx.moveTo(0, -h * 0.51); ctx.lineTo(0, h * 0.5);
+          ctx.moveTo(-topW * 0.24, -h * 0.49); ctx.quadraticCurveTo(-topW * 0.28, 0, -botW * 0.28, h * 0.5);
+          ctx.moveTo(topW * 0.24, -h * 0.49); ctx.quadraticCurveTo(topW * 0.28, 0, botW * 0.28, h * 0.5);
+          ctx.stroke();
+
+          // Horizontal paper fold seam
+          ctx.strokeStyle = "rgba(120, 42, 14, 0.16)";
+          ctx.beginPath();
+          ctx.moveTo(-topW * 0.47, -h * 0.08);
+          ctx.quadraticCurveTo(0, -h * 0.02, topW * 0.47, -h * 0.08);
+          ctx.stroke();
+        }
+
+        // Darker bamboo base ring & glowing open mouth
+        ctx.strokeStyle = "rgba(74, 28, 10, 0.72)";
+        ctx.lineWidth = Math.max(1, 1.8 * s);
+        ctx.beginPath();
+        ctx.ellipse(0, h * 0.5, botW * 0.5, 2.2 * s, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Bright flickering fuel flame at the base opening
+        ctx.fillStyle = "#fffef0";
+        ctx.beginPath();
+        ctx.ellipse(0, h * 0.42, 2.8 * s * glow, 4.2 * s * glow, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function render(now) {
+        const elapsed = now - startTime;
+        const t = elapsed / 1000;
+        const prog = IS_EMBED ? (elapsed % TOTAL_MS) / TOTAL_MS : Math.min(1, elapsed / TOTAL_MS);
+        progressBar.style.transform = "scaleX(" + prog.toFixed(4) + ")";
+
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#0f0b24");
+        sky.addColorStop(0.50, "#261a3b");
+        sky.addColorStop(0.84, "#66343c");
+        sky.addColorStop(1, "#9a543c");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+        for (const st of stars) {
+          const a = 0.28 + 0.62 * (0.5 + 0.5 * Math.sin(t * 2.1 + st.p));
+          ctx.fillStyle = "rgba(255, 248, 224, " + a.toFixed(2) + ")";
+          ctx.beginPath(); ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2); ctx.fill();
+        }
+
+        for (const l of lanterns) {
+          const y = H - ((t * l.sp + l.y) % 1.24) * (H + 90) + 45;
+          const x = l.x * W + Math.sin(t * 0.75 + l.p) * l.sway;
+          drawRealisticLantern(x, y, l.s, t, l.p, l.tilt);
+        }
+
+        // Palace dome silhouette with tiny warm glowing arched windows
+        ctx.fillStyle = "#0c0817";
+        ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 36);
+        const cx = W * 0.5;
+        ctx.lineTo(cx - 210, H - 36); ctx.lineTo(cx - 170, H - 62);
+        ctx.quadraticCurveTo(cx - 145, H - 104, cx - 120, H - 62);
+        ctx.lineTo(cx - 64, H - 62);
+        ctx.quadraticCurveTo(cx, H - 138, cx + 64, H - 62);
+        ctx.lineTo(cx + 120, H - 62);
+        ctx.quadraticCurveTo(cx + 145, H - 104, cx + 170, H - 62);
+        ctx.lineTo(cx + 210, H - 36); ctx.lineTo(W, H - 36); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+
+        // Warm lit arched palace windows
+        ctx.fillStyle = "rgba(255, 206, 118, 0.72)";
+        [-145, -90, 0, 90, 145].forEach((dx) => {
+          ctx.beginPath();
+          ctx.roundRect(cx + dx - 4, H - 48, 8, 13, [4, 4, 0, 0]);
+          ctx.fill();
+        });
+
+        if (!IS_EMBED && !dismissed && elapsed >= TOTAL_MS) { dismissed = true; stage.classList.add("is-hidden"); return; }
+        requestAnimationFrame(render);
+      }
+
+      const replay = () => { dismissed = false; startTime = performance.now(); stage.classList.remove("is-hidden"); requestAnimationFrame(render); };
+      document.getElementById("replayBtn").onclick = replay;
+      document.getElementById("enterBtn").onclick = () => { dismissed = true; stage.classList.add("is-hidden"); };
+      document.getElementById("siteReplayBtn").onclick = replay;
+      window.addEventListener("resize", resize);
+      resize(); requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
