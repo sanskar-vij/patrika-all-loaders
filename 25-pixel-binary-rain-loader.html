@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Patrika Studio — Binary Rain Pixel Loader</title>
+  <style>
+    :root { --forest: #104030; --gold: #c49a55; --gold-bright: #ead098; --mono: ui-monospace, 'Cascadia Mono', SFMono-Regular, Menlo, Consolas, monospace; --serif: Georgia, 'Palatino Linotype', Palatino, serif; --sans: system-ui, -apple-system, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #050f0c; font-family: var(--mono); -webkit-font-smoothing: antialiased; }
+    .demo-revealed { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; background: radial-gradient(circle at 50% 24%, #fff 0%, #f5efe3 72%, #ece2cf 100%); color: var(--forest); font-family: var(--serif); }
+    .demo-box { max-width: 440px; padding: 34px; background: rgba(255,253,248,.94); border: 1px solid rgba(196,154,85,.48); border-radius: 20px; }
+    .demo-replay { margin-top: 14px; padding: 10px 22px; border-radius: 999px; border: 1px solid var(--gold); background: var(--forest); color: var(--gold-bright); font: 600 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+    .stage { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #050f0c; transition: opacity .5s ease, visibility .5s; }
+    .stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+    .scanlines { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(0,0,0,.22) 4px); }
+    .hud { position: absolute; left: 0; right: 0; bottom: clamp(24px, 5.5vh, 48px); z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
+    .title { margin: 0; font: 600 clamp(16px, 2.8vw, 22px)/1.2 var(--mono); letter-spacing: .28em; padding-left: .28em; color: #f4dfb0; }
+    .bar { margin-top: 12px; font: 500 12px/1 var(--mono); letter-spacing: .08em; color: rgba(234,208,152,.85); }
+    .meta { margin-top: 8px; font: 500 10px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: rgba(114,178,152,.8); }
+    .preview-controls { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; gap: 8px; }
+    .preview-btn { padding: 7px 13px; border-radius: 4px; border: 1px solid rgba(234,208,152,.42); background: rgba(5,15,12,.9); color: var(--gold-bright); font: 500 11px/1 var(--mono); cursor: pointer; }
+    body.is-embed .demo-revealed, body.is-embed .preview-controls { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="demo-revealed"><div class="demo-box"><h2>PATRIKA STUDIO</h2><p>Binary rain crest complete.</p><button class="demo-replay" type="button" id="siteReplayBtn">Replay</button></div></div>
+  <div class="stage" id="stage" role="status" aria-label="Loading Patrika Studio">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="hud">
+      <h1 class="title">PATRIKA_STUDIO</h1>
+      <div class="bar" id="bar">[░░░░░░░░░░░░░░░░] 000%</div>
+      <div class="meta" id="meta">BINARY RAIN &middot; 0x00</div>
+    </div>
+  </div>
+  <div class="preview-controls"><button class="preview-btn" type="button" id="replayBtn">REPLAY</button><button class="preview-btn" type="button" id="enterBtn">ENTER</button></div>
+
+  <script>
+    (function () {
+      const IS_EMBED = new URLSearchParams(location.search).has("embed") || window.self !== window.top;
+      if (IS_EMBED) document.body.classList.add("is-embed");
+      const CREST_SRC = "data:image/png;base64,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";
+      const stage = document.getElementById("stage"), c = document.getElementById("c"), ctx = c.getContext("2d");
+      const bar = document.getElementById("bar"), meta = document.getElementById("meta");
+      const TOTAL_MS = 4000, CYCLE_MS = 5000;
+      let W = 0, H = 0, dpr = 1, start = performance.now(), dismissed = false;
+      let crestPx = [], cols = 26, rows = 0, ready = false, drops = [];
+
+      const img = new Image();
+      img.onload = () => {
+        rows = Math.round((img.height / img.width) * cols);
+        const off = document.createElement("canvas"); off.width = cols; off.height = rows;
+        const og = off.getContext("2d"); og.drawImage(img, 0, 0, cols, rows);
+        const d = og.getImageData(0, 0, cols, rows).data;
+        crestPx = [];
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const i = (y * cols + x) * 4; if (d[i+3] < 80) continue;
+            const lum = (d[i]*.299 + d[i+1]*.587 + d[i+2]*.114) / 255;
+            crestPx.push({ x, y, col: lum > .72 ? "#f6e2ad" : lum > .48 ? "#d0a85b" : "#8f6c30", lock: ((x*7 + y*13) % 23) / 23 * 0.60 + (y / rows) * 0.25 });
+          }
+        }
+        ready = true;
+      };
+      img.src = CREST_SRC;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
+        c.width = Math.round(W*dpr); c.height = Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.imageSmoothingEnabled = false;
+        drops = Array.from({ length: Math.ceil(W / 18) }, (_, i) => ({ y: (i*73)%100, sp: .35 + ((i*29)%10)*.08, len: 9 + (i%7)*2, seed: i*17 }));
+      }
+
+      function render(now) {
+        const el = now - start;
+        const p = Math.min(1, (IS_EMBED ? el % CYCLE_MS : el) / TOTAL_MS);
+        const pct = Math.round(p * 100), fill = Math.round(p * 16);
+        bar.textContent = "[" + "█".repeat(fill) + "░".repeat(16 - fill) + "] " + String(pct).padStart(3, "0") + "%";
+        meta.textContent = p >= .99 ? "CRYSTALLIZED · 0xFF" : "BINARY RAIN · 0x" + Math.round(p*255).toString(16).toUpperCase().padStart(2,"0");
+
+        ctx.fillStyle = "#050f0c"; ctx.fillRect(0, 0, W, H);
+        const tick = Math.floor(el / 65);
+        ctx.font = "13px ui-monospace, Menlo, monospace"; ctx.textAlign = "center";
+        for (let i = 0; i < drops.length; i++) {
+          const d = drops[i], x = i * 18 + 9;
+          const headY = ((d.y + el * .042 * d.sp) % (H / 16 + d.len)) * 16;
+          for (let k = 0; k < d.len; k++) {
+            const y = headY - k * 16; if (y < -16 || y > H + 16) continue;
+            const a = (1 - k / d.len) * (0.14 + (1 - p) * 0.44);
+            ctx.fillStyle = k === 0 ? "rgba(234,208,152," + Math.min(1, a*1.4).toFixed(2) + ")" : "rgba(42,138,104," + a.toFixed(2) + ")";
+            ctx.fillText(((tick + i + k + d.seed) & 1) ? "1" : "0", x, y);
+          }
+        }
+        if (ready) {
+          const maxH = Math.min(W * 0.46, H * 0.46, 255);
+          const step = Math.max(5, Math.floor(maxH / rows)), pxSize = Math.max(4, step - 1);
+          const ox = Math.floor((W - cols * step) * 0.5), oy = Math.floor(H * 0.42 - rows * step * 0.5);
+          for (const px of crestPx) {
+            if (p >= px.lock) {
+              const flash = p - px.lock < 0.045;
+              ctx.fillStyle = flash ? "#fff7d6" : px.col;
+              ctx.fillRect(ox + px.x * step, oy + px.y * step, pxSize, pxSize);
+            } else if (p > px.lock - 0.14) {
+              ctx.fillStyle = "rgba(72, 168, 130, 0.48)";
+              ctx.fillRect(ox + px.x * step, oy + px.y * step, pxSize, pxSize);
+            }
+          }
+        }
+        if (!IS_EMBED && !dismissed && el >= TOTAL_MS + 700) { dismissed = true; stage.classList.add("is-hidden"); return; }
+        requestAnimationFrame(render);
+      }
+      const replay = () => { dismissed = false; start = performance.now(); stage.classList.remove("is-hidden"); requestAnimationFrame(render); };
+      document.getElementById("replayBtn").onclick = replay;
+      document.getElementById("enterBtn").onclick = () => { dismissed = true; stage.classList.add("is-hidden"); };
+      document.getElementById("siteReplayBtn").onclick = replay;
+      window.addEventListener("resize", resize);
+      resize(); requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

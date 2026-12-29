@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Patrika Studio — Pixel-Coded Crest Loader</title>
+  <style>
+    :root {
+      --forest: #104030;
+      --gold: #c49a55;
+      --gold-bright: #ead098;
+      --bg: #050f0c;
+      --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+      --mono: ui-monospace, 'Cascadia Mono', SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--gold-bright);
+      font-family: var(--mono);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .demo-revealed {
+      position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px;
+      background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%);
+      color: var(--forest);
+      font-family: var(--serif);
+    }
+    .demo-box {
+      max-width: 460px; padding: clamp(24px, 4vw, 38px);
+      background: rgba(255, 253, 248, 0.94); border: 1px solid rgba(196, 154, 85, 0.48);
+      border-radius: 20px; box-shadow: 0 22px 58px rgba(16, 64, 48, 0.08);
+    }
+    .demo-box h2 { margin: 0 0 8px; font: 600 clamp(26px, 4.2vw, 36px) / 1.15 var(--serif); letter-spacing: 0.06em; }
+    .demo-box p { margin: 0 0 18px; font: 400 14px / 1.55 var(--sans); color: #555; }
+    .demo-replay {
+      padding: 10px 22px; border-radius: 999px; border: 1px solid var(--gold);
+      background: var(--forest); color: var(--gold-bright); font: 600 11px / 1 var(--sans);
+      letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
+    }
+
+    .loader-stage {
+      position: fixed; inset: 0; z-index: 50;
+      overflow: hidden;
+      background: #050f0c;
+      transition: opacity 0.55s ease, visibility 0.55s;
+    }
+    .loader-stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    /* Crisp subtle scanlines */
+    .scanlines {
+      position: absolute; inset: 0; pointer-events: none; z-index: 2;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 3px,
+        rgba(0, 0, 0, 0.22) 4px
+      );
+    }
+
+    #pxCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
+      image-rendering: pixelated;
+    }
+
+    .hud {
+      position: absolute; left: 0; right: 0; bottom: clamp(24px, 5.5vh, 48px); z-index: 3;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 0 20px; pointer-events: none;
+    }
+
+    .brand-title {
+      margin: 0;
+      font: 600 clamp(16px, 2.8vw, 22px) / 1.2 var(--mono);
+      letter-spacing: 0.28em; padding-left: 0.28em;
+      color: #f4dfb0;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 9px;
+      height: 1em;
+      background: #ead098;
+      vertical-align: -2px;
+      margin-left: 4px;
+      animation: blink 0.72s steps(2, start) infinite;
+    }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+    .px-bar {
+      margin-top: 12px;
+      font: 500 12px / 1 var(--mono);
+      letter-spacing: 0.08em;
+      color: rgba(234, 208, 152, 0.85);
+    }
+
+    .px-meta {
+      margin-top: 8px;
+      font: 500 10px / 1 var(--mono);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(114, 178, 152, 0.78);
+    }
+
+    .preview-controls { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; gap: 8px; }
+    .preview-btn {
+      padding: 7px 13px; border-radius: 4px; border: 1px solid rgba(234, 208, 152, 0.42);
+      background: rgba(5, 15, 12, 0.9); color: var(--gold-bright); font: 500 11px / 1 var(--mono); cursor: pointer;
+    }
+    body.is-embed .demo-revealed, body.is-embed .preview-controls { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="demo-revealed">
+    <div class="demo-box">
+      <h2>PATRIKA STUDIO</h2>
+      <p>Pixel-coded crest decoded cleanly.</p>
+      <button class="demo-replay" type="button" id="siteReplayBtn">Replay Loader</button>
+    </div>
+  </div>
+
+  <div class="loader-stage" id="loaderStage" role="status" aria-label="Loading Patrika Studio">
+    <canvas id="pxCanvas" aria-hidden="true"></canvas>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="hud">
+      <h1 class="brand-title">PATRIKA_STUDIO<span class="cursor" aria-hidden="true"></span></h1>
+      <div class="px-bar" id="pxBar">[░░░░░░░░░░░░░░░░] 000%</div>
+      <div class="px-meta" id="pxMeta">DECODING 0x00 &middot; PIXEL MATRIX</div>
+    </div>
+  </div>
+
+  <div class="preview-controls">
+    <button class="preview-btn" type="button" id="replayBtn">REPLAY</button>
+    <button class="preview-btn" type="button" id="enterBtn">ENTER</button>
+  </div>
+
+  <script>
+    (function () {
+      const IS_EMBED = new URLSearchParams(location.search).has("embed") || window.self !== window.top;
+      if (IS_EMBED) document.body.classList.add("is-embed");
+
+      const CREST_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACRCAMAAAALiE22AAAARVBMVEUAAAD57tD57tD57tD57tD57tD57tD57tD57tD57tD57tD57tDu1Zbu1Zbu1Zbu1Zbu1Zbu1Zbu1Zbu1Zbu1Zbu1Zbu1ZYkxqL6AAAAF3RSTlMAFy5GXXSLornR6P8XLkZddIuiudHo/2fT7NYAAAY2SURBVHjazZtpk6MsEIC7AWPy1qi5/P8/cJLMRLc2hwJvgbkFxIOq9cNs1Qbz2PTdGGQUACSoC6F1SQAppRQw+MJZ5LNMCC6GURAQJC7Uw8uTRNMKREIIAgjO+RCAuv7TgL+OdYQyAiDqWo4AnNw3k4gByLqSoQAAZEYB5LUOBgCIZgBQX2UwANBYqfsiggGAzBFAXngwANC5WnsWwQCgXdN38RAALAgA8HM4gN4kuFbBAI0InssHAVis/lbXYIBHcAwFgDn11sIwQLNHXoY0DEAW+p+/MhSgUQJc6lCAxlC97GggIGa+ShgIaEoFcQoG0InHncUnAXjc8a8CGk8LL0FoHQS0osZMA/pB42j1JRjAP14PBOgb4CRCAZpw7WNEoxKOjwoGAhodn3koQJNvfLxgRNlSc782YWDhVVcCkFJUlbYUXExdOl5qYFEChZAASBKURX3XB8ZXMRYQV4KtsKi5fHaISVk1W0a2u7EAKkWcyQP/aN/S8qr+K1qNBSCKeVpcWmvpLCkqTjY4EoAo4qwwhtHZElQrPxIQVWwtd+aVbK3+jgPMK57jweYCmjAGgDGeopX8tiei5SgAjfFaLZKjI8jlOByAUQRwkjn8OPIMWw8FIItQRWi6cQJwO8xMCWMIwCuuHvHXVVTHWX8AoVRNWbiON2wNhauYYOs+AD3toipkcn6LPGwNDivyiEUReQ7bUH+qwrF4sOkG4FC7TOF9YtUCxOzxudQDx4+RI24RyhN4X/2D3TwFpx2NBhjCwcQpc0sAbOFuEoAWQewDzoviTK3ei2AA3Ohxzk8dCgBko2/7vYYC3AnFVQQCAFlrh5e/VSAAYJyClxBDAU129NDEcACwVXNzU3AFADy2CY6OafkYAEC0bO53KHscQJWk4Fb2SMBTEzZljwYAzjJwKHs8QNfVdiGmAABGN58o20cjkwBehGgl04kAT8f+9InJAA8hPrZpOsDDnN7btwkB9w7nvTCbFHBPE6+EPv0BQaKLSSleSklz/HsSfAGEkQT+SKn6SPKFUNrOZePsneAFQMa+Ss7l43OkNLMF6Zu97rk3AKPsT8VlC7pEc4naEO61XzcgWpaVOWVFq/IsrYRbm9IFIPGXvcAicbLnVj00oa8DEK2OzsPjeWokzNNHy+8GxFlXJzBPTZW86lKg6VNcAIzTQ2f9mcudKTBt7rbqAODcvMOfTZ+x8deKVt2iAzD3eH79VcZ2R7UpSgQ7IM68qmeAvDzbNqk82QHRyreXtIigLWnPbQC68W70MDeKqkU4XmyALTlefIP04uvb1u/KbwtgtvTvI2171PS7ZgDm4KnhZjPM5pYjwI8ZEGc9Wm0gW/PTqJBUGAGYu0c2LS2b9aXULIyA2RIOdR+A+XEwB5BGQI49VGwHwCIxhwq66bVDdoBSgukVrNmyz7zGGu9UNFC1CFFZV3NUalHvoi0S2Pd5XYytLc+jtPz5Glx90br57lODWdKaEg3uczl4jtEU1zn2u+/843hiazMJ9aho3LnuQIqzFI7XmwC2sKUyJxp1321EOhjrL54trV5vAcxT6IykTc6FQ626J+tqC2CRdEc6ZYC6ukrQMb+zALbEH/BahRoBciBAGSC0u432qsIM6M5mdxGcoxa6gd+hAKBRgrLkVUdLtTcr2SvWIUrZNf+UO7OZih1McS2S4mwG9EoHjjCuHMVcVu75BAB9oofmcqNXPrCHk+PF5GgqDPhXXc4d2gkTQDn4FEqIVsoY0RIpJ1BCjupL0OKl4/eIrbU3oSXQjN+jHF+aQMMejbWjaNVsAtrGMiNFwPz2BUaAbrDGifCoNBCCiMDWdysxA7QIIwyJbB91CTqS+qEeqoAtPMRHayj3P8lylnroKAh6HYraOnh0pvVeVfxT+PbU0TqjHKDojwkEdhQOfQmtCQp2lSaG12RctcYaPiwDO4ufssevGWbL1vOg2yH1+Ylv0CBx0l6KHffoQyCfM0s1GzcJi91S6wli149jMFqaz3+xW3AthDzWDilIlMGPedaMPqYR6Snly1tj799OWSJ/bT8xQj/rY6nupEv+PndHJDRFKCp7iYC+DkRZ0qwVf6QuehHxS72fUHDufKunh5MSQpLXrleWQnT+iOx/hR3T+jUsm8EAAAAASUVORK5CYII=";
+
+      const stage = document.getElementById("loaderStage");
+      const canvas = document.getElementById("pxCanvas");
+      const ctx = canvas.getContext("2d");
+      const barEl = document.getElementById("pxBar");
+      const metaEl = document.getElementById("pxMeta");
+
+      const TOTAL_MS = 3800;
+      const CYCLE_MS = 5000;
+      const GLYPHS = ["0", "1", "░", "▒", "▓", "█", "+", "#"];
+      let W = 0, H = 0, dpr = 1, startTime = performance.now(), dismissed = false;
+      let pixels = [];
+      let cols = 26, rows = 0;
+      let ready = false;
+
+      const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+      }
+
+      function sampleCrest() {
+        const img = new Image();
+        img.onload = () => {
+          rows = Math.round((img.height / img.width) * cols);
+          const off = document.createElement("canvas");
+          off.width = cols; off.height = rows;
+          const og = off.getContext("2d");
+          og.drawImage(img, 0, 0, cols, rows);
+          const data = og.getImageData(0, 0, cols, rows).data;
+          const r = mulberry32(1337);
+          pixels = [];
+
+          for (let y = 0; y < rows; y++) {
+            for (let x = 0; x < cols; x++) {
+              const i = (y * cols + x) * 4;
+              if (data[i + 3] < 80) continue;
+              const lum = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) / 255;
+              const col = lum > 0.72 ? "#f6e2ad" : lum > 0.48 ? "#d0a85b" : "#8f6c30";
+              // Strict row-by-row matrix decode order with tiny jitter
+              const lockAt = clamp01((y / rows) * 0.68 + r() * 0.14);
+              pixels.push({ x, y, color: col, lockAt, seed: Math.floor(r() * 999) });
+            }
+          }
+          ready = true;
+        };
+        img.src = CREST_SRC;
+      }
+
+      function render(now) {
+        const elapsed = now - startTime;
+        const loopElapsed = IS_EMBED ? elapsed % CYCLE_MS : Math.min(elapsed, TOTAL_MS);
+        const p = clamp01(loopElapsed / TOTAL_MS);
+        const frameTick = Math.floor(elapsed / 65);
+
+        const pct = Math.round(p * 100);
+        const filled = Math.round(p * 16);
+        barEl.textContent = "[" + "█".repeat(filled) + "░".repeat(16 - filled) + "] " + (pct < 10 ? "00" + pct : pct < 100 ? "0" + pct : pct) + "%";
+        const hex = Math.round(p * 255).toString(16).toUpperCase().padStart(2, "0");
+        metaEl.textContent = p >= 0.99 ? "DECODE COMPLETE · 0xFF" : "DECODING 0x" + hex + " · PIXEL MATRIX";
+
+        ctx.clearRect(0, 0, W, H);
+
+        if (ready) {
+          const maxH = Math.min(W * 0.46, H * 0.46, 260);
+          const step = Math.max(5, Math.floor(maxH / rows));
+          const pxSize = Math.max(4, step - 1);
+          const ox = Math.floor((W - cols * step) * 0.5);
+          const oy = Math.floor(H * 0.42 - rows * step * 0.5);
+
+          // Faint matrix grid behind the crest
+          ctx.fillStyle = "rgba(32, 92, 70, 0.12)";
+          for (let y = 0; y < rows; y++) {
+            for (let x = 0; x < cols; x++) {
+              ctx.fillRect(ox + x * step, oy + y * step, pxSize, pxSize);
+            }
+          }
+
+          ctx.font = Math.max(7, pxSize + 1) + "px ui-monospace, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          const scanRow = Math.floor(p * (rows + 4));
+
+          for (let i = 0; i < pixels.length; i++) {
+            const px = pixels[i];
+            const gx = ox + px.x * step;
+            const gy = oy + px.y * step;
+
+            if (p >= px.lockAt) {
+              // Locked solid crisp pixel block
+              const isScan = px.y === scanRow || (p > 0.78 && Math.abs(px.y - ((p - 0.78) / 0.22) * rows) < 1.5);
+              ctx.fillStyle = isScan ? "#fff8d8" : px.color;
+              ctx.fillRect(gx, gy, pxSize, pxSize);
+            } else if (px.y <= scanRow + 6) {
+              // Active matrix glyph flicker just ahead of the locked pixels
+              const ch = GLYPHS[(px.seed + frameTick) % GLYPHS.length];
+              ctx.fillStyle = (frameTick + px.seed) % 3 === 0 ? "rgba(234, 208, 152, 0.72)" : "rgba(56, 146, 112, 0.55)";
+              ctx.fillText(ch, gx + pxSize * 0.5, gy + pxSize * 0.55);
+            }
+          }
+        }
+
+        if (!IS_EMBED && !dismissed && elapsed >= TOTAL_MS + 750) {
+          dismissed = true;
+          stage.classList.add("is-hidden");
+          return;
+        }
+        requestAnimationFrame(render);
+      }
+
+      const replay = () => { dismissed = false; startTime = performance.now(); stage.classList.remove("is-hidden"); requestAnimationFrame(render); };
+      document.getElementById("replayBtn").onclick = replay;
+      document.getElementById("enterBtn").onclick = () => { dismissed = true; stage.classList.add("is-hidden"); };
+      document.getElementById("siteReplayBtn").onclick = replay;
+      window.addEventListener("resize", resize);
+      resize();
+      sampleCrest();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
