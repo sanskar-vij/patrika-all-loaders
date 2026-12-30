@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Patrika Studio — Botanical Seed to Tree &amp; Bird Loader</title>
+  <title>Patrika Studio — Hand-Crafted 3D Diorama Forest Loader</title>
   <style>
     :root {
-      --forest: #104030;
-      --forest-deep: #072c21;
-      --burgundy: #701020;
-      --gold: #c49a55;
-      --gold-bright: #ead098;
-      --ivory: #faf6ee;
+      --forest: #173c2e;
+      --forest-deep: #0b241b;
+      --umber: #463222;
+      --gold: #b8914e;
+      --gold-bright: #e9d19e;
+      --ivory: #f6efe0;
       --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
       --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
     }
@@ -30,25 +30,15 @@
     }
 
     .demo-revealed {
-      position: fixed;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      padding: 24px;
+      position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px;
       background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%);
       color: var(--forest);
     }
-
     .demo-box {
-      max-width: 460px;
-      padding: clamp(24px, 4vw, 38px);
-      background: rgba(255, 253, 248, 0.94);
-      border: 1px solid rgba(196, 154, 85, 0.48);
-      border-radius: 20px;
-      box-shadow: 0 22px 58px rgba(16, 64, 48, 0.08);
+      max-width: 460px; padding: clamp(24px, 4vw, 38px);
+      background: rgba(255, 253, 248, 0.94); border: 1px solid rgba(184, 145, 78, 0.48);
+      border-radius: 20px; box-shadow: 0 22px 58px rgba(16, 64, 48, 0.08);
     }
-
     .demo-box h2 { margin: 0 0 8px; font: 600 clamp(26px, 4.2vw, 36px) / 1.15 var(--serif); letter-spacing: 0.06em; }
     .demo-box p { margin: 0 0 18px; font: 400 14px / 1.55 var(--sans); color: #555; }
     .demo-replay {
@@ -58,40 +48,38 @@
     }
 
     .loader-stage {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      overflow: hidden;
-      background: radial-gradient(circle at 46% 24%, #fffef8 0%, #f7efe0 58%, #e9dec7 100%);
+      position: fixed; inset: 0; z-index: 50; overflow: hidden;
+      background: linear-gradient(180deg, #eae8dc 0%, #f4ecd9 48%, #e8dcc2 100%);
       transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
     }
-
     .loader-stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
+    /* Real cotton-paper texture binding all gouache layers together */
     .paper-grain {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0.22;
-      mix-blend-mode: multiply;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+      position: absolute; inset: 0; pointer-events: none; z-index: 3;
+      opacity: 0.38; mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.24'/%3E%3C/svg%3E");
+    }
+
+    /* Soft shadow-box gallery vignette around edges */
+    .gallery-vignette {
+      position: absolute; inset: 0; z-index: 4; pointer-events: none;
+      box-shadow: inset 0 0 110px rgba(48, 38, 24, 0.16);
     }
 
     #treeCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 2;
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 2;
     }
 
+    .bottom-wash {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 34vh; z-index: 3; pointer-events: none;
+      background: linear-gradient(to top, rgba(246, 239, 224, 0.96) 0%, rgba(246, 239, 224, 0.72) 48%, rgba(246, 239, 224, 0) 100%);
+    }
+
+    /* Fine gallery print matte frame */
     .outer-frame {
-      position: absolute;
-      inset: clamp(12px, 2.4vw, 22px);
-      z-index: 3;
-      border: 1px solid rgba(196, 154, 85, 0.34);
+      position: absolute; inset: clamp(12px, 2.4vw, 22px); z-index: 5;
+      border: 1px solid rgba(138, 108, 60, 0.34);
       pointer-events: none;
     }
     .outer-frame span { position: absolute; width: 14px; height: 14px; border: 0 solid var(--gold); }
@@ -100,92 +88,100 @@
     .outer-frame .bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
     .outer-frame .br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
 
-    .brand-lockup {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: clamp(22px, 4.6vh, 42px);
-      z-index: 4;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 0 18px;
-      pointer-events: none;
-    }
-
-    .crest-badge {
-      width: 34px;
-      height: 34px;
-      padding: 5px;
-      margin-bottom: 10px;
+    .sound-btn {
+      position: fixed;
+      top: clamp(16px, 3vw, 28px);
+      right: clamp(16px, 3vw, 28px);
+      z-index: 80;
+      width: 40px;
+      height: 40px;
+      padding: 0;
       border-radius: 50%;
-      background: rgba(16, 64, 48, 0.90);
-      border: 1px solid rgba(196, 154, 85, 0.65);
       display: grid;
       place-items: center;
+      border: 1px solid rgba(23, 60, 46, 0.34);
+      background: rgba(255, 252, 244, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--forest);
+      box-shadow: 0 6px 20px rgba(23, 60, 46, 0.14);
+      cursor: pointer;
+      transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.2s ease;
+    }
+    .sound-btn:hover { background: #fffdf8; border-color: var(--gold); transform: scale(1.06); }
+    .sound-btn[data-on="false"]::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px solid rgba(184, 145, 78, 0.45);
+      animation: soundPulse 2.4s ease-out infinite;
+      pointer-events: none;
+    }
+    @keyframes soundPulse {
+      from { transform: scale(0.95); opacity: 0.72; }
+      to { transform: scale(1.28); opacity: 0; }
+    }
+    .sound-btn[data-on="true"] {
+      background: var(--forest);
+      color: var(--gold-bright);
+      border-color: var(--gold);
+    }
+    .sound-btn svg { width: 17px; height: 17px; display: block; }
+    .eq-bars { transform-origin: center; }
+    .sound-btn[data-on="true"] .eq1 { animation: eqBounce 0.9s ease-in-out infinite alternate; }
+    .sound-btn[data-on="true"] .eq2 { animation: eqBounce 0.7s 0.2s ease-in-out infinite alternate; }
+    @keyframes eqBounce { from { transform: scaleY(0.55); } to { transform: scaleY(1.1); } }
+
+    .brand-lockup {
+      position: absolute; left: 0; right: 0; bottom: clamp(20px, 4.4vh, 40px); z-index: 6;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 0 18px; pointer-events: none;
+    }
+    .crest-badge {
+      width: 34px; height: 34px; padding: 5px; margin-bottom: 9px; border-radius: 50%;
+      background: rgba(23, 60, 46, 0.94); border: 1px solid rgba(184, 145, 78, 0.72);
+      box-shadow: 0 6px 16px rgba(23, 60, 46, 0.16);
+      display: grid; place-items: center;
     }
     .crest-badge img { width: 100%; height: 100%; object-fit: contain; display: block; }
-
     .brand-title {
-      margin: 0;
-      font: 400 clamp(19px, 3.2vw, 26px) / 1.15 var(--serif);
-      letter-spacing: 0.28em;
-      padding-left: 0.28em;
-      color: var(--forest);
+      margin: 0; font: 400 clamp(19px, 3.2vw, 26px) / 1.15 var(--serif);
+      letter-spacing: 0.28em; padding-left: 0.28em; color: var(--forest);
     }
-
     .tagline {
-      margin: 5px 0 12px;
-      font: italic 400 clamp(12.5px, 1.8vw, 14px) / 1.3 var(--serif);
-      color: rgba(16, 64, 48, 0.66);
+      margin: 5px 0 11px; font: italic 400 clamp(12.5px, 1.8vw, 14px) / 1.3 var(--serif);
+      color: rgba(23, 60, 46, 0.74);
     }
-
-    .rule-bar {
-      width: min(140px, 44vw);
-      height: 1px;
-      background: rgba(16, 64, 48, 0.16);
-      overflow: hidden;
-    }
-    .rule-fill {
-      width: 100%;
-      height: 100%;
-      transform-origin: left center;
-      transform: scaleX(0);
-      background: rgba(16, 64, 48, 0.72);
-    }
-
+    .rule-bar { width: min(148px, 44vw); height: 1px; background: rgba(23, 60, 46, 0.18); overflow: hidden; }
+    .rule-fill { width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0); background: rgba(23, 60, 46, 0.78); }
     .stage-label {
-      margin-top: 7px;
-      font: 600 9px / 1 var(--sans);
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: rgba(16, 64, 48, 0.56);
+      margin-top: 7px; font: 600 9px / 1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase;
+      color: rgba(23, 60, 46, 0.62);
     }
 
     .preview-controls { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; gap: 8px; }
     .preview-btn {
-      padding: 8px 15px; border-radius: 999px; border: 1px solid rgba(196, 154, 85, 0.62);
-      background: rgba(255, 253, 248, 0.94); color: var(--forest); font: 600 11px / 1 var(--sans);
-      cursor: pointer;
+      padding: 8px 15px; border-radius: 999px; border: 1px solid rgba(184, 145, 78, 0.62);
+      background: rgba(255, 253, 248, 0.94); color: var(--forest); font: 600 11px / 1 var(--sans); cursor: pointer;
     }
-
-    body.is-embed .demo-revealed,
-    body.is-embed .preview-controls { display: none !important; }
+    body.is-embed .demo-revealed, body.is-embed .preview-controls { display: none !important; }
   </style>
 </head>
 <body>
   <div class="demo-revealed">
     <div class="demo-box">
       <h2>PATRIKA STUDIO</h2>
-      <p>Your story has taken root — welcome to Patrika Studio.</p>
+      <p>Your forest has come alive — welcome to Patrika Studio.</p>
       <button class="demo-replay" type="button" id="siteReplayBtn">Replay Loader</button>
     </div>
   </div>
 
   <div class="loader-stage" id="loaderStage" role="status" aria-label="Loading Patrika Studio">
-    <div class="paper-grain" aria-hidden="true"></div>
     <canvas id="treeCanvas" aria-hidden="true"></canvas>
+    <div class="bottom-wash" aria-hidden="true"></div>
+    <div class="paper-grain" aria-hidden="true"></div>
+    <div class="gallery-vignette" aria-hidden="true"></div>
     <div class="outer-frame" aria-hidden="true">
       <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
     </div>
@@ -195,10 +191,8 @@
         <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACRCAMAAAALiE22AAAARVBMVEUAAAD57tD57tD57tD57tD57tD57tD57tD57tD57tD57tD57tDu1Zbu1Zbu1Zbu1Zbu1Zbu1Zbu1Zbu1Zbu1Zbu1Zbu1ZYkxqL6AAAAF3RSTlMAFy5GXXSLornR6P8XLkZddIuiudHo/2fT7NYAAAY2SURBVHjazZtpk6MsEIC7AWPy1qi5/P8/cJLMRLc2hwJvgbkFxIOq9cNs1Qbz2PTdGGQUACSoC6F1SQAppRQw+MJZ5LNMCC6GURAQJC7Uw8uTRNMKREIIAgjO+RCAuv7TgL+OdYQyAiDqWo4AnNw3k4gByLqSoQAAZEYB5LUOBgCIZgBQX2UwANBYqfsiggGAzBFAXngwANC5WnsWwQCgXdN38RAALAgA8HM4gN4kuFbBAI0InssHAVis/lbXYIBHcAwFgDn11sIwQLNHXoY0DEAW+p+/MhSgUQJc6lCAxlC97GggIGa+ShgIaEoFcQoG0InHncUnAXjc8a8CGk8LL0FoHQS0osZMA/pB42j1JRjAP14PBOgb4CRCAZpw7WNEoxKOjwoGAhodn3koQJNvfLxgRNlSc782YWDhVVcCkFJUlbYUXExdOl5qYFEChZAASBKURX3XB8ZXMRYQV4KtsKi5fHaISVk1W0a2u7EAKkWcyQP/aN/S8qr+K1qNBSCKeVpcWmvpLCkqTjY4EoAo4qwwhtHZElQrPxIQVWwtd+aVbK3+jgPMK57jweYCmjAGgDGeopX8tiei5SgAjfFaLZKjI8jlOByAUQRwkjn8OPIMWw8FIItQRWi6cQJwO8xMCWMIwCuuHvHXVVTHWX8AoVRNWbiON2wNhauYYOs+AD3toipkcn6LPGwNDivyiEUReQ7bUH+qwrF4sOkG4FC7TOF9YtUCxOzxudQDx4+RI24RyhN4X/2D3TwFpx2NBhjCwcQpc0sAbOFuEoAWQewDzoviTK3ei2AA3Ohxzk8dCgBko2/7vYYC3AnFVQQCAFlrh5e/VSAAYJyClxBDAU129NDEcACwVXNzU3AFADy2CY6OafkYAEC0bO53KHscQJWk4Fb2SMBTEzZljwYAzjJwKHs8QNfVdiGmAABGN58o20cjkwBehGgl04kAT8f+9InJAA8hPrZpOsDDnN7btwkB9w7nvTCbFHBPE6+EPv0BQaKLSSleSklz/HsSfAGEkQT+SKn6SPKFUNrOZePsneAFQMa+Ss7l43OkNLMF6Zu97rk3AKPsT8VlC7pEc4naEO61XzcgWpaVOWVFq/IsrYRbm9IFIPGXvcAicbLnVj00oa8DEK2OzsPjeWokzNNHy+8GxFlXJzBPTZW86lKg6VNcAIzTQ2f9mcudKTBt7rbqAODcvMOfTZ+x8deKVt2iAzD3eH79VcZ2R7UpSgQ7IM68qmeAvDzbNqk82QHRyreXtIigLWnPbQC68W70MDeKqkU4XmyALTlefIP04uvb1u/KbwtgtvTvI2171PS7ZgDm4KnhZjPM5pYjwI8ZEGc9Wm0gW/PTqJBUGAGYu0c2LS2b9aXULIyA2RIOdR+A+XEwB5BGQI49VGwHwCIxhwq66bVDdoBSgukVrNmyz7zGGu9UNFC1CFFZV3NUalHvoi0S2Pd5XYytLc+jtPz5Glx90br57lODWdKaEg3uczl4jtEU1zn2u+/843hiazMJ9aho3LnuQIqzFI7XmwC2sKUyJxp1321EOhjrL54trV5vAcxT6IykTc6FQ626J+tqC2CRdEc6ZYC6ukrQMb+zALbEH/BahRoBciBAGSC0u432qsIM6M5mdxGcoxa6gd+hAKBRgrLkVUdLtTcr2SvWIUrZNf+UO7OZih1McS2S4mwG9EoHjjCuHMVcVu75BAB9oofmcqNXPrCHk+PF5GgqDPhXXc4d2gkTQDn4FEqIVsoY0RIpJ1BCjupL0OKl4/eIrbU3oSXQjN+jHF+aQMMejbWjaNVsAtrGMiNFwPz2BUaAbrDGifCoNBCCiMDWdysxA7QIIwyJbB91CTqS+qEeqoAtPMRHayj3P8lylnroKAh6HYraOnh0pvVeVfxT+PbU0TqjHKDojwkEdhQOfQmtCQp2lSaG12RctcYaPiwDO4ufssevGWbL1vOg2yH1+Ylv0CBx0l6KHffoQyCfM0s1GzcJi91S6wli149jMFqaz3+xW3AthDzWDilIlMGPedaMPqYR6Snly1tj799OWSJ/bT8xQj/rY6nupEv+PndHJDRFKCp7iYC+DkRZ0qwVf6QuehHxS72fUHDufKunh5MSQpLXrleWQnT+iOx/hR3T+jUsm8EAAAAASUVORK5CYII=" alt="Patrika Studio PS Crest" />
       </div>
       <h1 class="brand-title">PATRIKA STUDIO</h1>
-      <p class="tagline">From a Seed, A Lifetime Blooms</p>
-      <div class="rule-bar" aria-hidden="true">
-        <div class="rule-fill" id="progressBar"></div>
-      </div>
+      <p class="tagline">From One Seed, A Forest Awakes</p>
+      <div class="rule-bar" aria-hidden="true"><div class="rule-fill" id="progressBar"></div></div>
       <div class="stage-label" id="stageLabel">Planting the seed…</div>
     </div>
   </div>
@@ -207,6 +201,16 @@
     <button class="preview-btn" type="button" id="replayBtn">Replay</button>
     <button class="preview-btn" type="button" id="enterBtn">Enter Site</button>
   </div>
+
+  <!-- Always-visible floating sound icon (remains accessible in standalone, reveal & hub iframe) -->
+  <button class="sound-btn" type="button" id="soundBtn" data-on="false" aria-pressed="false" aria-label="Toggle forest birdsong & breeze sound" title="Toggle forest birdsong & breeze">
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M3 7.5h3.2L10.5 4v12l-4.3-3.5H3v-5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+      <path class="eq-bars eq1" id="soundWave1" d="M13.4 7.1a4 4 0 0 1 0 5.8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+      <path class="eq-bars eq2" id="soundWave2" d="M15.8 4.8a7.2 7.2 0 0 1 0 10.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+      <path id="soundSlash" d="M13.2 7.2l4.4 5.6M17.6 7.2l-4.4 5.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.72" />
+    </svg>
+  </button>
 
   <script>
     (function () {
@@ -218,15 +222,32 @@
       const ctx = canvas.getContext("2d");
       const progressBar = document.getElementById("progressBar");
       const stageLabel = document.getElementById("stageLabel");
+      const soundBtn = document.getElementById("soundBtn");
+      const soundWave1 = document.getElementById("soundWave1");
+      const soundWave2 = document.getElementById("soundWave2");
+      const soundSlash = document.getElementById("soundSlash");
+      soundWave1.setAttribute("opacity", "0");
+      soundWave2.setAttribute("opacity", "0");
       const replayBtn = document.getElementById("replayBtn");
       const enterBtn = document.getElementById("enterBtn");
       const siteReplayBtn = document.getElementById("siteReplayBtn");
 
-      const TOTAL_MS = 6400;
-      const CYCLE_MS = 7800;
+      const TOTAL_MS = 7800;
+      const CYCLE_MS = 9200;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let W = 0, H = 0, dpr = 1;
       let startTime = performance.now();
       let dismissed = false;
+
+      // Subtle 3D shadow-box parallax camera offset (tracks pointer smoothly)
+      let pTargetX = 0, pTargetY = 0, pX = 0, pY = 0, lastPtr = 0;
+      window.addEventListener("pointermove", (e) => {
+        if (reduced) return;
+        lastPtr = performance.now();
+        pTargetX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+        pTargetY = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+      });
+      window.addEventListener("pointerleave", () => { pTargetX = 0; pTargetY = 0; });
 
       const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
       const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
@@ -236,7 +257,6 @@
       };
       const lerp = (a, b, t) => a + (b - a) * t;
 
-      // Seeded RNG for stable organic foliage
       function mulberry32(seed) {
         let a = seed >>> 0;
         return () => {
@@ -249,144 +269,278 @@
       }
       const rand = mulberry32(4219);
 
-      // Build recursive organic tree branches (depth 0 = trunk, depth 1..3 = limbs & twigs)
-      // Stored in normalized units relative to trunk base (0, 0)
+      // ---- Web Audio Nature Soundscape (zero external files) ---------------
+      let audioCtx = null, masterGain = null, windGain = null, windFilter = null;
+      let soundOn = false, chirpTimer = 0, lastSeedChime = -1, lastChirpAt = 0, chirpPulse = 0;
+
+      function ensureAudio() {
+        if (audioCtx) return true;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        try {
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.0;
+          masterGain.connect(audioCtx.destination);
+          const len = audioCtx.sampleRate * 3;
+          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            data[i] = (b0 + b1 + b2 + white * 0.01) * 0.45;
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf; src.loop = true;
+          const filt = audioCtx.createBiquadFilter();
+          filt.type = "bandpass"; filt.frequency.value = 440; filt.Q.value = 0.72;
+          windFilter = filt;
+          windGain = audioCtx.createGain(); windGain.gain.value = 0.05;
+          src.connect(filt); filt.connect(windGain); windGain.connect(masterGain);
+          src.start();
+          return true;
+        } catch (_e) { return false; }
+      }
+
+      function playSeedChime() {
+        if (!soundOn || !audioCtx || audioCtx.state !== "running") return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(528, now);
+        osc.frequency.exponentialRampToValueAtTime(792, now + 0.16);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.065, now + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+        osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 0.9);
+      }
+
+      function playBirdChirp(pitchScale = 1, pan = 0) {
+        chirpPulse = 1.0; // Triggers gentle head-bob & golden song ripple visually too
+        if (!soundOn || !audioCtx || audioCtx.state !== "running") return;
+        const now = audioCtx.currentTime;
+        const notes = 2 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < notes; i++) {
+          const t0 = now + i * (0.095 + Math.random() * 0.06);
+          const dur = 0.075 + Math.random() * 0.055;
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          const fStart = (2200 + Math.random() * 880) * pitchScale;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(fStart, t0);
+          osc.frequency.exponentialRampToValueAtTime(fStart * (1.28 + Math.random() * 0.25), t0 + dur * 0.42);
+          osc.frequency.exponentialRampToValueAtTime(fStart * (0.94 + Math.random() * 0.2), t0 + dur);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.052, t0 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          if (audioCtx.createStereoPanner) {
+            const p = audioCtx.createStereoPanner(); p.pan.value = pan;
+            osc.connect(g); g.connect(p); p.connect(masterGain);
+          } else { osc.connect(g); g.connect(masterGain); }
+          osc.start(t0); osc.stop(t0 + dur + 0.02);
+        }
+      }
+
+      function setSoundEnabled(on) {
+        if (on) {
+          if (!ensureAudio()) return;
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          soundOn = true;
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.linearRampToValueAtTime(0.85, audioCtx.currentTime + 0.28);
+          playBirdChirp(1.04, 0.15);
+        } else {
+          soundOn = false;
+          if (audioCtx && masterGain) {
+            masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            masterGain.gain.linearRampToValueAtTime(0.0, audioCtx.currentTime + 0.2);
+          }
+        }
+        soundBtn.dataset.on = soundOn ? "true" : "false";
+        soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        soundWave1.setAttribute("opacity", soundOn ? "1" : "0");
+        soundWave2.setAttribute("opacity", soundOn ? "0.9" : "0");
+        soundSlash.setAttribute("opacity", soundOn ? "0" : "0.78");
+      }
+
+      soundBtn.addEventListener("click", (e) => { e.stopPropagation(); setSoundEnabled(!soundOn); });
+      const unlockOnce = (e) => {
+        if (e.target && e.target.closest && e.target.closest("#soundBtn")) return;
+        if (!soundOn) setSoundEnabled(true);
+        window.removeEventListener("pointerdown", unlockOnce);
+        window.removeEventListener("keydown", unlockOnce);
+      };
+      window.addEventListener("pointerdown", unlockOnce);
+      window.addEventListener("keydown", unlockOnce);
+
+      // ---- Hand-crafted Gouache / Paper-Cut Forest Layers ------------------
+      // Helper: draw an organic hand-painted scalloped botanical crown (NOT a flat circle!)
+      function traceOrganicCrown(cx, cy, rx, ry, lobes, seed) {
+        const pts = [];
+        const N = lobes * 3;
+        for (let i = 0; i < N; i++) {
+          const a = (i / N) * Math.PI * 2;
+          const bump = 0.84 + 0.16 * Math.sin(a * lobes + seed) + 0.08 * Math.cos(a * (lobes + 2) - seed * 1.4);
+          pts.push([cx + Math.cos(a) * rx * bump, cy + Math.sin(a) * ry * bump]);
+        }
+        ctx.beginPath();
+        const firstMidX = (pts[N - 1][0] + pts[0][0]) * 0.5;
+        const firstMidY = (pts[N - 1][1] + pts[0][1]) * 0.5;
+        ctx.moveTo(firstMidX, firstMidY);
+        for (let i = 0; i < N; i++) {
+          const p = pts[i];
+          const next = pts[(i + 1) % N];
+          ctx.quadraticCurveTo(p[0], p[1], (p[0] + next[0]) * 0.5, (p[1] + next[1]) * 0.5);
+        }
+        ctx.closePath();
+      }
+
+      // Far misty ridge silhouettes (hand-cut pine / banyan shapes in sage wash)
+      const FAR_TREES = [
+        { x: -0.45, h: 0.25, w: 0.09, d: 0.24, s: 1.2 },
+        { x: -0.35, h: 0.31, w: 0.11, d: 0.27, s: 2.5 },
+        { x: -0.25, h: 0.24, w: 0.09, d: 0.30, s: 3.1 },
+        { x: -0.16, h: 0.30, w: 0.10, d: 0.28, s: 4.4 },
+        { x: 0.17, h: 0.27, w: 0.10, d: 0.26, s: 5.2 },
+        { x: 0.28, h: 0.33, w: 0.12, d: 0.29, s: 6.3 },
+        { x: 0.37, h: 0.25, w: 0.09, d: 0.32, s: 7.1 },
+        { x: 0.45, h: 0.29, w: 0.10, d: 0.25, s: 8.4 },
+      ];
+
+      // Midground companion forest trees with gouache 3D shadow-box depth & hand-inked twigs
+      const MID_TREES = [
+        { x: -0.39, y: 0.02, h: 0.33, r: 0.135, cHi: "#70976f", cMid: "#366549", cLo: "#1d3d2f", d: 0.34, s: 1.4 },
+        { x: -0.26, y: 0.01, h: 0.41, r: 0.155, cHi: "#648e66", cMid: "#2c5b41", cLo: "#163528", d: 0.38, s: 2.8 },
+        { x: -0.14, y: 0.00, h: 0.28, r: 0.118, cHi: "#7ca176", cMid: "#3e6f52", cLo: "#204333", d: 0.42, s: 4.2 },
+        { x: 0.19, y: 0.00, h: 0.31, r: 0.128, cHi: "#749a70", cMid: "#3a694e", cLo: "#1d3f30", d: 0.40, s: 5.6 },
+        { x: 0.31, y: 0.01, h: 0.42, r: 0.160, cHi: "#628b64", cMid: "#2b5940", cLo: "#163427", d: 0.36, s: 6.9 },
+        { x: 0.42, y: 0.02, h: 0.30, r: 0.122, cHi: "#72986d", cMid: "#356348", cLo: "#1c3b2e", d: 0.44, s: 8.1 },
+      ];
+
+      // Lush painted meadow grass blades + delicate wildflowers
+      const GRASS = Array.from({ length: 240 }, () => {
+        const u = rand();
+        const centerDist = Math.abs(u - 0.5) * 2;
+        const depth = rand();
+        return {
+          u, depth,
+          h: 11 + depth * 22 + rand() * 14,
+          lean: (rand() - 0.5) * 14,
+          phase: rand() * Math.PI * 2,
+          delay: 0.10 + centerDist * 0.15 + rand() * 0.06,
+          tone: depth < 0.35 ? "#6e8e68" : depth < 0.7 ? "#3a6849" : "#214533",
+          hasFlower: rand() < 0.11 && depth > 0.35,
+          flowerColor: rand() < 0.4 ? "#eccf84" : rand() < 0.72 ? "#e8bcb6" : "#fbf4e6",
+        };
+      });
+
+      // Central Hero Patrika Tree — artisanal muted heritage gouache palette (less neon AI!)
       const BRANCHES = [];
       const LEAF_ANCHORS = [];
       const BRANCH_SPRIGS = [];
 
       function addBranch(x0, y0, angle, length, width, depth, tStart, tEnd, noLeaves = false) {
-        const bend = (rand() - 0.5) * 0.24 * (depth === 0 ? 0.45 : 1);
+        const bend = (rand() - 0.5) * 0.24 * (depth === 0 ? 0.5 : 1);
         const cx = x0 + Math.cos(angle + bend) * length * 0.52;
         const cy = y0 + Math.sin(angle + bend) * length * 0.52;
         const x1 = x0 + Math.cos(angle) * length;
         const y1 = y0 + Math.sin(angle) * length;
-
         BRANCHES.push({ x0, y0, cx, cy, x1, y1, w0: width, w1: width * 0.56, depth, tStart, tEnd });
 
         if (!noLeaves && depth >= 1) {
-          LEAF_ANCHORS.push({ x: x1, y: y1, depth, tBase: tEnd - 0.08 });
-          if (depth >= 2) LEAF_ANCHORS.push({ x: cx, y: cy, depth, tBase: tEnd - 0.06 });
+          LEAF_ANCHORS.push({ x: x1, y: y1, depth, tBase: tEnd - 0.07 });
+          if (depth >= 2) LEAF_ANCHORS.push({ x: cx, y: cy, depth, tBase: tEnd - 0.05 });
         }
 
-        // Delicate sprig leaves sprouting along the bare perch branch (leaving a clean landing spot at u = 0.82)
         if (noLeaves) {
-          [0.18, 0.34, 0.50, 0.64, 0.96].forEach((u, idx) => {
+          [0.18, 0.36, 0.52, 0.65, 0.96].forEach((u, idx) => {
             const sx = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1;
             const sy = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1;
             const side = idx % 2 === 0 ? -1 : 1;
             BRANCH_SPRIGS.push({
-              x: sx,
-              y: sy,
-              ang: angle + side * 0.95,
-              len: 0.036 + (idx === 4 ? 0.012 : 0),
-              wid: 0.015,
-              color: idx >= 3 ? "#4b9670" : "#2d7b5c",
-              delay: clamp01(tStart + (tEnd - tStart) * u + 0.04),
-              phase: idx * 1.1,
-            });
-            BRANCH_SPRIGS.push({
-              x: sx,
-              y: sy,
-              ang: angle - side * 0.82,
-              len: 0.028,
-              wid: 0.012,
-              color: "#7fb07d",
-              delay: clamp01(tStart + (tEnd - tStart) * u + 0.06),
-              phase: idx * 1.4 + 0.6,
+              x: sx, y: sy, ang: angle + side * 0.92,
+              len: 0.036 + (idx === 4 ? 0.012 : 0), wid: 0.014,
+              color: idx >= 3 ? "#628b64" : "#326045",
+              delay: clamp01(tStart + (tEnd - tStart) * u + 0.04), phase: idx * 1.1,
             });
           });
         }
 
         if (depth === 0) {
-          // 4 lush upper crown limbs
-          addBranch(x1, y1, angle - 0.62, length * 0.72, width * 0.56, 1, tStart + 0.13, tEnd + 0.11);
-          addBranch(x1, y1, angle - 0.24, length * 0.70, width * 0.52, 1, tStart + 0.14, tEnd + 0.12);
-          addBranch(x1, y1, angle + 0.16, length * 0.72, width * 0.52, 1, tStart + 0.14, tEnd + 0.12);
-          addBranch(x1, y1, angle + 0.54, length * 0.68, width * 0.54, 1, tStart + 0.15, tEnd + 0.12);
-          // Dedicated bare lower-right perch branch extending clearly OUTSIDE the canopy!
-          const px = lerp(x0, x1, 0.72);
-          const py = lerp(y0, y1, 0.72);
-          addBranch(px, py, -0.18, length * 1.18, width * 0.40, 1, tStart + 0.16, tEnd + 0.10, true);
+          addBranch(x1, y1, angle - 0.62, length * 0.72, width * 0.56, 1, tStart + 0.12, tEnd + 0.10);
+          addBranch(x1, y1, angle - 0.24, length * 0.70, width * 0.52, 1, tStart + 0.13, tEnd + 0.11);
+          addBranch(x1, y1, angle + 0.16, length * 0.72, width * 0.52, 1, tStart + 0.13, tEnd + 0.11);
+          addBranch(x1, y1, angle + 0.54, length * 0.68, width * 0.54, 1, tStart + 0.14, tEnd + 0.11);
+          const px = lerp(x0, x1, 0.72), py = lerp(y0, y1, 0.72);
+          addBranch(px, py, -0.18, length * 1.18, width * 0.40, 1, tStart + 0.15, tEnd + 0.10, true);
           return;
         }
         if (noLeaves || depth >= 3) return;
-
         const children = depth === 1 ? 3 + (rand() > 0.4 ? 1 : 0) : 2 + (rand() > 0.45 ? 1 : 0);
         for (let i = 0; i < children; i++) {
-          const spread = (i / Math.max(1, children - 1) - 0.5) * 1.02 + (rand() - 0.5) * 0.22;
-          addBranch(
-            x1,
-            y1,
-            angle + spread,
-            length * (0.62 + rand() * 0.14),
-            width * 0.56,
-            depth + 1,
-            tStart + 0.08,
-            Math.min(0.65, tEnd + 0.08)
-          );
+          const spread = (i / Math.max(1, children - 1) - 0.5) * 1.0 + (rand() - 0.5) * 0.22;
+          addBranch(x1, y1, angle + spread, length * (0.62 + rand() * 0.14), width * 0.56, depth + 1, tStart + 0.08, Math.min(0.66, tEnd + 0.08));
         }
       }
 
-      addBranch(0, 0, -Math.PI * 0.5 + 0.02, 0.39, 0.072, 0, 0.14, 0.36);
+      addBranch(0, 0, -Math.PI * 0.5 + 0.02, 0.39, 0.072, 0, 0.22, 0.44);
 
-      // Grab the exact dedicated bare right perch branch (longest horizontal limb extending right)
       const perchBranch = BRANCHES.filter((b) => b.depth === 1).sort((a, b) => b.x1 - a.x1)[0];
       const PERCH_NORM = perchBranch
         ? { x: lerp(perchBranch.x0, perchBranch.x1, 0.82), y: lerp(perchBranch.y0, perchBranch.y1, 0.82) }
         : { x: 0.36, y: -0.34 };
 
-      // Dense crown sorted explicitly dark-to-light using colorIdx
-      const LEAF_COLORS = ["#082c20", "#0e3b2c", "#144b37", "#1e6148", "#2d7b5c", "#4b9670", "#7fb07d"];
+      // Earthy museum-print botanical gouache leaf tones (deep moss -> sunlit sage-gold)
+      const LEAF_COLORS = ["#112e23", "#193e2e", "#22503b", "#31654a", "#487c5a", "#6e996e", "#a4b384"];
       const LEAVES = [];
       for (const a of LEAF_ANCHORS) {
-        const count = a.depth >= 3 ? 16 : a.depth === 2 ? 14 : 10;
+        const count = a.depth >= 3 ? 13 : a.depth === 2 ? 11 : 8;
         for (let i = 0; i < count; i++) {
           const ang = rand() * Math.PI * 2;
           const dist = Math.pow(rand(), 0.62) * 0.115;
           const lx = a.x + Math.cos(ang) * dist;
           const ly = a.y + Math.sin(ang) * dist * 0.80;
-          const sunBias = clamp01((-ly - 0.32) * 1.15 - lx * 0.42 + rand() * 0.56);
+          const sunBias = clamp01((-ly - 0.30) * 1.15 - lx * 0.48 + rand() * 0.52);
           const colorIdx = Math.min(LEAF_COLORS.length - 1, Math.floor(sunBias * LEAF_COLORS.length));
           LEAVES.push({
-            x: lx,
-            y: ly,
-            rot: rand() * Math.PI * 2,
-            len: 0.031 + rand() * 0.026,
-            wid: 0.013 + rand() * 0.010,
-            color: LEAF_COLORS[colorIdx],
-            colorIdx,
-            delay: clamp01(a.tBase + rand() * 0.15),
-            phase: rand() * Math.PI * 2,
+            x: lx, y: ly, rot: rand() * Math.PI * 2,
+            len: 0.032 + rand() * 0.024, wid: 0.011 + rand() * 0.009,
+            colorIdx, delay: clamp01(a.tBase + rand() * 0.14), phase: rand() * Math.PI * 2,
           });
         }
       }
       LEAVES.sort((a, b) => a.colorIdx - b.colorIdx);
 
-      // Delicate 5-petal wedding blossoms nestled throughout the lush crown
-      const BLOSSOMS = [];
-      for (let i = 0; i < 42; i++) {
+      const BLOSSOMS = Array.from({ length: 34 }, (_, i) => {
         const a = LEAF_ANCHORS[Math.floor(rand() * LEAF_ANCHORS.length)];
-        BLOSSOMS.push({
-          x: a.x + (rand() - 0.5) * 0.12,
-          y: a.y + (rand() - 0.5) * 0.09,
-          r: 0.013 + rand() * 0.009,
-          color: i % 3 === 0 ? "#ead098" : i % 3 === 1 ? "#f2c6c2" : "#fffaf0",
-          delay: 0.54 + rand() * 0.15,
-        });
-      }
+        return {
+          x: a.x + (rand() - 0.5) * 0.12, y: a.y + (rand() - 0.5) * 0.09,
+          r: 0.012 + rand() * 0.008,
+          color: i % 3 === 0 ? "#e6cb8e" : i % 3 === 1 ? "#e6bab4" : "#fbf5e8",
+          delay: 0.54 + rand() * 0.14,
+        };
+      });
 
-      // Gently drifting falling petals
-      const DRIFT_PETALS = Array.from({ length: 12 }, (_, i) => ({
-        xOff: (rand() - 0.5) * 0.85,
-        yStart: -0.95 + rand() * 0.5,
-        speed: 0.12 + rand() * 0.08,
-        sway: 14 + rand() * 14,
-        phase: i * 0.9,
-        gold: i % 2 === 0,
+      const DRIFT_PETALS = Array.from({ length: 14 }, (_, i) => ({
+        xOff: (rand() - 0.5) * 1.35, yStart: -0.95 + rand() * 0.48,
+        speed: 0.10 + rand() * 0.07, sway: 14 + rand() * 14, phase: i * 0.85, gold: i % 2 === 0,
       }));
 
-      // Golden roots flaring into the earth
+      const FLOCK = [
+        { fromX: -0.08, fromY: 0.24, toX: 0.23, toY: 0.42, start: 0.62, dur: 0.18, scale: 0.72, dir: 1, hue: "#23523f" },
+        { fromX: -0.10, fromY: 0.18, toX: 1.08, toY: 0.22, start: 0.65, dur: 0.30, scale: 0.54, dir: 1, hue: "#32644e" },
+        { fromX: 1.08, fromY: 0.16, toX: -0.08, toY: 0.26, start: 0.70, dur: 0.28, scale: 0.50, dir: -1, hue: "#2a5a46" },
+        { fromX: 1.08, fromY: 0.28, toX: 0.80, toY: 0.44, start: 0.66, dur: 0.19, scale: 0.68, dir: -1, hue: "#1d4838" },
+      ];
+
+      // Living sunlit pollen motes drifting peacefully through morning light
+      const MOTES = Array.from({ length: 24 }, () => ({
+        x: rand(), y: rand() * 0.78, spX: 0.006 + rand() * 0.010, spY: -0.003 + rand() * 0.008,
+        rad: 0.9 + rand() * 1.5, phase: rand() * Math.PI * 2,
+      }));
+
       const ROOTS = [
         [-0.02, 0.0, -0.09, 0.02, -0.17, 0.055],
         [-0.01, 0.0, -0.05, 0.03, -0.10, 0.07],
@@ -394,19 +548,111 @@
         [0.01, 0.0, 0.05, 0.03, 0.11, 0.068],
       ];
 
-      const sparks = Array.from({ length: 16 }, (_, i) => ({
-        ang: (i / 16) * Math.PI * 2,
-        dist: 16 + (i % 3) * 14,
-        r: 1.4 + (i % 3) * 0.8,
-      }));
-
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth;
-        H = window.innerHeight;
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // Layered 3D paper-cut hill with soft cast drop-shadow onto the layer behind it!
+      function drawCutPaperHill(yBase, amp, freq, phase, cTop, cBot, parX, parY) {
+        ctx.save();
+        ctx.translate(parX, parY);
+        ctx.shadowColor = "rgba(38, 30, 18, 0.18)";
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = -5;
+        ctx.beginPath();
+        ctx.moveTo(-40, H + 40);
+        for (let x = -40; x <= W + 40; x += 22) {
+          const u = x / W;
+          const y = yBase + Math.sin(u * Math.PI * freq + phase) * amp + Math.cos(u * Math.PI * 2.1 - phase) * (amp * 0.35);
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W + 40, H + 40);
+        ctx.closePath();
+        const g = ctx.createLinearGradient(0, yBase - amp, 0, H);
+        g.addColorStop(0, cTop);
+        g.addColorStop(1, cBot);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+
+        // Crisp sunlit paper-cut upper rim edge
+        ctx.beginPath();
+        for (let x = -40; x <= W + 40; x += 22) {
+          const u = x / W;
+          const y = yBase + Math.sin(u * Math.PI * freq + phase) * amp + Math.cos(u * Math.PI * 2.1 - phase) * (amp * 0.35);
+          if (x === -40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "rgba(255, 248, 224, 0.28)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw a sculpted gouache midground tree with real shadow-box cast shadow & ink linework
+      function drawArtTree(mx, my, scale, mt, u, msway) {
+        const mh = scale * mt.h * u;
+        const r = scale * mt.r * (0.45 + 0.55 * u);
+        const cx = mx + msway;
+        const cy = my - mh * 0.78;
+
+        ctx.save();
+        // Grounded soft shadow ellipse on the meadow beneath the tree
+        ctx.fillStyle = "rgba(20, 34, 24, 0.16)";
+        ctx.beginPath();
+        ctx.ellipse(mx + 6, my + 4, r * 0.72, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tapered hand-inked trunk with left sunlight highlight
+        ctx.fillStyle = "#483322";
+        ctx.beginPath();
+        ctx.moveTo(mx - r * 0.14, my);
+        ctx.quadraticCurveTo(mx - r * 0.06, my - mh * 0.35, mx - r * 0.07 + msway * 0.6, cy + r * 0.2);
+        ctx.lineTo(mx + r * 0.07 + msway * 0.6, cy + r * 0.2);
+        ctx.quadraticCurveTo(mx + r * 0.06, my - mh * 0.35, mx + r * 0.14, my);
+        ctx.closePath();
+        ctx.fill();
+
+        // 3D paper-cut drop shadow behind the painted crown
+        ctx.shadowColor = "rgba(26, 22, 14, 0.20)";
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetX = 4;
+        ctx.shadowOffsetY = 6;
+
+        // Back shadow foliage body
+        traceOrganicCrown(cx, cy, r * 1.02, r * 0.86, 7, mt.s);
+        const cg = ctx.createRadialGradient(cx - r * 0.36, cy - r * 0.38, r * 0.1, cx, cy, r * 1.15);
+        cg.addColorStop(0, mt.cHi);
+        cg.addColorStop(0.54, mt.cMid);
+        cg.addColorStop(1, mt.cLo);
+        ctx.fillStyle = cg;
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+
+        // Sunlit top-left layered foliage crest (gives authentic sculpted gouache volume!)
+        traceOrganicCrown(cx - r * 0.14, cy - r * 0.18, r * 0.72, r * 0.56, 6, mt.s + 1.8);
+        ctx.fillStyle = "rgba(244, 232, 192, 0.14)";
+        ctx.fill();
+
+        // Fine hand-inked outer contour + subtle peeking internal branch forks
+        traceOrganicCrown(cx, cy, r * 1.02, r * 0.86, 7, mt.s);
+        ctx.strokeStyle = "rgba(24, 42, 32, 0.22)";
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(62, 44, 28, 0.42)";
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(mx + msway * 0.5, cy + r * 0.45);
+        ctx.lineTo(mx + msway * 0.6 - r * 0.22, cy + r * 0.08);
+        ctx.moveTo(mx + msway * 0.5, cy + r * 0.45);
+        ctx.lineTo(mx + msway * 0.6 + r * 0.20, cy + r * 0.12);
+        ctx.stroke();
+
+        ctx.restore();
       }
 
       function drawTaperedCurve(bx, by, scale, br, u, sway) {
@@ -418,7 +664,7 @@
         const p2x = bx + br.x1 * scale + sway * Math.max(0, -br.y1);
         const p2y = by + br.y1 * scale;
 
-        const steps = 24;
+        const steps = 20;
         const maxStep = Math.max(1, Math.ceil(steps * u));
         for (let i = 0; i < maxStep; i++) {
           const t0 = i / steps;
@@ -429,399 +675,412 @@
           const y1 = (1 - t1) * (1 - t1) * p0y + 2 * (1 - t1) * t1 * p1y + t1 * t1 * p2y;
           const w = Math.max(1.1, lerp(br.w0, br.w1, t0) * scale);
 
-          // Main shaded bark
-          ctx.strokeStyle = br.depth === 0 ? "#3c2a1d" : "#4a3627";
+          ctx.strokeStyle = br.depth === 0 ? "#3f2d1f" : "#4d3828";
           ctx.lineWidth = w;
           ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(x0, y0);
-          ctx.lineTo(x1, y1);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
 
-          // Warm sunlit bark rim highlight on left edge
           if (w > 2.6) {
-            ctx.strokeStyle = "rgba(196, 162, 118, 0.24)";
+            ctx.strokeStyle = "rgba(218, 186, 138, 0.30)";
             ctx.lineWidth = w * 0.28;
-            ctx.beginPath();
-            ctx.moveTo(x0 - w * 0.22, y0);
-            ctx.lineTo(x1 - w * 0.22, y1);
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x0 - w * 0.22, y0); ctx.lineTo(x1 - w * 0.22, y1); ctx.stroke();
+
+            // Fine dark organic bark grain fissures for tactile realism
+            if (br.depth === 0 && i % 2 === 0) {
+              ctx.strokeStyle = "rgba(26, 18, 12, 0.36)";
+              ctx.lineWidth = Math.max(0.8, w * 0.09);
+              ctx.beginPath();
+              ctx.moveTo(x0 + w * 0.14, y0);
+              ctx.lineTo(x1 + w * 0.10, y1);
+              ctx.stroke();
+            }
           }
         }
       }
 
       function drawBlossom(x, y, r, color, alpha) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = color;
+        ctx.save(); ctx.translate(x, y); ctx.globalAlpha = alpha; ctx.fillStyle = color;
         for (let i = 0; i < 5; i++) {
-          ctx.save();
-          ctx.rotate((i * Math.PI * 2) / 5);
-          ctx.beginPath();
-          ctx.ellipse(0, -r * 0.58, r * 0.34, r * 0.55, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.save(); ctx.rotate((i * Math.PI * 2) / 5);
+          ctx.beginPath(); ctx.ellipse(0, -r * 0.58, r * 0.34, r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
-        ctx.fillStyle = "#c49a55";
-        ctx.beginPath();
-        ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = "#b8914e";
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
-      function drawSongbird(x, y, size, flap, perched, sec) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(-1, 1); // Facing left toward the tree
-
-        // Grounded perched shadow on branch
+      function drawSongbird(x, y, size, flap, perched, sec, dir = -1, bodyCol = "#173c2e") {
+        ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
         if (perched) {
-          ctx.fillStyle = "rgba(20, 14, 10, 0.22)";
-          ctx.beginPath();
-          ctx.ellipse(0, size * 0.44, size * 0.34, size * 0.08, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = "rgba(24, 18, 12, 0.22)";
+          ctx.beginPath(); ctx.ellipse(0, size * 0.44, size * 0.34, size * 0.08, 0, 0, Math.PI * 2); ctx.fill();
         }
+        ctx.fillStyle = "#0b241b";
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.38, size * 0.02); ctx.lineTo(-size * 1.24, -size * 0.16);
+        ctx.lineTo(-size * 1.14, size * 0.08); ctx.lineTo(-size * 0.38, size * 0.14); ctx.closePath(); ctx.fill();
 
-        // Layered tapered tail feathers
-        ctx.fillStyle = "#0a2f22";
-        ctx.beginPath();
-        ctx.moveTo(-size * 0.38, size * 0.02);
-        ctx.lineTo(-size * 1.28, -size * 0.18);
-        ctx.lineTo(-size * 1.18, size * 0.06);
-        ctx.lineTo(-size * 0.38, size * 0.14);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#185d46";
-        ctx.beginPath();
-        ctx.moveTo(-size * 0.38, size * 0.04);
-        ctx.lineTo(-size * 1.12, -size * 0.02);
-        ctx.lineTo(-size * 1.04, size * 0.16);
-        ctx.closePath();
-        ctx.fill();
+        ctx.fillStyle = bodyCol;
+        ctx.beginPath(); ctx.ellipse(0, 0, size * 0.56, size * 0.35, -0.16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(238, 218, 174, 0.90)";
+        ctx.beginPath(); ctx.ellipse(size * 0.12, size * 0.14, size * 0.34, size * 0.19, -0.14, 0, Math.PI * 2); ctx.fill();
 
-        // Rounded emerald body with warm champagne breast
-        const bg = ctx.createLinearGradient(-size * 0.3, -size * 0.45, size * 0.4, size * 0.45);
-        bg.addColorStop(0, "#247256");
-        bg.addColorStop(0.55, "#104030");
-        bg.addColorStop(1, "#072c21");
-        ctx.fillStyle = bg;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, size * 0.56, size * 0.36, -0.16, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "rgba(240, 218, 168, 0.9)";
-        ctx.beginPath();
-        ctx.ellipse(size * 0.12, size * 0.14, size * 0.34, size * 0.19, -0.14, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Head with gentle curious tilt when perched
-        const headBob = perched ? Math.sin(sec * 2.2) * 0.04 : 0;
-        ctx.save();
-        ctx.translate(size * 0.44, -size * 0.24);
-        ctx.rotate(headBob);
-        ctx.fillStyle = "#134e3e";
-        ctx.beginPath();
-        ctx.arc(0, 0, size * 0.25, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Gold beak
-        ctx.fillStyle = "#cfa14e";
-        ctx.beginPath();
-        ctx.moveTo(size * 0.20, -size * 0.06);
-        ctx.lineTo(size * 0.48, size * 0.03);
-        ctx.lineTo(size * 0.18, size * 0.09);
-        ctx.closePath();
-        ctx.fill();
-
-        // Crisp eye with white catchlight
-        ctx.fillStyle = "#061610";
-        ctx.beginPath();
-        ctx.arc(size * 0.08, -size * 0.05, size * 0.055, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#fffdf8";
-        ctx.beginPath();
-        ctx.arc(size * 0.10, -size * 0.07, size * 0.022, 0, Math.PI * 2);
-        ctx.fill();
+        const headBob = perched ? Math.sin(sec * 2.5) * 0.05 : 0;
+        ctx.save(); ctx.translate(size * 0.44, -size * 0.24); ctx.rotate(headBob);
+        ctx.fillStyle = bodyCol; ctx.beginPath(); ctx.arc(0, 0, size * 0.24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#c49646";
+        ctx.beginPath(); ctx.moveTo(size * 0.19, -size * 0.06); ctx.lineTo(size * 0.47, size * 0.03); ctx.lineTo(size * 0.18, size * 0.09); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#061610"; ctx.beginPath(); ctx.arc(size * 0.08, -size * 0.05, size * 0.052, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fffdf8"; ctx.beginPath(); ctx.arc(size * 0.10, -size * 0.07, size * 0.02, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
 
-        // Articulated wing with primary feather fan
-        ctx.save();
-        ctx.translate(-size * 0.04, -size * 0.08);
-        ctx.rotate(perched ? 0.14 : flap);
+        ctx.save(); ctx.translate(-size * 0.04, -size * 0.08); ctx.rotate(perched ? 0.14 : flap);
         const wg = ctx.createLinearGradient(0, -size * 0.85, -size * 0.8, size * 0.15);
-        wg.addColorStop(0, "#e5c377");
-        wg.addColorStop(0.45, "#237356");
-        wg.addColorStop(1, "#0b3124");
+        wg.addColorStop(0, "#e5c377"); wg.addColorStop(0.45, "#2d6a4f"); wg.addColorStop(1, "#0b2a20");
         ctx.fillStyle = wg;
         if (perched) {
-          ctx.beginPath();
-          ctx.ellipse(-size * 0.10, size * 0.06, size * 0.40, size * 0.17, 0.12, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(-size * 0.10, size * 0.06, size * 0.40, size * 0.17, 0.12, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.beginPath();
-          ctx.moveTo(size * 0.06, 0);
+          ctx.beginPath(); ctx.moveTo(size * 0.06, 0);
           ctx.bezierCurveTo(-size * 0.18, -size * 0.65, -size * 0.72, -size * 0.92, -size * 1.06, -size * 0.56);
           ctx.bezierCurveTo(-size * 0.82, -size * 0.20, -size * 0.42, 0.06 * size, 0, size * 0.12);
-          ctx.closePath();
-          ctx.fill();
+          ctx.closePath(); ctx.fill();
         }
         ctx.restore();
-
         if (perched) {
-          ctx.strokeStyle = "#805c22";
-          ctx.lineWidth = Math.max(1.2, size * 0.055);
-          ctx.lineCap = "round";
+          ctx.strokeStyle = "#7c5a24"; ctx.lineWidth = Math.max(1.1, size * 0.055); ctx.lineCap = "round";
           ctx.beginPath();
-          ctx.moveTo(size * 0.06, size * 0.28);
-          ctx.lineTo(size * 0.08, size * 0.46);
-          ctx.moveTo(-size * 0.08, size * 0.28);
-          ctx.lineTo(-size * 0.05, size * 0.46);
+          ctx.moveTo(size * 0.06, size * 0.28); ctx.lineTo(size * 0.08, size * 0.45);
+          ctx.moveTo(-size * 0.08, size * 0.28); ctx.lineTo(-size * 0.05, size * 0.45);
           ctx.stroke();
         }
+        ctx.restore();
+      }
 
+      function drawSongRipples(x, y, sec, alpha) {
+        if (alpha <= 0.02) return;
+        ctx.save();
+        for (let i = 0; i < 3; i++) {
+          const ph = (sec * 0.85 + i * 0.33) % 1;
+          ctx.strokeStyle = "rgba(184, 145, 78, " + ((1 - ph) * 0.48 * alpha).toFixed(3) + ")";
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.arc(x, y, 8 + ph * 34, -Math.PI * 0.82, -Math.PI * 0.32);
+          ctx.stroke();
+        }
         ctx.restore();
       }
 
       function render(now) {
         const elapsed = now - startTime;
         const loopElapsed = IS_EMBED ? elapsed % CYCLE_MS : Math.min(elapsed, TOTAL_MS);
-        const p = clamp01(loopElapsed / TOTAL_MS);
+        const p = reduced ? 0.96 : clamp01(loopElapsed / TOTAL_MS);
         const sec = elapsed / 1000;
 
         progressBar.style.transform = "scaleX(" + p.toFixed(4) + ")";
-
-        if (p < 0.16) stageLabel.textContent = "Planting the seed…";
-        else if (p < 0.48) stageLabel.textContent = "Roots deepening, branches rising…";
-        else if (p < 0.72) stageLabel.textContent = "Foliage & blossoms unfurling…";
-        else if (p < 0.88) stageLabel.textContent = "A songbird arrives…";
+        if (p < 0.12) stageLabel.textContent = "Planting the seed…";
+        else if (p < 0.28) stageLabel.textContent = "First, the meadow awakens…";
+        else if (p < 0.62) stageLabel.textContent = "A forest rises…";
+        else if (p < 0.88) stageLabel.textContent = "Birds return in song…";
         else stageLabel.textContent = "Welcome to Patrika Studio";
+
+        // Smooth 3D shadow-box parallax camera
+        if (!reduced) {
+          const idle = now - lastPtr > 2400;
+          const ax = idle ? Math.sin(sec * 0.42) * 0.35 : pTargetX;
+          const ay = idle ? Math.cos(sec * 0.36) * 0.22 : pTargetY;
+          pX += (ax - pX) * 0.05;
+          pY += (ay - pY) * 0.05;
+        }
+
+        // Sync audio cues & living wind gust driving both canopy sway and leaf-breeze sound
+        const windGust = 0.5 + 0.5 * Math.sin(sec * 0.48);
+        chirpPulse = Math.max(0, chirpPulse - 0.022);
+        if (soundOn && audioCtx && audioCtx.state === "running") {
+          const cycleId = Math.floor(elapsed / CYCLE_MS);
+          if (p >= 0.09 && p < 0.13 && lastSeedChime !== cycleId) { lastSeedChime = cycleId; playSeedChime(); }
+          if (windGain) {
+            const targetWind = p < 0.12 ? 0.02 : 0.035 + clamp01((p - 0.12) / 0.5) * (0.055 + windGust * 0.065);
+            windGain.gain.setTargetAtTime(targetWind, audioCtx.currentTime, 0.28);
+          }
+          if (windFilter) {
+            windFilter.frequency.setTargetAtTime(340 + windGust * 290, audioCtx.currentTime, 0.35);
+          }
+          if (p > 0.62 && now - lastChirpAt > chirpTimer) {
+            lastChirpAt = now;
+            chirpTimer = 1100 + Math.random() * 1400;
+            playBirdChirp(0.88 + Math.random() * 0.32, (Math.random() - 0.5) * 1.1);
+          }
+        }
 
         ctx.clearRect(0, 0, W, H);
 
         const baseX = W * 0.5;
-        const baseY = H * 0.64;
-        const scale = Math.min(W * 0.45, H * 0.40, 270);
-        const sway = Math.sin(sec * 1.35) * 4.5 * clamp01((p - 0.35) / 0.35);
+        const baseY = H * 0.65;
+        const scale = Math.min(W * 0.44, H * 0.40, 268);
+        const sway = (Math.sin(sec * 1.25) * 3.8 + windGust * 3.2) * clamp01((p - 0.30) / 0.35);
 
-        // Golden sunlit morning glow behind the crown
-        const sunG = ctx.createRadialGradient(baseX - scale * 0.12, baseY - scale * 0.72, 16, baseX, baseY - scale * 0.66, scale * 1.38);
-        sunG.addColorStop(0, "rgba(255, 245, 214, 0.82)");
-        sunG.addColorStop(0.45, "rgba(234, 208, 152, 0.24)");
-        sunG.addColorStop(1, "rgba(250, 246, 238, 0)");
+        // Layer 0 (Deepest): Hand-painted warm sunlit morning disc & soft gouache sky wash
+        const sunX = baseX - scale * 0.18 - pX * 8;
+        const sunY = baseY - scale * 0.78 - pY * 5;
+        const sunG = ctx.createRadialGradient(sunX, sunY, 18, sunX, sunY, Math.max(W, H) * 0.58);
+        sunG.addColorStop(0, "rgba(255, 246, 214, 0.90)");
+        sunG.addColorStop(0.38, "rgba(236, 216, 170, 0.28)");
+        sunG.addColorStop(1, "rgba(246, 239, 224, 0)");
         ctx.fillStyle = sunG;
+        ctx.fillRect(0, 0, W, H);
+
+        // Painted sun paper-cut disc behind the valley + soft diagonal morning sun rays
+        ctx.fillStyle = "rgba(248, 232, 190, 0.62)";
         ctx.beginPath();
-        ctx.arc(baseX, baseY - scale * 0.66, scale * 1.38, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, scale * 0.28, 0, Math.PI * 2);
         ctx.fill();
 
-        // Ground shadow cast beneath the growing canopy
-        const shadowGrow = easeOut((p - 0.20) / 0.45);
-        ctx.fillStyle = "rgba(16, 44, 34, 0.10)";
+        ctx.save();
+        for (let ri = 0; ri < 3; ri++) {
+          const rx = sunX + (ri - 1) * scale * 0.28 + Math.sin(sec * 0.4 + ri) * 12;
+          const rg = ctx.createLinearGradient(rx, 0, rx + scale * 0.55, H * 0.72);
+          rg.addColorStop(0, "rgba(255, 248, 218, " + (0.14 + 0.06 * Math.sin(sec * 0.6 + ri)).toFixed(3) + ")");
+          rg.addColorStop(1, "rgba(255, 248, 218, 0)");
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.moveTo(rx - scale * 0.14, 0);
+          ctx.lineTo(rx + scale * 0.14, 0);
+          ctx.lineTo(rx + scale * 0.85, H * 0.74);
+          ctx.lineTo(rx + scale * 0.22, H * 0.74);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Layer 1 (Far Ridge): Misty cut-paper horizon hill + organic distant tree silhouettes
+        drawCutPaperHill(baseY - scale * 0.15, 20, 1.5, 0.4, "#c2ceb8", "#9eb298", -pX * 10, -pY * 5);
+
+        ctx.save();
+        ctx.translate(-pX * 12, -pY * 6);
+        for (const ft of FAR_TREES) {
+          const u = easeOut((p - ft.d) / 0.24);
+          if (u <= 0.01) continue;
+          const fx = W * (0.5 + ft.x);
+          const fy = baseY - scale * 0.09;
+          const fh = scale * ft.h * u;
+          const fw = scale * ft.w * (0.45 + 0.55 * u);
+          ctx.fillStyle = "rgba(116, 142, 120, 0.44)";
+          ctx.fillRect(fx - 2.5, fy - fh * 0.72, 5, fh * 0.75);
+          traceOrganicCrown(fx, fy - fh * 0.78, fw * 0.55, fh * 0.42, 6, ft.s);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Layer 2 (Midground): Sculpted gouache valley hill + artistic companion forest grove
+        const meadowWarm = easeOut((p - 0.10) / 0.28);
+        drawCutPaperHill(
+          baseY - 4, 15, 1.9, 2.1,
+          "rgb(" + Math.round(lerp(188, 92, meadowWarm)) + "," + Math.round(lerp(176, 134, meadowWarm)) + "," + Math.round(lerp(150, 96, meadowWarm)) + ")",
+          "rgb(" + Math.round(lerp(148, 48, meadowWarm)) + "," + Math.round(lerp(136, 86, meadowWarm)) + "," + Math.round(lerp(114, 62, meadowWarm)) + ")",
+          -pX * 18, -pY * 8
+        );
+
+        ctx.save();
+        ctx.translate(-pX * 20, -pY * 9);
+        for (const mt of MID_TREES) {
+          const u = easeOut((p - mt.d) / 0.24);
+          if (u <= 0.01) continue;
+          const mx = W * (0.5 + mt.x);
+          const my = baseY + mt.y * scale + 8;
+          const msway = Math.sin(sec * 1.15 + mt.s) * 2.8 * u;
+          drawArtTree(mx, my, scale, mt, u, msway);
+        }
+        ctx.restore();
+
+        // Layer 3 (Hero Plane): Ground shadow, seed, hero organic Patrika tree & birds
+        ctx.save();
+        ctx.translate(-pX * 28, -pY * 12);
+
+        const shadowGrow = easeOut((p - 0.24) / 0.40);
+        ctx.fillStyle = "rgba(18, 34, 24, 0.20)";
         ctx.beginPath();
-        ctx.ellipse(baseX + scale * 0.04, baseY + 8, scale * (0.18 + shadowGrow * 0.34), 14, 0, 0, Math.PI * 2);
+        ctx.ellipse(baseX + scale * 0.04, baseY + 12, scale * (0.16 + shadowGrow * 0.42), 15, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Mossy layered earth mound
-        const soilG = ctx.createLinearGradient(baseX, baseY - 14, baseX, baseY + 18);
-        soilG.addColorStop(0, "#246349");
-        soilG.addColorStop(0.42, "#4d3826");
-        soilG.addColorStop(1, "#2f2014");
-        ctx.fillStyle = soilG;
-        ctx.beginPath();
-        ctx.ellipse(baseX, baseY + 4, scale * 0.38, 15, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Stage 1: Gilded seed floats softly down and plants itself
-        if (p < 0.22) {
-          const dropU = easeInOut(p / 0.14);
-          const seedY = lerp(baseY - scale * 0.90, baseY - 1, dropU);
-          const fadeOut = p > 0.15 ? 1 - (p - 0.15) / 0.07 : 1;
+        // Stage 1: Gilded seed drops & ripples
+        if (p < 0.24) {
+          const dropU = easeInOut(p / 0.12);
+          const seedY = lerp(baseY - scale * 0.88, baseY - 1, dropU);
+          const fadeOut = p > 0.14 ? 1 - (p - 0.14) / 0.10 : 1;
           ctx.save();
           ctx.globalAlpha = clamp01(fadeOut);
           ctx.translate(baseX + Math.sin(dropU * Math.PI * 2) * 8, seedY);
-          ctx.rotate(Math.sin(dropU * Math.PI) * 0.32);
-          ctx.fillStyle = "#c49a55";
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 6.2, 9.2, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.rotate(Math.sin(dropU * Math.PI) * 0.3);
+          ctx.fillStyle = "#b8914e";
+          ctx.beginPath(); ctx.ellipse(0, 0, 6.2, 9.2, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = "#fff2c6";
-          ctx.beginPath();
-          ctx.ellipse(-1.8, -2.5, 2, 3.2, 0.2, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(-1.8, -2.5, 2, 3.2, 0.2, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
-
-          if (p > 0.12 && p < 0.22) {
-            const rp = (p - 0.12) / 0.1;
-            ctx.strokeStyle = "rgba(196, 154, 85, " + ((1 - rp) * 0.72).toFixed(2) + ")";
+          if (p > 0.10 && p < 0.22) {
+            const rp = (p - 0.10) / 0.12;
+            ctx.strokeStyle = "rgba(184, 145, 78, " + ((1 - rp) * 0.78).toFixed(2) + ")";
             ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.ellipse(baseX, baseY + 1, 10 + rp * 54, 3 + rp * 15, 0, 0, Math.PI * 2);
-            ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(baseX, baseY + 2, 10 + rp * 64, 3 + rp * 16, 0, 0, Math.PI * 2); ctx.stroke();
           }
         }
 
-        // Flared roots emerging subtly as trunk establishes
-        const rootU = easeOut((p - 0.16) / 0.22);
+        const rootU = easeOut((p - 0.22) / 0.20);
         if (rootU > 0.01) {
-          ctx.strokeStyle = "#3c2a1d";
-          ctx.lineCap = "round";
+          ctx.strokeStyle = "#3f2d1f";
           for (const r of ROOTS) {
             ctx.lineWidth = Math.max(1.5, scale * 0.018 * rootU);
             ctx.beginPath();
             ctx.moveTo(baseX + r[0] * scale, baseY + r[1] * scale);
-            ctx.quadraticCurveTo(
-              baseX + r[2] * scale * rootU,
-              baseY + r[3] * scale * rootU,
-              baseX + r[4] * scale * rootU,
-              baseY + r[5] * scale * rootU
-            );
+            ctx.quadraticCurveTo(baseX + r[2] * scale * rootU, baseY + r[3] * scale * rootU, baseX + r[4] * scale * rootU, baseY + r[5] * scale * rootU);
             ctx.stroke();
           }
-        }
-
-        // Soft grounded grass blades hugging the base mound
-        if (rootU > 0.05) {
-          ctx.strokeStyle = "rgba(38, 92, 66, 0.52)";
-          ctx.lineWidth = 1.4;
-          ctx.lineCap = "round";
+          // Subtle emerald moss cushion hugging the damp trunk base
+          ctx.fillStyle = "rgba(56, 98, 66, " + (0.48 * rootU).toFixed(3) + ")";
           ctx.beginPath();
-          for (let g = -7; g <= 7; g++) {
-            const gx = baseX + g * scale * 0.042;
-            const gy = baseY + 2 + Math.abs(g) * 0.6;
-            const gh = (8 + (Math.abs(g * 7) % 9)) * rootU;
-            ctx.moveTo(gx, gy);
-            ctx.quadraticCurveTo(gx + sway * 0.18 + g * 0.8, gy - gh * 0.55, gx + sway * 0.3 + g * 1.4, gy - gh);
-          }
-          ctx.stroke();
+          ctx.ellipse(baseX - scale * 0.028, baseY + 1, scale * 0.048 * rootU, 5.5 * rootU, -0.1, 0, Math.PI * 2);
+          ctx.ellipse(baseX + scale * 0.032, baseY + 2, scale * 0.040 * rootU, 4.5 * rootU, 0.1, 0, Math.PI * 2);
+          ctx.fill();
         }
 
-        // Stage 2: Recursive organic trunk & branches
+        // Soft paper-cut depth shadow beneath the hero tree canopy
+        ctx.save();
+        ctx.shadowColor = "rgba(24, 18, 12, 0.16)";
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetX = 4;
+        ctx.shadowOffsetY = 6;
+
         for (const br of BRANCHES) {
           const u = easeOut((p - br.tStart) / (br.tEnd - br.tStart));
           drawTaperedCurve(baseX, baseY, scale, br, u, sway);
         }
 
-        // Sprig leaves sprouting along the perch branch (clear gap left for the bird)
         for (const sp of BRANCH_SPRIGS) {
           const u = easeOut((p - sp.delay) / 0.10);
           if (u <= 0.01) continue;
           const sx = baseX + sp.x * scale + sway * Math.max(0, -sp.y);
           const sy = baseY + sp.y * scale;
           const rustle = Math.sin(sec * 2.4 + sp.phase) * 0.08;
-          ctx.save();
-          ctx.translate(sx, sy);
-          ctx.rotate(sp.ang + rustle);
-          ctx.globalAlpha = u * 0.96;
+          ctx.save(); ctx.translate(sx, sy); ctx.rotate(sp.ang + rustle); ctx.globalAlpha = u * 0.96;
           ctx.fillStyle = sp.color;
-          ctx.beginPath();
-          ctx.ellipse(sp.len * scale * 0.5 * u, 0, sp.len * scale * 0.55 * u, sp.wid * scale * 0.55 * u, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(sp.len * scale * 0.5 * u, 0, sp.len * scale * 0.55 * u, sp.wid * scale * 0.55 * u, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
 
-        // Pre-group leaves by colorIdx for ultra-smooth 60fps batched rendering (no per-leaf save/restore)
+        // Batched gouache canopy leaves (muted botanical museum-print shades)
         const activeByColor = LEAF_COLORS.map(() => []);
         for (const lf of LEAVES) {
           const u = easeOut((p - lf.delay) / 0.14);
           if (u <= 0.01) continue;
           activeByColor[lf.colorIdx].push([lf, u]);
         }
-        ctx.globalAlpha = 0.94;
+        ctx.globalAlpha = 0.95;
         for (let ci = 0; ci < LEAF_COLORS.length; ci++) {
           const bucket = activeByColor[ci];
           if (!bucket.length) continue;
           ctx.fillStyle = LEAF_COLORS[ci];
           ctx.beginPath();
           for (let k = 0; k < bucket.length; k++) {
-            const lf = bucket[k][0];
-            const u = bucket[k][1];
-            const swayFactor = Math.max(0, -lf.y);
-            const lx = baseX + lf.x * scale + sway * swayFactor;
+            const lf = bucket[k][0], u = bucket[k][1];
+            const lx = baseX + lf.x * scale + sway * Math.max(0, -lf.y);
             const ly = baseY + lf.y * scale;
-            const ang = lf.rot + Math.sin(sec * 2.1 + lf.phase) * 0.085;
-            const rx = lf.len * scale * u;
-            const ry = lf.wid * scale * u;
+            const ang = lf.rot + Math.sin(sec * 2.1 + lf.phase) * 0.08;
+            const rx = lf.len * scale * u, ry = lf.wid * scale * u;
             ctx.moveTo(lx + Math.cos(ang) * rx, ly + Math.sin(ang) * rx);
             ctx.ellipse(lx, ly, rx, ry, ang, 0, Math.PI * 2);
           }
           ctx.fill();
         }
         ctx.globalAlpha = 1;
+        ctx.restore();
 
-        // Delicate 5-petal wedding blossoms nestled in the canopy
         for (const b of BLOSSOMS) {
           const u = easeOut((p - b.delay) / 0.12);
           if (u <= 0.01) continue;
-          const bx = baseX + b.x * scale + sway * Math.max(0, -b.y);
-          const by = baseY + b.y * scale;
-          drawBlossom(bx, by, b.r * scale * u, b.color, u);
+          drawBlossom(baseX + b.x * scale + sway * Math.max(0, -b.y), baseY + b.y * scale, b.r * scale * u, b.color, u);
         }
 
-        // Gently drifting falling petals once bloomed
-        if (p > 0.62) {
-          const pAlpha = clamp01((p - 0.62) / 0.18) * 0.78;
+        if (p > 0.56) {
+          const pAlpha = clamp01((p - 0.56) / 0.18) * 0.78;
           for (const d of DRIFT_PETALS) {
-            const dy = ((sec * d.speed + d.phase) % 1) * scale * 1.05;
-            const px = baseX + d.xOff * scale + Math.sin(sec * 1.6 + d.phase) * d.sway;
+            const dy = ((sec * d.speed + d.phase) % 1) * scale * 1.1;
+            const px = baseX + d.xOff * scale + Math.sin(sec * 1.5 + d.phase) * d.sway;
             const py = baseY + d.yStart * scale + dy;
-            ctx.save();
-            ctx.translate(px, py);
-            ctx.rotate(sec * 1.1 + d.phase);
-            ctx.globalAlpha = pAlpha * Math.sin(clamp01(dy / (scale * 1.05)) * Math.PI);
-            ctx.fillStyle = d.gold ? "#ead098" : "#f2c6c2";
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 4.5, 2.2, 0, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.save(); ctx.translate(px, py); ctx.rotate(sec * 1.1 + d.phase);
+            ctx.globalAlpha = pAlpha * Math.sin(clamp01(dy / (scale * 1.1)) * Math.PI);
+            ctx.fillStyle = d.gold ? "#e6cb8e" : "#e6bab4";
+            ctx.beginPath(); ctx.ellipse(0, 0, 4.2, 2.0, 0, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           }
         }
 
-        // Stage 4: Songbird flies in gracefully and perches on the right branch
+        // Flock & hero songbird
+        for (const f of FLOCK) {
+          if (p < f.start) continue;
+          const u = clamp01((p - f.start) / f.dur);
+          const eu = easeOut(u);
+          const isFlyThrough = f.toX > 1 || f.toX < 0;
+          const perched = !isFlyThrough && u >= 1;
+          const x = lerp(f.fromX * W, f.toX * W, eu);
+          const y = lerp(f.fromY * H, f.toY * H, eu) - Math.sin(eu * Math.PI) * 32;
+          const flap = perched ? 0.14 : Math.sin(sec * 20 + f.start * 30) * 0.65 - 0.2;
+          drawSongbird(x, y, Math.max(11, scale * 0.068 * f.scale), flap, perched, sec, f.dir, f.hue);
+        }
+
         const perchX = baseX + PERCH_NORM.x * scale + sway * Math.max(0, -PERCH_NORM.y);
         const perchY = baseY + PERCH_NORM.y * scale - 10;
-
-        if (p >= 0.70) {
-          const flyU = easeOut((p - 0.70) / 0.17);
-          const isPerched = p >= 0.87;
-          const startX = W + 45;
-          const startY = baseY - scale * 1.12;
-          const ctrlX = perchX + scale * 0.56;
-          const ctrlY = perchY - scale * 0.38;
-
-          let birdX = perchX;
-          let birdY = perchY;
+        if (p >= 0.68) {
+          const flyU = easeOut((p - 0.68) / 0.17);
+          const isPerched = p >= 0.85;
+          let birdX = perchX, birdY = perchY;
           if (!isPerched) {
             const inv = 1 - flyU;
-            birdX = inv * inv * startX + 2 * inv * flyU * ctrlX + flyU * flyU * perchX;
-            birdY = inv * inv * startY + 2 * inv * flyU * ctrlY + flyU * flyU * perchY;
+            birdX = inv * inv * (W + 45) + 2 * inv * flyU * (perchX + scale * 0.56) + flyU * flyU * perchX;
+            birdY = inv * inv * (baseY - scale * 1.12) + 2 * inv * flyU * (perchY - scale * 0.36) + flyU * flyU * perchY;
           } else {
-            // Soft damped landing settle + subtle breathing bob
-            const since = (p - 0.87) / 0.13;
-            const settle = Math.exp(-since * 9) * Math.sin(since * 26) * 3.5;
-            birdY += settle + Math.sin(sec * 2.8) * 1.0;
+            const since = (p - 0.85) / 0.15;
+            birdY += Math.exp(-since * 9) * Math.sin(since * 26) * 3.5 + Math.sin(sec * 2.8) * 1.0;
           }
-
-          const wingFlap = isPerched ? 0.14 : Math.sin(sec * 23) * 0.66 - 0.24;
-          drawSongbird(birdX, birdY, Math.max(16, scale * 0.088), wingFlap, isPerched, sec);
-
-          if (p >= 0.85 && p < 0.99) {
-            const spU = (p - 0.85) / 0.14;
-            const alpha = (1 - spU) * 0.85;
-            for (const s of sparks) {
-              const sx = perchX + Math.cos(s.ang) * s.dist * spU;
-              const sy = perchY + Math.sin(s.ang) * s.dist * spU;
-              ctx.fillStyle = "rgba(216, 173, 90, " + alpha.toFixed(2) + ")";
-              ctx.beginPath();
-              ctx.arc(sx, sy, s.r * (1 - spU * 0.4), 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
+          drawSongbird(birdX, birdY - chirpPulse * 2.2, Math.max(16, scale * 0.088), isPerched ? 0.14 : Math.sin(sec * 23) * 0.66 - 0.24, isPerched, sec, -1, "#173c2e");
+          if (isPerched) drawSongRipples(birdX - 18, birdY - 12, sec, Math.min(1, clamp01((p - 0.86) / 0.08) + chirpPulse * 0.45));
         }
 
-        if (!IS_EMBED && !dismissed && elapsed >= TOTAL_MS + 900) {
-          dismiss();
-          return;
+        // Drifting golden sunlit pollen motes across the living forest
+        for (const mo of MOTES) {
+          const mx = ((mo.x + sec * mo.spX + Math.sin(sec * 0.9 + mo.phase) * 0.02) % 1.08 - 0.04) * W;
+          const my = ((mo.y + sec * mo.spY + Math.cos(sec * 0.7 + mo.phase) * 0.015) % 0.86 + 0.02) * H;
+          const ma = (0.24 + 0.34 * Math.sin(sec * 1.4 + mo.phase)) * clamp01(p * 2.2);
+          ctx.fillStyle = "rgba(255, 244, 198, " + ma.toFixed(3) + ")";
+          ctx.beginPath(); ctx.arc(mx, my, mo.rad, 0, Math.PI * 2); ctx.fill();
         }
+        ctx.restore();
+
+        // Layer 4 (Closest Foreground): Meadow grass & wildflowers with strongest parallax depth!
+        ctx.save();
+        ctx.translate(-pX * 36, -pY * 14);
+        ctx.lineCap = "round";
+        for (const g of GRASS) {
+          const u = easeOut((p - g.delay) / 0.14);
+          if (u <= 0.02) continue;
+          const gx = g.u * W;
+          const gy = baseY - 4 + g.depth * 28 + Math.sin(g.u * Math.PI * 1.9 + 2.1) * 10;
+          const gh = g.h * u;
+          const wSway = Math.sin(sec * 1.7 + g.phase) * (2.5 + g.depth * 3.5);
+          ctx.strokeStyle = g.tone;
+          ctx.lineWidth = 1.2 + g.depth * 1.1;
+          ctx.beginPath();
+          ctx.moveTo(gx, gy);
+          ctx.quadraticCurveTo(gx + g.lean * 0.4 + wSway * 0.5, gy - gh * 0.55, gx + g.lean + wSway, gy - gh);
+          ctx.stroke();
+          if (g.hasFlower && u > 0.65) {
+            ctx.fillStyle = g.flowerColor;
+            ctx.beginPath(); ctx.arc(gx + g.lean + wSway, gy - gh, 2.2 + g.depth * 1.0, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        if (!IS_EMBED && !dismissed && elapsed >= TOTAL_MS + 1100) { dismiss(); return; }
         requestAnimationFrame(render);
       }
 
@@ -830,14 +1089,12 @@
         dismissed = true;
         stage.classList.add("is-hidden");
       }
-
       function replay() {
-        dismissed = false;
+        dismissed = false; lastChirpAt = 0; lastSeedChime = -1;
         startTime = performance.now();
         stage.classList.remove("is-hidden");
         requestAnimationFrame(render);
       }
-
       replayBtn.addEventListener("click", replay);
       enterBtn.addEventListener("click", dismiss);
       siteReplayBtn.addEventListener("click", replay);

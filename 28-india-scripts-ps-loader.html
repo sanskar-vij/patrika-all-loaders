@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Patrika Studio — Multilingual Indian Scripts PS Loader</title>
+  <style>
+    :root {
+      --forest: #104030;
+      --forest-deep: #051610;
+      --gold: #c49a55;
+      --gold-bright: #edd59e;
+      --ivory: #f8f2e4;
+      --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+      --sans: 'Nirmala UI', 'Kohinoor Devanagari', 'Noto Sans Devanagari', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+      --mono: ui-monospace, 'Cascadia Mono', SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--forest-deep);
+      color: var(--ivory);
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .demo-revealed {
+      position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px;
+      background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%);
+      color: var(--forest);
+    }
+    .demo-box {
+      max-width: 460px; padding: clamp(24px, 4vw, 38px);
+      background: rgba(255, 253, 248, 0.94); border: 1px solid rgba(196, 154, 85, 0.48);
+      border-radius: 20px; box-shadow: 0 22px 58px rgba(16, 64, 48, 0.08);
+    }
+    .demo-box h2 { margin: 0 0 8px; font: 600 clamp(26px, 4.2vw, 36px) / 1.15 var(--serif); letter-spacing: 0.06em; }
+    .demo-box p { margin: 0 0 18px; font: 400 14px / 1.55 var(--sans); color: #555; }
+    .demo-replay {
+      padding: 10px 22px; border-radius: 999px; border: 1px solid var(--gold);
+      background: var(--forest); color: var(--gold-bright); font: 600 11px / 1 var(--sans);
+      letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
+    }
+
+    .loader-stage {
+      position: fixed; inset: 0; z-index: 50; overflow: hidden;
+      background: radial-gradient(circle at 50% 41%, #0e3326 0%, #061b14 54%, #020b08 100%);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+    }
+    .loader-stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    #scriptCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
+    }
+
+    .film-grain {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      opacity: 0.075; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    }
+
+    .frame-line {
+      position: absolute; inset: clamp(14px, 2.5vw, 24px); z-index: 3; pointer-events: none;
+      border: 1px solid rgba(237, 213, 158, 0.16);
+    }
+    .frame-line span { position: absolute; width: 16px; height: 16px; border: 0 solid rgba(237, 213, 158, 0.48); }
+    .frame-line .tl { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; }
+    .frame-line .tr { top: -1px; right: -1px; border-top-width: 1.5px; border-right-width: 1.5px; }
+    .frame-line .bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+    .frame-line .br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+    .top-meta {
+      position: absolute; left: 0; right: 0; top: clamp(26px, 4.2vh, 38px); z-index: 4;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 clamp(24px, 4vw, 40px);
+      font: 500 9.5px / 1 var(--mono); letter-spacing: 0.22em; text-transform: uppercase;
+      color: rgba(237, 213, 158, 0.56); pointer-events: none;
+    }
+
+    .brand-lockup {
+      position: absolute; left: 0; right: 0; bottom: clamp(24px, 5.2vh, 46px); z-index: 4;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 0 20px; pointer-events: none;
+    }
+
+    /* Clean illuminated script ribbon showing all major Indian scripts in harmony */
+    .script-ribbon {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px;
+      max-width: min(620px, 90vw);
+      margin-bottom: 12px;
+      font: 500 clamp(11px, 1.6vw, 13px) / 1.25 var(--sans);
+      color: rgba(237, 213, 158, 0.34);
+      letter-spacing: 0.04em;
+    }
+    .script-ribbon span {
+      transition: color 0.28s ease, text-shadow 0.28s ease, transform 0.28s ease;
+    }
+    .script-ribbon span.is-active {
+      color: #fff3d2;
+      text-shadow: 0 0 12px rgba(237, 213, 158, 0.55);
+      transform: translateY(-1px);
+    }
+    .script-ribbon.is-united span {
+      color: rgba(237, 213, 158, 0.86);
+      text-shadow: 0 0 10px rgba(196, 154, 85, 0.25);
+    }
+
+    .brand-title {
+      margin: 0;
+      font: 400 clamp(20px, 3.6vw, 30px) / 1.15 var(--serif);
+      letter-spacing: 0.32em; padding-left: 0.32em;
+      color: #f8eed8;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .brand-title.is-visible { opacity: 1; transform: translateY(0); }
+
+    .tagline {
+      margin: 6px 0 13px;
+      font: italic 400 clamp(12px, 1.75vw, 13.5px) / 1.3 var(--serif);
+      color: rgba(237, 213, 158, 0.66);
+    }
+
+    .rule-bar {
+      width: min(168px, 46vw); height: 1px;
+      background: rgba(237, 213, 158, 0.20); overflow: hidden;
+    }
+    .rule-fill {
+      width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0);
+      background: linear-gradient(90deg, rgba(196, 154, 85, 0.6), #fff4d4);
+    }
+
+    .lang-caption {
+      margin-top: 8px;
+      font: 500 9px / 1 var(--mono); letter-spacing: 0.20em; text-transform: uppercase;
+      color: rgba(132, 192, 164, 0.72);
+    }
+
+    .preview-controls { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; gap: 8px; }
+    .preview-btn {
+      padding: 8px 14px; border-radius: 999px;
+      border: 1px solid rgba(237, 213, 158, 0.40);
+      background: rgba(5, 22, 16, 0.86); color: var(--gold-bright);
+      font: 500 11px / 1 var(--sans); cursor: pointer;
+    }
+    body.is-embed .demo-revealed, body.is-embed .preview-controls { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="demo-revealed">
+    <div class="demo-box">
+      <h2>PATRIKA STUDIO</h2>
+      <p>Every Indian script uniting into one crest.</p>
+      <button class="demo-replay" type="button" id="siteReplayBtn">Replay Loader</button>
+    </div>
+  </div>
+
+  <div class="loader-stage" id="loaderStage" role="status" aria-label="Loading Patrika Studio">
+    <canvas id="scriptCanvas" aria-hidden="true"></canvas>
+    <div class="film-grain" aria-hidden="true"></div>
+    <div class="frame-line" aria-hidden="true">
+      <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+    </div>
+
+    <div class="top-meta" aria-hidden="true">
+      <span>Patrika &middot; Multilingual Crest</span>
+      <span id="streamCode">00%</span>
+    </div>
+
+    <div class="brand-lockup">
+      <div class="script-ribbon" id="scriptRibbon" aria-hidden="true"></div>
+      <h1 class="brand-title is-visible" id="brandTitle">PATRIKA STUDIO</h1>
+      <p class="tagline">Written in every tongue of India</p>
+      <div class="rule-bar" aria-hidden="true"><div class="rule-fill" id="progressBar"></div></div>
+      <div class="lang-caption" id="langCaption">Hindi &middot; हिन्दी</div>
+    </div>
+  </div>
+
+  <div class="preview-controls">
+    <button class="preview-btn" type="button" id="replayBtn">Replay</button>
+    <button class="preview-btn" type="button" id="enterBtn">Enter Site</button>
+  </div>
+
+  <script>
+    (function () {
+      const IS_EMBED = new URLSearchParams(location.search).has("embed") || window.self !== window.top;
+      if (IS_EMBED) document.body.classList.add("is-embed");
+
+      const CREST_SRC = "data:image/png;base64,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";
+
+      // Authentic "PS" initials across 14 Indian scripts (unique ribbon displays 11 distinct scripts + English)
+      const SCRIPTS = [
+        { g: "पस", ch: ["प", "स"], name: "Hindi · हिन्दी" },
+        { g: "पस", ch: ["प", "स"], name: "Marathi · मराठी", skipRibbon: true },
+        { g: "پ س", ch: ["پ", "س"], name: "Urdu · اردو" },
+        { g: "পস", ch: ["প", "স"], name: "Bengali · বাংলা" },
+        { g: "પસ", ch: ["પ", "સ"], name: "Gujarati · ગુજરાતી" },
+        { g: "ਪਸ", ch: ["ਪ", "ਸ"], name: "Punjabi · ਪੰਜਾਬੀ" },
+        { g: "பச", ch: ["ப", "ச"], name: "Tamil · தமிழ்" },
+        { g: "పస", ch: ["ప", "స"], name: "Telugu · తెలుగు" },
+        { g: "ಪಸ", ch: ["ಪ", "ಸ"], name: "Kannada · ಕನ್ನಡ" },
+        { g: "പസ", ch: ["പ", "സ"], name: "Malayalam · മലയാളം" },
+        { g: "ପସ", ch: ["ପ", "ସ"], name: "Odia · ଓଡ଼ିଆ" },
+        { g: "पस", ch: ["प", "स"], name: "Sanskrit · संस्कृतम्", skipRibbon: true },
+        { g: "পস", ch: ["প", "স"], name: "Assamese · অসমীয়া", skipRibbon: true },
+        { g: "PS", ch: ["P", "S"], name: "English · Patrika" },
+      ];
+
+      const CHAR_POOL = [];
+      for (const s of SCRIPTS) CHAR_POOL.push(s.ch[0], s.ch[1]);
+
+      // Build clean bottom script ribbon (distinct visual glyphs)
+      const ribbonEl = document.getElementById("scriptRibbon");
+      const ribbonItems = SCRIPTS.filter((s) => !s.skipRibbon);
+      const ribbonSpans = ribbonItems.map((s) => {
+        const sp = document.createElement("span");
+        sp.textContent = s.g;
+        ribbonEl.appendChild(sp);
+        return { el: sp, g: s.g };
+      });
+
+      const stage = document.getElementById("loaderStage");
+      const canvas = document.getElementById("scriptCanvas");
+      const ctx = canvas.getContext("2d");
+      const brandTitleEl = document.getElementById("brandTitle");
+      const streamCodeEl = document.getElementById("streamCode");
+      const langCaptionEl = document.getElementById("langCaption");
+      const progressBar = document.getElementById("progressBar");
+
+      const TOTAL_MS = 6000;
+      const CYCLE_MS = 7800;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let W = 0, H = 0, dpr = 1, startTime = performance.now(), dismissed = false;
+      let cols = 34, rows = 0, ready = false, crestImg = null;
+      let cells = [], streams = [], lastScriptIdx = -1;
+
+      const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+      const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        crestImg = img;
+        rows = Math.round((img.height / img.width) * cols);
+        const off = document.createElement("canvas");
+        off.width = cols; off.height = rows;
+        const og = off.getContext("2d");
+        og.drawImage(img, 0, 0, cols, rows);
+        const d = og.getImageData(0, 0, cols, rows).data;
+        const r = mulberry32(2026);
+        cells = [];
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const i = (y * cols + x) * 4;
+            if (d[i + 3] < 64) continue;
+            const lum = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) / 255;
+            const dx = x / cols - 0.5;
+            const dy = y / rows - 0.5;
+            const dist = Math.hypot(dx, dy);
+            cells.push({
+              x, y, lum,
+              seed: Math.floor(r() * 999),
+              // Calm disciplined convergence from vertical lanes (cleaner than random chaos)
+              startOffY: (y % 2 === 0 ? -1 : 1) * (0.28 + r() * 0.34),
+              startOffX: dx * (0.45 + r() * 0.45),
+              lockAt: clamp01(0.08 + dist * 0.52 + r() * 0.18),
+              phase: r() * Math.PI * 2,
+              rate: 0.65 + r() * 1.15,
+            });
+          }
+        }
+        ready = true;
+      };
+      img.src = CREST_SRC;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r = mulberry32(991);
+        const count = Math.min(30, Math.max(12, Math.floor(W / 50)));
+        streams = Array.from({ length: count }, (_, i) => ({
+          x: (i + 0.5) / count,
+          y: r(),
+          sp: 0.036 + r() * 0.052,
+          len: 5 + Math.floor(r() * 5),
+          seed: Math.floor(r() * 500),
+          depth: 0.22 + r() * 0.78,
+        }));
+      }
+
+      function render(now) {
+        const elapsed = now - startTime;
+        const loopElapsed = IS_EMBED ? elapsed % CYCLE_MS : Math.min(elapsed, TOTAL_MS);
+        const p = reduced ? 1 : clamp01(loopElapsed / TOTAL_MS);
+        const sec = elapsed / 1000;
+
+        progressBar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+        streamCodeEl.textContent = p >= 0.96 ? "14 SCRIPTS · UNITED" : String(Math.round(p * 100)).padStart(2, "0") + "%";
+
+        const united = p >= 0.84;
+        const sIdx = united ? -2 : Math.floor(sec * 2.2) % SCRIPTS.length;
+        if (sIdx !== lastScriptIdx) {
+          lastScriptIdx = sIdx;
+          if (sIdx === -2) {
+            ribbonEl.classList.add("is-united");
+            ribbonSpans.forEach((sp) => sp.el.classList.remove("is-active"));
+            langCaptionEl.textContent = "14 Indian Languages · One Heritage";
+          } else {
+            ribbonEl.classList.remove("is-united");
+            const sc = SCRIPTS[sIdx];
+            ribbonSpans.forEach((sp) => sp.el.classList.toggle("is-active", sp.g === sc.g));
+            langCaptionEl.textContent = sc.name;
+          }
+        }
+
+        if (p >= 0.22) brandTitleEl.classList.add("is-visible");
+        else brandTitleEl.classList.remove("is-visible");
+
+        ctx.clearRect(0, 0, W, H);
+
+        const cx = W * 0.5;
+        const cy = H * 0.39;
+        const maxH = Math.min(W * 0.50, H * 0.42, 276);
+
+        // Quiet radiant halo warming behind the emblem as scripts unite
+        const aura = ctx.createRadialGradient(cx, cy, maxH * 0.06, cx, cy, maxH * 1.18);
+        aura.addColorStop(0, "rgba(196, 154, 85, " + (0.06 + p * 0.16).toFixed(3) + ")");
+        aura.addColorStop(0.55, "rgba(18, 76, 56, 0.22)");
+        aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxH * 1.18, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Delicate double-hairline minted medallion ring framing the crest smoothly
+        const ringAlpha = easeOut((p - 0.36) / 0.38) * 0.42;
+        if (ringAlpha > 0.01) {
+          const rr = maxH * 0.58;
+          ctx.save();
+          ctx.strokeStyle = "rgba(237, 213, 158, " + ringAlpha.toFixed(3) + ")";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rr, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * easeOut((p - 0.30) / 0.52));
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(237, 213, 158, " + (ringAlpha * 0.42).toFixed(3) + ")";
+          ctx.setLineDash([2, 6]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, rr + 8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // Restrained drifting background script streams (settle gracefully into stillness at end)
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const bgTick = Math.floor(elapsed / 220);
+        const bgFade = Math.max(0.08, 1 - p * 0.86);
+        for (let i = 0; i < streams.length; i++) {
+          const st = streams[i];
+          const sx = st.x * W;
+          const distCenter = Math.abs(sx - cx) / Math.max(1, maxH * 0.82);
+          const mask = distCenter < 1 ? (0.08 + distCenter * 0.92) : 1;
+          ctx.font = Math.round(10 + st.depth * 3) + "px 'Nirmala UI', 'Noto Sans', system-ui, sans-serif";
+          const headY = ((st.y + sec * st.sp) % 1.25 - 0.12) * H;
+          for (let k = 0; k < st.len; k++) {
+            const sy = headY - k * 24;
+            if (sy < -20 || sy > H + 20) continue;
+            const a = (1 - k / st.len) * (0.06 + st.depth * 0.10) * bgFade * mask;
+            if (a < 0.015) continue;
+            ctx.fillStyle = k === 0
+              ? "rgba(237, 213, 158, " + (a * 1.9).toFixed(3) + ")"
+              : "rgba(58, 148, 114, " + a.toFixed(3) + ")";
+            const ch = CHAR_POOL[(st.seed + bgTick + k * 3) % CHAR_POOL.length];
+            ctx.fillText(ch, sx, sy);
+          }
+        }
+
+        // Refined golden harmonic audio waveform easing smoothly into a serene flat gold rule
+        const waveY = cy + maxH * 0.68;
+        const barCount = 38;
+        const barSpan = Math.min(W * 0.56, 310);
+        const settleCalm = clamp01((p - 0.78) / 0.22);
+        for (let b = 0; b < barCount; b++) {
+          const u = b / (barCount - 1);
+          const env = Math.sin(u * Math.PI);
+          const pulse =
+            Math.abs(Math.sin(sec * 3.2 + b * 0.42)) * 0.60 +
+            Math.abs(Math.cos(sec * 1.9 - b * 0.30)) * 0.40;
+          const bh = 1.5 + pulse * 16 * env * (1 - settleCalm * 0.78);
+          const bx = cx - barSpan * 0.5 + u * barSpan;
+          const ba = 0.18 + env * 0.52 * (0.5 + pulse * 0.5);
+          ctx.fillStyle = "rgba(237, 213, 158, " + ba.toFixed(3) + ")";
+          ctx.fillRect(bx - 0.85, waveY - bh * 0.5, 1.7, bh);
+        }
+
+        // Core Hero: The crisp PS crest mosaic written in every Indian script
+        if (ready) {
+          const step = maxH / rows;
+          const gridW = cols * step;
+          const gridH = rows * step;
+          const ox = cx - gridW * 0.5;
+          const oy = cy - gridH * 0.5;
+          const glyphTick = Math.floor(elapsed / 280);
+
+          // Finished golden crest emblem gracefully surfacing through the script mosaic
+          const crestFade = easeOut((p - 0.60) / 0.34) * 0.84;
+          if (crestFade > 0.01 && crestImg) {
+            ctx.save();
+            ctx.globalAlpha = crestFade;
+            ctx.drawImage(crestImg, ox, oy, gridW, gridH);
+            ctx.restore();
+          }
+
+          // Script mosaic gently softens slightly at the very end so finished gold crest shines crisply
+          const mosaicFade = 1 - easeOut((p - 0.74) / 0.26) * 0.46;
+          ctx.font = "600 " + Math.max(8, Math.round(step * 1.12)) + "px 'Nirmala UI', 'Kohinoor Devanagari', 'Noto Sans', system-ui, sans-serif";
+          const shimmerWave = (sec * 0.62) % 1.45;
+
+          for (let i = 0; i < cells.length; i++) {
+            const c = cells[i];
+            const lockU = easeOut((p - c.lockAt * 0.56) / 0.28);
+            const tx = ox + (c.x + 0.5) * step;
+            const ty = oy + (c.y + 0.5) * step;
+            const gx = tx + (1 - lockU) * c.startOffX * maxH * 0.62;
+            const gy = ty + (1 - lockU) * c.startOffY * maxH * 0.85;
+
+            const diag = (c.x / cols + c.y / rows) * 0.5;
+            const ripple = Math.max(0, 1 - Math.abs(diag - shimmerWave) * 5.0);
+            const flicker = 0.5 + 0.5 * Math.sin(sec * 2.4 * c.rate + c.phase);
+
+            const slowDown = p > 0.80 ? 3 : 1;
+            const ch = CHAR_POOL[(c.seed + Math.floor(glyphTick / slowDown)) % CHAR_POOL.length];
+
+            const a = Math.min(1, ((0.22 + lockU * 0.74) * (0.74 + flicker * 0.26) + ripple * 0.34) * mosaicFade);
+            if (ripple > 0.38) ctx.fillStyle = "rgba(255, 248, 222, " + a.toFixed(3) + ")";
+            else if (c.lum > 0.66) ctx.fillStyle = "rgba(244, 218, 158, " + a.toFixed(3) + ")";
+            else if (c.lum > 0.42) ctx.fillStyle = "rgba(196, 154, 85, " + (a * 0.92).toFixed(3) + ")";
+            else ctx.fillStyle = "rgba(116, 178, 148, " + (a * 0.82).toFixed(3) + ")";
+
+            ctx.fillText(ch, gx, gy);
+          }
+        }
+
+        if (!IS_EMBED && !dismissed && elapsed >= TOTAL_MS + 1000) {
+          dismissed = true;
+          stage.classList.add("is-hidden");
+          return;
+        }
+        requestAnimationFrame(render);
+      }
+
+      const replay = () => {
+        dismissed = false;
+        lastScriptIdx = -1;
+        startTime = performance.now();
+        stage.classList.remove("is-hidden");
+        requestAnimationFrame(render);
+      };
+      document.getElementById("replayBtn").onclick = replay;
+      document.getElementById("enterBtn").onclick = () => { dismissed = true; stage.classList.add("is-hidden"); };
+      document.getElementById("siteReplayBtn").onclick = replay;
+      window.addEventListener("resize", resize);
+      resize();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

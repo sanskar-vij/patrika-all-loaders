@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Patrika Studio — Rangoli Powder Preloader</title>
+  <style>
+    :root {
+      --forest: #104030;
+      --gold: #c49a55;
+      --gold-bright: #ead098;
+      --rgp-floor: #0c2f23;
+      --rgp-type: #f3e4bf;
+      --rgp-serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --rgp-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--rgp-floor);
+      color: var(--rgp-type);
+      font-family: var(--rgp-serif);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .demo-revealed {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%);
+      color: var(--forest);
+    }
+
+    .demo-box {
+      max-width: 460px;
+      padding: clamp(24px, 4vw, 38px);
+      background: rgba(255, 253, 248, 0.94);
+      border: 1px solid rgba(196, 154, 85, 0.48);
+      border-radius: 20px;
+      box-shadow: 0 22px 58px rgba(16, 64, 48, 0.08);
+    }
+
+    .demo-box h2 { margin: 0 0 8px; font: 600 clamp(26px, 4.2vw, 36px) / 1.15 var(--rgp-serif); letter-spacing: 0.06em; }
+    .demo-box p { margin: 0 0 18px; font: 400 14px / 1.55 var(--sans); color: #555; }
+    .demo-replay {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: var(--forest);
+      color: var(--gold-bright);
+      font: 600 11px / 1 var(--sans);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .rgp-root {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      width: 100%;
+      height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .rgp-root[data-done="true"] {
+      pointer-events: none;
+    }
+
+    .rgp-gate {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      overflow: hidden;
+      background: var(--rgp-floor);
+      color: var(--rgp-type);
+      cursor: pointer;
+      outline: none;
+      transition: opacity 700ms cubic-bezier(.65, 0, .35, 1), visibility 0s linear 700ms;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .rgp-gate[data-phase="open"] {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .rgp-gate canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      max-width: none;
+    }
+
+    /* Subtle photographic film grain binding floor, powder & light together */
+    .rgp-film {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.09;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    }
+
+    .rgp-corner {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 1;
+      font-family: var(--rgp-mono);
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      transition: opacity 600ms ease;
+    }
+
+    .rgp-tl {
+      left: clamp(18px, 3vw, 40px);
+      top: clamp(18px, 3vw, 34px);
+      opacity: .68;
+    }
+
+    .rgp-tr {
+      right: clamp(18px, 3vw, 40px);
+      top: clamp(18px, 3vw, 34px);
+      text-align: right;
+      opacity: .62;
+    }
+
+    .rgp-br {
+      right: clamp(18px, 3vw, 40px);
+      bottom: clamp(16px, 3vw, 28px);
+      text-align: right;
+    }
+
+    .rgp-count {
+      font-size: 12px;
+      letter-spacing: .14em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rgp-gate[data-phase="wind"] .rgp-corner,
+    .rgp-gate[data-phase="clear"] .rgp-corner {
+      opacity: 0;
+    }
+
+    .rgp-close {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      z-index: 1;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(calc(-50% + 10px));
+      pointer-events: none;
+      transition: opacity 900ms ease, transform 1100ms cubic-bezier(.2, .7, .1, 1);
+    }
+
+    .rgp-gate[data-phase="clear"] .rgp-close {
+      opacity: 1;
+      transform: translateY(-50%);
+    }
+
+    .rgp-blessing {
+      display: block;
+      font-size: 16px;
+      letter-spacing: .08em;
+      opacity: .76;
+      margin-bottom: 6px;
+    }
+
+    .rgp-message {
+      margin: 0;
+      font-family: var(--rgp-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(28px, 4.6vw, 54px);
+      line-height: 1;
+    }
+
+    .rgp-replay {
+      display: block;
+      margin-top: 14px;
+      font-family: var(--rgp-mono);
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      opacity: .52;
+    }
+
+    .rgp-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .preview-controls {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 60;
+      display: flex;
+      gap: 8px;
+    }
+
+    .preview-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(234, 208, 152, 0.42);
+      background: rgba(8, 34, 25, 0.78);
+      color: #f3e4bf;
+      font: 500 11px / 1 var(--sans);
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    body.is-embed .demo-revealed,
+    body.is-embed .preview-controls {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rgp-close, .rgp-corner { transition: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="demo-revealed">
+    <div class="demo-box">
+      <h2>Patrika Studio</h2>
+      <p>Rangoli powder loader completed cleanly.</p>
+      <button class="demo-replay" type="button" id="siteReplayBtn">Replay Loader</button>
+    </div>
+  </div>
+
+  <div class="rgp-root" id="rgpRoot" data-done="false">
+    <div class="rgp-gate" id="rgpGate" data-phase="draw" role="progressbar" aria-label="Loading Patrika Studio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+      <canvas id="rgpCanvas" aria-hidden="true"></canvas>
+      <div class="rgp-film" aria-hidden="true"></div>
+      <div class="rgp-corner rgp-tl" aria-hidden="true"><span>Patrika Studio</span></div>
+      <div class="rgp-corner rgp-tr" aria-hidden="true"><span>Deepavali · 2026</span></div>
+      <div class="rgp-corner rgp-br" aria-hidden="true"><span class="rgp-count" id="rgpCount">000%</span></div>
+      <div class="rgp-close" id="rgpClose" aria-hidden="true">
+        <span class="rgp-blessing">शुभ आरंभ</span>
+        <p class="rgp-message">Welcome home.</p>
+        <span class="rgp-replay" id="rgpReplayHint">Click to replay</span>
+      </div>
+      <span class="rgp-sr" id="rgpSr" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div class="preview-controls">
+    <button class="preview-btn" type="button" id="replayBtn">Replay</button>
+    <button class="preview-btn" type="button" id="enterBtn">Enter Site</button>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const IS_EMBED = params.has("embed") || window.self !== window.top;
+      if (IS_EMBED) document.body.classList.add("is-embed");
+
+      const PRESETS = {
+        patrika: {
+          floor: "#0c2f23", rice: "#f8f3e9", vermilion: "#e84a2f", marigold: "#f5a524",
+          turmeric: "#f7d43b", magenta: "#d63b7a", indigo: "#4d64c9", leaf: "#56b86a",
+        },
+        oxide: {
+          floor: "#5c1a12", rice: "#f6eedd", vermilion: "#e8432a", marigold: "#f59e1b",
+          turmeric: "#f7cf2a", magenta: "#c8246b", indigo: "#2c3a92", leaf: "#2f8f4e",
+        },
+        slate: {
+          floor: "#1a1716", rice: "#f3ead8", vermilion: "#e5462e", marigold: "#f4a021",
+          turmeric: "#f6d234", magenta: "#d02d78", indigo: "#3949ab", leaf: "#2e9a59",
+        },
+        marble: {
+          floor: "#ece5d8", rice: "#2a211b", vermilion: "#d23a22", marigold: "#e98a12",
+          turmeric: "#e6b80f", magenta: "#b51e5f", indigo: "#24307f", leaf: "#23784a",
+        },
+      };
+
+      const presetName = PRESETS[params.get("preset")] ? params.get("preset") : "patrika";
+      const colors = PRESETS[presetName];
+      const typeColor = presetName === "marble" ? "#2a211b" : presetName === "patrika" ? "#f3e4bf" : "#f6eedd";
+      document.documentElement.style.setProperty("--rgp-floor", colors.floor);
+      document.documentElement.style.setProperty("--rgp-type", typeColor);
+
+      const SLOTS = ["rice", "vermilion", "marigold", "turmeric", "magenta", "indigo", "leaf"];
+      const FOLDS = 8;
+      const SEED = 7;
+      const DURATION_MS = 6200;
+      const HOLD_MS = 1500;
+      const WIND_MS = 1900;
+      const CLEAR_MS = 1900;
+      const OPEN_MS = 700;
+      const LOOP = IS_EMBED;
+
+      if (!LOOP) document.getElementById("rgpReplayHint").style.display = "none";
+
+      function rgpRandom(seed) {
+        let a = (seed >>> 0) || 1;
+        return function () {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function rgpSimulated(t) {
+        const k = t < 0 ? 0 : t > 1 ? 1 : t;
+        const ease = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        const stall = 0.03 * Math.sin(k * Math.PI * 4) * Math.sin(k * Math.PI);
+        return Math.max(0, Math.min(100, (ease - stall) * 100));
+      }
+
+      function rgpLens(f, w) {
+        return f <= 0 || f >= 1 ? 0 : w * Math.pow(Math.sin(Math.PI * f), 0.8);
+      }
+
+      function rgpSpike(f, w) {
+        return f <= 0 || f >= 1 ? 0 : w * Math.pow(1 - f, 1.25) * (0.6 + 0.4 * Math.sin(Math.PI * Math.min(1, f * 2)));
+      }
+
+      function rgpSector(angle, folds) {
+        const step = (Math.PI * 2) / folds;
+        const a = ((angle % step) + step) % step;
+        return a / step;
+      }
+
+      function rgpHex(hex, fallback) {
+        const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((hex || "").trim());
+        if (!m) return fallback;
+        const h = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+      }
+
+      function rgpBuild(folds, density, seed) {
+        const rand = rgpRandom(seed);
+        const n = folds === 6 || folds === 12 ? folds : 8;
+        const TAU = Math.PI * 2;
+        const out = [];
+
+        const along = (x, y, a) => x * Math.cos(a) + y * Math.sin(a);
+        const across = (x, y, a) => -x * Math.sin(a) + y * Math.cos(a);
+
+        const layer = (index, r0, r1, hit) => {
+          const area = Math.PI * (r1 * r1 - r0 * r0);
+          const tries = Math.round(area * density);
+          for (let i = 0; i < tries; i++) {
+            const r = Math.sqrt(r0 * r0 + rand() * (r1 * r1 - r0 * r0));
+            const a = rand() * TAU;
+            const x = r * Math.cos(a);
+            const y = r * Math.sin(a);
+            const h = hit(x, y, r, a);
+            if (!h) continue;
+            // Subtle fingertip scatter (~6% stray overspray grains) so edges read as poured powder, not masked vector
+            const stray = rand() < 0.065 ? (0.008 + rand() * 0.014) : (rand() * 0.0022);
+            const sa = rand() * TAU;
+            const jx = x + Math.cos(sa) * stray;
+            const jy = y + Math.sin(sa) * stray;
+            // Slightly brighter micro-sparkle on occasional mineral crystals
+            const shade = rand() < 0.04 ? 1.18 + rand() * 0.14 : 0.78 + rand() * 0.36;
+            const sz = stray > 0.006 ? 0.52 + rand() * 0.45 : 0.65 + rand() * 0.75;
+            out.push([index + h[1], jx, jy, h[0], shade, sz]);
+          }
+        };
+
+        const petal = (a, count, offset) => {
+          const step = TAU / count;
+          const k = Math.round((a - offset * step) / step);
+          return k * step + offset * step;
+        };
+
+        const ring = (a, count, offset, rr, x, y) => {
+          const c = petal(a, count, offset);
+          return Math.hypot(x - rr * Math.cos(c), y - rr * Math.sin(c));
+        };
+        const clamp = (f) => Math.max(0, Math.min(0.999, f));
+
+        // 0 · core: turmeric bindu, vermilion ring, rice-flour line.
+        layer(0, 0, 0.088, (_x, _y, r) => [r < 0.05 ? 3 : r < 0.076 ? 1 : 0, r / 0.088]);
+        // 1 · inner lotus: magenta lens petals edged in rice flour.
+        layer(1, 0.08, 0.205, (x, y, _r, a) => {
+          const c = petal(a, n, 0);
+          const f = (along(x, y, c) - 0.082) / 0.12;
+          const v = Math.abs(across(x, y, c));
+          const hw = rgpLens(f, 0.052);
+          if (v > hw) return null;
+          return [hw - v < 0.01 ? 0 : 4, clamp(f)];
+        });
+        // 2 · outer lotus: vermilion with turmeric heart.
+        layer(2, 0.1, 0.285, (x, y, _r, a) => {
+          const c = petal(a, n, 0.5);
+          const f = (along(x, y, c) - 0.105) / 0.175;
+          const v = Math.abs(across(x, y, c));
+          const hw = rgpLens(f, 0.07);
+          if (v > hw) return null;
+          return [hw - v < 0.011 ? 0 : v < hw * 0.32 && f > 0.25 && f < 0.75 ? 3 : 1, clamp(f)];
+        });
+        // 3 · rice-flour circle and kolam dots.
+        layer(3, 0.282, 0.335, (x, y, r, a) => {
+          if (r > 0.286 && r < 0.294) return [0, rgpSector(a, n)];
+          return ring(a, n * 2, 0.25, 0.315, x, y) < 0.012 ? [0, rgpSector(a, n)] : null;
+        });
+        // 4 · marigold petals: turmeric midrib, vermilion tips, rice edges.
+        layer(4, 0.33, 0.53, (x, y, _r, a) => {
+          const c = petal(a, n, 0);
+          const f = (along(x, y, c) - 0.335) / 0.19;
+          const v = Math.abs(across(x, y, c));
+          if (f <= 0 || f >= 1) return null;
+          const hw = 0.118 * Math.pow(Math.sin(Math.PI * f), 0.6) * Math.pow(1 - f, 0.35);
+          if (v > hw) return null;
+          const slot = hw - v < 0.011 ? 0 : v < 0.007 && f < 0.8 ? 3 : f > 0.7 ? 1 : 2;
+          return [slot, clamp(f)];
+        });
+        // 5 · green leaves between the marigolds with a turmeric bud.
+        layer(5, 0.335, 0.53, (x, y, _r, a) => {
+          const c = petal(a, n, 0.5);
+          const bud = Math.hypot(x - 0.355 * Math.cos(c), y - 0.355 * Math.sin(c));
+          if (bud < 0.02) return [bud < 0.008 ? 0 : 3, 0];
+          const f = (along(x, y, c) - 0.37) / 0.155;
+          const v = Math.abs(across(x, y, c));
+          const hw = rgpLens(f, 0.05);
+          if (v > hw) return null;
+          return [hw - v < 0.009 || v < 0.004 ? 0 : 6, clamp(f)];
+        });
+        // 6 · rice-flour line.
+        layer(6, 0.536, 0.544, (_x, _y, _r, a) => [0, rgpSector(a, n)]);
+        // 7 · indigo band with rice-flour zigzag.
+        layer(7, 0.55, 0.603, (_x, _y, r, a) => {
+          const t = rgpSector(a, n * 6);
+          const tri = 1 - Math.abs(t * 2 - 1);
+          const zz = 0.556 + tri * 0.041;
+          return [Math.abs(r - zz) < 0.0055 ? 0 : 5, rgpSector(a, n)];
+        });
+        // 8 · scallops: alternating leaf and magenta with rice dot.
+        layer(8, 0.603, 0.668, (x, y, _r, a) => {
+          const step = (Math.PI * 2) / (n * 2);
+          const k = Math.round((a - step / 2) / step);
+          const c = k * step + step / 2;
+          const d = Math.hypot(x - 0.603 * Math.cos(c), y - 0.603 * Math.sin(c));
+          if (d > 0.058) return null;
+          const dot = Math.hypot(x - 0.636 * Math.cos(c), y - 0.636 * Math.sin(c)) < 0.009;
+          return [dot || d > 0.047 ? 0 : ((k % 2) + 2) % 2 === 0 ? 6 : 4, rgpSector(a, n)];
+        });
+        // 9 · crown of flame spikes.
+        layer(9, 0.665, 0.975, (x, y, _r, a) => {
+          const step = (Math.PI * 2) / n;
+          const k = Math.round(a / step);
+          const c = k * step;
+          const f = (along(x, y, c) - 0.67) / 0.3;
+          const v = Math.abs(across(x, y, c));
+          const hw = rgpSpike(f, 0.088);
+          if (v > hw) return null;
+          const even = ((k % 2) + 2) % 2 === 0;
+          const slot = hw - v < 0.011 ? 0 : v < hw * 0.3 && f < 0.82 ? (even ? 3 : 1) : even ? 1 : 3;
+          return [slot, clamp(f)];
+        });
+        // 10 · small marigold blooms between spikes + outer rice dots.
+        layer(10, 0.76, 0.95, (x, y, _r, a) => {
+          const d = ring(a, n, 0.5, 0.8, x, y);
+          if (d < 0.034) return [d < 0.011 ? 3 : d > 0.027 ? 0 : 2, rgpSector(a, n)];
+          return ring(a, n, 0.5, 0.905, x, y) < 0.012 ? [0, rgpSector(a, n)] : null;
+        });
+        // 11 · outer necklace of fine rice-flour dots.
+        layer(11, 0.99, 1.02, (x, y, _r, a) => (ring(a, n * 8, 0, 1.005, x, y) < 0.0075 ? [0, rgpSector(a, n)] : null));
+
+        out.sort((p, q) => p[0] - q[0]);
+        const count = out.length;
+        const xs = new Float32Array(count);
+        const ys = new Float32Array(count);
+        const slot = new Uint8Array(count);
+        const shade = new Float32Array(count);
+        const size = new Float32Array(count);
+        const r1 = new Float32Array(count);
+        const r2 = new Float32Array(count);
+        const wr = rgpRandom(seed + 7);
+        for (let i = 0; i < count; i++) {
+          const g = out[i];
+          xs[i] = g[1];
+          ys[i] = g[2];
+          slot[i] = g[3];
+          shade[i] = g[4];
+          size[i] = g[5];
+          r1[i] = wr();
+          r2[i] = wr();
+        }
+        return { count, xs, ys, slot, shade, size, r1, r2 };
+      }
+
+      const root = document.getElementById("rgpRoot");
+      const gate = document.getElementById("rgpGate");
+      const canvas = document.getElementById("rgpCanvas");
+      const ctx = canvas.getContext("2d");
+      const countEl = document.getElementById("rgpCount");
+      const closeEl = document.getElementById("rgpClose");
+      const srEl = document.getElementById("rgpSr");
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const rgb = SLOTS.map((s) => rgpHex(colors[s], [255, 255, 255]));
+      const floorRgb = rgpHex(colors.floor, [12, 47, 35]);
+      const darkFloor = floorRgb[0] * 0.3 + floorRgb[1] * 0.59 + floorRgb[2] * 0.11 < 140;
+      const shR = Math.max(0, Math.round(floorRgb[0] * 0.28));
+      const shG = Math.max(0, Math.round(floorRgb[1] * 0.28));
+      const shB = Math.max(0, Math.round(floorRgb[2] * 0.28));
+      const darkShadowRgba = (a) => "rgba(" + shR + "," + shG + "," + shB + "," + a + ")";
+
+      let w = 1, h = 1, dpr = 1, unit = 1, gpx = 1.6, cx = 0, cy = 0;
+      let grains = rgpBuild(FOLDS, 1, SEED);
+      let grainCss = [];
+      let drawn = 0, shown = 0, holdAt = -1, windAt = -1, clearAt = -1, openAt = -1;
+      let started = performance.now(), pctLast = -1, phase = "draw", rush = false;
+      let floorTex = null, powder = null, powderShadow = null, residue = null, raf = 0;
+
+      function setPhase(p) {
+        phase = p;
+        gate.dataset.phase = LOOP && p === "open" ? "clear" : p;
+        root.dataset.done = p === "done" ? "true" : "false";
+        closeEl.setAttribute("aria-hidden", p === "draw" ? "true" : "false");
+        srEl.textContent = p === "draw" ? "" : "Welcome home.";
+      }
+
+      function cacheColors() {
+        grainCss = new Array(grains.count);
+        for (let i = 0; i < grains.count; i++) {
+          const c = rgb[grains.slot[i]];
+          const s = grains.shade[i];
+          grainCss[i] = "rgb(" + Math.min(255, Math.round(c[0] * s)) + "," + Math.min(255, Math.round(c[1] * s)) + "," + Math.min(255, Math.round(c[2] * s)) + ")";
+        }
+      }
+
+      function pour(upto) {
+        if (!powder || !powderShadow) return;
+        const p = powder.getContext("2d");
+        const sh = powderShadow.getContext("2d");
+        if (!p || !sh) return;
+        p.setTransform(dpr, 0, 0, dpr, 0, 0);
+        sh.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const end = Math.min(grains.count, upto);
+        const shOff = Math.max(1.2, gpx * 0.78);
+        sh.fillStyle = darkFloor ? darkShadowRgba(0.34) : "rgba(52, 34, 18, 0.18)";
+        for (let i = drawn; i < end; i++) {
+          const gx = cx + grains.xs[i] * unit;
+          const gy = cy + grains.ys[i] * unit;
+          const s = gpx * grains.size[i];
+          // Soft physical powder mound contact shadow offset away from top-left light
+          if ((i & 1) === 0) {
+            sh.beginPath();
+            sh.arc(gx + shOff, gy + shOff * 1.1, s * 0.58, 0, Math.PI * 2);
+            sh.fill();
+          }
+          // Directional warm light kiss (slightly brighter facing top-left sun)
+          const lightBias = (-grains.xs[i] * 0.55 - grains.ys[i] * 0.65) * 0.08;
+          p.globalAlpha = Math.max(0.68, Math.min(0.98, 0.88 + lightBias));
+          p.fillStyle = grainCss[i];
+          p.beginPath();
+          p.arc(gx, gy, s * 0.54, 0, Math.PI * 2);
+          p.fill();
+        }
+        p.globalAlpha = 1;
+        drawn = Math.max(drawn, end);
+      }
+
+      function layout() {
+        const rect = root.getBoundingClientRect();
+        w = Math.max(1, Math.round(rect.width));
+        h = Math.max(1, Math.round(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        cx = w / 2;
+        cy = h / 2;
+        unit = Math.min(w, h) * 0.46;
+        gpx = Math.max(1.6, Math.min(3.2, unit / 185));
+        const density = Math.min(68000, ((unit * unit) / (gpx * gpx)) * 1.12);
+        grains = rgpBuild(FOLDS, density, SEED);
+        cacheColors();
+
+        // Realistic trowelled red-oxide courtyard floor with mottled patina, micro-scratches & angled sunlight
+        floorTex = document.createElement("canvas");
+        floorTex.width = canvas.width;
+        floorTex.height = canvas.height;
+        const f = floorTex.getContext("2d");
+        if (f) {
+          f.setTransform(dpr, 0, 0, dpr, 0, 0);
+          f.fillStyle = colors.floor;
+          f.fillRect(0, 0, w, h);
+
+          const rand = rgpRandom(SEED + 99);
+          // Mottled oxide trowel clouds (uneven hand-burnished floor patina)
+          for (let i = 0; i < 28; i++) {
+            const mx = rand() * w;
+            const my = rand() * h;
+            const mr = Math.min(w, h) * (0.12 + rand() * 0.24);
+            const mg = f.createRadialGradient(mx, my, 4, mx, my, mr);
+            if (rand() < 0.5) {
+              mg.addColorStop(0, darkFloor ? "rgba(234, 208, 152, 0.05)" : "rgba(255, 252, 244, 0.10)");
+              mg.addColorStop(1, "rgba(0, 0, 0, 0)");
+            } else {
+              mg.addColorStop(0, darkFloor ? darkShadowRgba(0.20) : "rgba(80, 56, 36, 0.07)");
+              mg.addColorStop(1, "rgba(0, 0, 0, 0)");
+            }
+            f.fillStyle = mg;
+            f.beginPath();
+            f.arc(mx, my, mr, 0, Math.PI * 2);
+            f.fill();
+          }
+
+          // Subtle angled warm golden doorway sunlight from upper-left
+          const sunX = w * 0.22;
+          const sunY = h * 0.18;
+          const sun = f.createRadialGradient(sunX, sunY, 10, cx, cy, Math.hypot(w, h) * 0.72);
+          sun.addColorStop(0, darkFloor ? "rgba(234, 208, 152, 0.13)" : "rgba(255, 250, 236, 0.28)");
+          sun.addColorStop(0.45, "rgba(196, 154, 85, 0.045)");
+          sun.addColorStop(1, darkFloor ? darkShadowRgba(0.54) : "rgba(60, 40, 20, 0.18)");
+          f.fillStyle = sun;
+          f.fillRect(0, 0, w, h);
+
+          // Fine hairline stone/oxide trowel scuffs
+          f.strokeStyle = darkFloor ? "rgba(234, 208, 152, 0.028)" : "rgba(60, 44, 28, 0.035)";
+          f.lineWidth = 0.8;
+          f.beginPath();
+          for (let i = 0; i < 42; i++) {
+            const sx = rand() * w;
+            const sy = rand() * h;
+            const sa = rand() * Math.PI * 2;
+            const sl = 18 + rand() * 55;
+            f.moveTo(sx, sy);
+            f.lineTo(sx + Math.cos(sa) * sl, sy + Math.sin(sa) * sl);
+          }
+          f.stroke();
+
+          // Fine mineral floor grain
+          const specks = Math.min(95000, (w * h) / 8);
+          for (let i = 0; i < specks; i++) {
+            f.fillStyle = rand() < 0.48 ? "rgba(255, 240, 220, 0.035)" : "rgba(0, 0, 0, 0.065)";
+            f.fillRect(rand() * w, rand() * h, 1, 1);
+          }
+        }
+
+        // Residual faint ghost dust left on floor after wind sweeps
+        residue = document.createElement("canvas");
+        residue.width = canvas.width;
+        residue.height = canvas.height;
+        const rg = residue.getContext("2d");
+        if (rg) {
+          rg.setTransform(dpr, 0, 0, dpr, 0, 0);
+          rg.globalAlpha = 0.09;
+          for (let i = 0; i < grains.count; i += 5) {
+            const s = gpx * 0.72 * grains.size[i];
+            rg.fillStyle = grainCss[i];
+            rg.fillRect(cx + grains.xs[i] * unit, cy + grains.ys[i] * unit, s, s);
+          }
+          rg.globalAlpha = 1;
+        }
+
+        powder = document.createElement("canvas");
+        powder.width = canvas.width;
+        powder.height = canvas.height;
+        powderShadow = document.createElement("canvas");
+        powderShadow.width = canvas.width;
+        powderShadow.height = canvas.height;
+        const target = drawn;
+        drawn = 0;
+        pour(target);
+      }
+
+      function frame(now) {
+        if (phase === "draw") {
+          const t = (now - started) / DURATION_MS;
+          let target = rgpSimulated(t);
+          if (rush) target = 100;
+          shown = reduced ? target : Math.max(shown, shown + (target - shown) * (rush ? 0.2 : 0.14));
+          if (target >= 100 && shown > 99.7) shown = 100;
+          pour(Math.floor((grains.count * shown) / 100));
+          const p = Math.floor(shown);
+          if (p !== pctLast) {
+            pctLast = p;
+            const label = (p < 10 ? "00" : p < 100 ? "0" : "") + p + "%";
+            countEl.textContent = label;
+            gate.setAttribute("aria-valuenow", String(p));
+          }
+          if (shown >= 100) {
+            pour(grains.count);
+            holdAt = now;
+            setPhase("hold");
+          }
+        } else if (phase === "hold" && now - holdAt > HOLD_MS) {
+          if (reduced) {
+            openAt = now;
+            setPhase("open");
+          } else {
+            windAt = now;
+            setPhase("wind");
+          }
+        } else if (phase === "wind" && now - windAt > WIND_MS) {
+          clearAt = now;
+          setPhase("clear");
+        } else if (phase === "clear" && now - clearAt > CLEAR_MS) {
+          openAt = now;
+          setPhase("open");
+        } else if (phase === "open" && now - openAt > (LOOP ? 900 : OPEN_MS)) {
+          if (LOOP) {
+            replay();
+            return;
+          }
+          setPhase("done");
+          return;
+        }
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        if (floorTex) ctx.drawImage(floorTex, 0, 0);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (phase === "wind" || phase === "clear" || phase === "open") {
+          const k = phase === "wind" ? Math.min(1, (now - windAt) / WIND_MS) : 1;
+          const sweep = -w * 0.25 + w * 1.6 * (k * k * (3 - 2 * k));
+          const band = w * 0.36;
+          // Faint residual stray powder ghost behind the gust
+          if (residue) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, sweep, h);
+            ctx.clip();
+            ctx.drawImage(residue, 0, 0, w, h);
+            ctx.restore();
+          }
+          // Contact shadow + raised powder still ahead of the gust
+          if (powder && powderShadow) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(sweep, 0, w - sweep + 1, h);
+            ctx.clip();
+            ctx.drawImage(powderShadow, 0, 0, w, h);
+            ctx.drawImage(powder, 0, 0, w, h);
+            ctx.restore();
+          }
+          // Soft translucent airborne dust haze rolling along the leading edge of the gust
+          if (phase === "wind") {
+            const haze = ctx.createLinearGradient(sweep - band * 0.6, 0, sweep + band * 0.25, 0);
+            haze.addColorStop(0, "rgba(246, 224, 184, 0)");
+            haze.addColorStop(0.55, "rgba(246, 210, 146, 0.14)");
+            haze.addColorStop(1, "rgba(246, 224, 184, 0)");
+            ctx.fillStyle = haze;
+            ctx.fillRect(Math.max(0, sweep - band * 0.6), 0, band * 0.85, h);
+          }
+          for (let i = 0; i < grains.count; i++) {
+            const gx = cx + grains.xs[i] * unit;
+            const local = (sweep - gx) / band;
+            if (local <= 0 || local >= 1) continue;
+            const gy = cy + grains.ys[i] * unit;
+            const r1 = grains.r1[i];
+            const r2 = grains.r2[i];
+            const e = local * local;
+            const dx = e * (w * 0.36 + r1 * w * 0.30);
+            const dy = -e * (h * 0.12 + r2 * h * 0.26) + Math.sin(local * 9 + r1 * 6) * 11 * local;
+            ctx.globalAlpha = (1 - local) * 0.90;
+            ctx.fillStyle = grainCss[i];
+            const s = gpx * 0.94 * grains.size[i];
+            // Slight horizontal motion-blur streak as grains accelerate in the gust
+            ctx.fillRect(gx + dx, gy + dy, s * (1 + e * 2.2), s * 0.82);
+          }
+          ctx.globalAlpha = 1;
+        } else if (powder) {
+          if (powderShadow) ctx.drawImage(powderShadow, 0, 0, w, h);
+          ctx.drawImage(powder, 0, 0, w, h);
+        }
+
+        raf = requestAnimationFrame(frame);
+      }
+
+      function replay() {
+        cancelAnimationFrame(raf);
+        rush = false;
+        shown = 0;
+        drawn = 0;
+        pctLast = -1;
+        holdAt = -1;
+        windAt = -1;
+        clearAt = -1;
+        openAt = -1;
+        countEl.textContent = "000%";
+        gate.setAttribute("aria-valuenow", "0");
+        if (powder) {
+          const p = powder.getContext("2d");
+          if (p) p.clearRect(0, 0, powder.width, powder.height);
+        }
+        if (powderShadow) {
+          const sh = powderShadow.getContext("2d");
+          if (sh) sh.clearRect(0, 0, powderShadow.width, powderShadow.height);
+        }
+        setPhase("draw");
+        started = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+
+      function onActivate() {
+        if (phase === "draw") rush = true;
+        else if (LOOP && (phase === "hold" || phase === "clear")) replay();
+      }
+
+      gate.addEventListener("click", onActivate);
+      gate.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onActivate();
+        }
+      });
+      document.getElementById("replayBtn").addEventListener("click", replay);
+      document.getElementById("enterBtn").addEventListener("click", () => {
+        cancelAnimationFrame(raf);
+        setPhase("done");
+      });
+      document.getElementById("siteReplayBtn").addEventListener("click", replay);
+
+      const ro = new ResizeObserver(() => layout());
+      ro.observe(root);
+      layout();
+      started = performance.now();
+      raf = requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+
+</html>

@@ -9,7 +9,7 @@
       --forest: #104030;
       --gold: #c49a55;
       --gold-bright: #ead098;
-      --bg: #050f0c;
+      --bg: #040c09;
       --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
       --mono: ui-monospace, 'Cascadia Mono', SFMono-Regular, Menlo, Consolas, monospace;
       --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
@@ -50,26 +50,45 @@
     .loader-stage {
       position: fixed; inset: 0; z-index: 50;
       overflow: hidden;
-      background: #050f0c;
+      background: radial-gradient(circle at 50% 42%, #0c261c 0%, #05110d 52%, #020806 100%);
       transition: opacity 0.55s ease, visibility 0.55s;
     }
     .loader-stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
-    /* Crisp subtle scanlines */
+    /* Fine CRT scanlines + soft vignette */
     .scanlines {
       position: absolute; inset: 0; pointer-events: none; z-index: 2;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0) 0px,
-        rgba(0, 0, 0, 0) 3px,
-        rgba(0, 0, 0, 0.22) 4px
-      );
+      background:
+        radial-gradient(circle at 50% 46%, rgba(0,0,0,0) 46%, rgba(0,0,0,0.45) 100%),
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.18) 3px
+        );
     }
 
     #pxCanvas {
       position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
       image-rendering: pixelated;
     }
+
+    .corner {
+      position: absolute; z-index: 3; pointer-events: none;
+      font: 500 10px / 1.4 var(--mono); letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(126, 196, 166, 0.62);
+    }
+    .corner-tl { top: clamp(16px, 3vw, 28px); left: clamp(18px, 3.2vw, 34px); }
+    .corner-tr { top: clamp(16px, 3vw, 28px); right: clamp(18px, 3.2vw, 34px); text-align: right; color: rgba(234, 208, 152, 0.62); }
+
+    .bracket {
+      position: absolute; width: 18px; height: 18px; z-index: 3; pointer-events: none;
+      border-color: rgba(234, 208, 152, 0.28); border-style: solid; border-width: 0;
+    }
+    .b-tl { top: clamp(10px, 2vw, 18px); left: clamp(10px, 2vw, 18px); border-top-width: 1px; border-left-width: 1px; }
+    .b-tr { top: clamp(10px, 2vw, 18px); right: clamp(10px, 2vw, 18px); border-top-width: 1px; border-right-width: 1px; }
+    .b-bl { bottom: clamp(10px, 2vw, 18px); left: clamp(10px, 2vw, 18px); border-bottom-width: 1px; border-left-width: 1px; }
+    .b-br { bottom: clamp(10px, 2vw, 18px); right: clamp(10px, 2vw, 18px); border-bottom-width: 1px; border-right-width: 1px; }
 
     .hud {
       position: absolute; left: 0; right: 0; bottom: clamp(24px, 5.5vh, 48px); z-index: 3;
@@ -79,18 +98,20 @@
 
     .brand-title {
       margin: 0;
-      font: 600 clamp(16px, 2.8vw, 22px) / 1.2 var(--mono);
-      letter-spacing: 0.28em; padding-left: 0.28em;
-      color: #f4dfb0;
+      font: 600 clamp(15px, 2.6vw, 21px) / 1.2 var(--mono);
+      letter-spacing: 0.30em; padding-left: 0.30em;
+      color: #f6e4b5;
+      text-shadow: 0 0 18px rgba(234, 208, 152, 0.24);
     }
 
     .cursor {
       display: inline-block;
-      width: 9px;
-      height: 1em;
+      width: 8px;
+      height: 0.96em;
       background: #ead098;
       vertical-align: -2px;
       margin-left: 4px;
+      box-shadow: 0 0 8px rgba(234, 208, 152, 0.55);
       animation: blink 0.72s steps(2, start) infinite;
     }
     @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
@@ -99,7 +120,8 @@
       margin-top: 12px;
       font: 500 12px / 1 var(--mono);
       letter-spacing: 0.08em;
-      color: rgba(234, 208, 152, 0.85);
+      color: rgba(234, 208, 152, 0.9);
+      font-variant-numeric: tabular-nums;
     }
 
     .px-meta {
@@ -107,15 +129,17 @@
       font: 500 10px / 1 var(--mono);
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: rgba(114, 178, 152, 0.78);
+      color: rgba(114, 184, 154, 0.8);
+      font-variant-numeric: tabular-nums;
     }
 
     .preview-controls { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; gap: 8px; }
     .preview-btn {
       padding: 7px 13px; border-radius: 4px; border: 1px solid rgba(234, 208, 152, 0.42);
-      background: rgba(5, 15, 12, 0.9); color: var(--gold-bright); font: 500 11px / 1 var(--mono); cursor: pointer;
+      background: rgba(5, 16, 12, 0.92); color: var(--gold-bright); font: 500 11px / 1 var(--mono); cursor: pointer;
     }
     body.is-embed .demo-revealed, body.is-embed .preview-controls { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
   </style>
 </head>
 <body>
@@ -130,10 +154,16 @@
   <div class="loader-stage" id="loaderStage" role="status" aria-label="Loading Patrika Studio">
     <canvas id="pxCanvas" aria-hidden="true"></canvas>
     <div class="scanlines" aria-hidden="true"></div>
+    <div class="bracket b-tl" aria-hidden="true"></div>
+    <div class="bracket b-tr" aria-hidden="true"></div>
+    <div class="bracket b-bl" aria-hidden="true"></div>
+    <div class="bracket b-br" aria-hidden="true"></div>
+    <div class="corner corner-tl" aria-hidden="true">SYS://PATRIKA.MATRIX</div>
+    <div class="corner corner-tr" aria-hidden="true" id="bitReadout">BITS 0000/1024</div>
     <div class="hud">
       <h1 class="brand-title">PATRIKA_STUDIO<span class="cursor" aria-hidden="true"></span></h1>
       <div class="px-bar" id="pxBar">[░░░░░░░░░░░░░░░░] 000%</div>
-      <div class="px-meta" id="pxMeta">DECODING 0x00 &middot; PIXEL MATRIX</div>
+      <div class="px-meta" id="pxMeta">DECODING 0x00 &middot; 00000000</div>
     </div>
   </div>
 
@@ -154,13 +184,16 @@
       const ctx = canvas.getContext("2d");
       const barEl = document.getElementById("pxBar");
       const metaEl = document.getElementById("pxMeta");
+      const bitEl = document.getElementById("bitReadout");
 
       const TOTAL_MS = 3800;
-      const CYCLE_MS = 5000;
-      const GLYPHS = ["0", "1", "░", "▒", "▓", "█", "+", "#"];
+      const CYCLE_MS = 5100;
+      const GLYPHS = ["0", "1", "0", "1", "░", "▒", "+", "×", "#"];
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let W = 0, H = 0, dpr = 1, startTime = performance.now(), dismissed = false;
       let pixels = [];
-      let cols = 26, rows = 0;
+      let ambient = [];
+      let cols = 34, rows = 0;
       let ready = false;
 
       const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -182,6 +215,11 @@
         canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.imageSmoothingEnabled = false;
+
+        const r = mulberry32(2026);
+        ambient = Array.from({ length: Math.min(72, Math.floor((W * H) / 14000)) }, () => ({
+          x: r(), y: r(), phase: r() * 100, speed: 0.4 + r() * 0.9, gold: r() < 0.18
+        }));
       }
 
       function sampleCrest() {
@@ -199,12 +237,14 @@
           for (let y = 0; y < rows; y++) {
             for (let x = 0; x < cols; x++) {
               const i = (y * cols + x) * 4;
-              if (data[i + 3] < 80) continue;
+              if (data[i + 3] < 72) continue;
               const lum = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) / 255;
-              const col = lum > 0.72 ? "#f6e2ad" : lum > 0.48 ? "#d0a85b" : "#8f6c30";
-              // Strict row-by-row matrix decode order with tiny jitter
-              const lockAt = clamp01((y / rows) * 0.68 + r() * 0.14);
-              pixels.push({ x, y, color: col, lockAt, seed: Math.floor(r() * 999) });
+              const col = lum > 0.78 ? "#fff0c4" : lum > 0.58 ? "#e4c27c" : lum > 0.38 ? "#be9248" : "#805e27";
+              const hi = lum > 0.78 ? "#ffffff" : lum > 0.58 ? "#fff2c9" : "#e5c57f";
+              // Crisp top-to-bottom matrix lock with subtle horizontal wave
+              const wave = Math.sin((x / cols) * Math.PI) * 0.06;
+              const lockAt = clamp01((y / rows) * 0.66 - wave + r() * 0.13);
+              pixels.push({ x, y, color: col, hi, lockAt, seed: Math.floor(r() * 999) });
             }
           }
           ready = true;
@@ -215,53 +255,109 @@
       function render(now) {
         const elapsed = now - startTime;
         const loopElapsed = IS_EMBED ? elapsed % CYCLE_MS : Math.min(elapsed, TOTAL_MS);
-        const p = clamp01(loopElapsed / TOTAL_MS);
-        const frameTick = Math.floor(elapsed / 65);
+        const p = reduced ? 1 : clamp01(loopElapsed / TOTAL_MS);
+        const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        const frameTick = Math.floor(elapsed / 60);
 
-        const pct = Math.round(p * 100);
-        const filled = Math.round(p * 16);
-        barEl.textContent = "[" + "█".repeat(filled) + "░".repeat(16 - filled) + "] " + (pct < 10 ? "00" + pct : pct < 100 ? "0" + pct : pct) + "%";
-        const hex = Math.round(p * 255).toString(16).toUpperCase().padStart(2, "0");
-        metaEl.textContent = p >= 0.99 ? "DECODE COMPLETE · 0xFF" : "DECODING 0x" + hex + " · PIXEL MATRIX";
+        const pct = Math.round(eased * 100);
+        const filled = Math.round(eased * 16);
+        const byteVal = Math.round(eased * 255);
+        barEl.textContent = "[" + "█".repeat(filled) + "░".repeat(16 - filled) + "] " + String(pct).padStart(3, "0") + "%";
+        const hex = byteVal.toString(16).toUpperCase().padStart(2, "0");
+        const bin = byteVal.toString(2).padStart(8, "0");
+        metaEl.textContent = eased >= 0.99 ? "MATRIX LOCKED · 0xFF · 11111111" : "DECODING 0x" + hex + " · " + bin;
+        bitEl.textContent = "BITS " + String(Math.round(eased * 1024)).padStart(4, "0") + "/1024";
 
         ctx.clearRect(0, 0, W, H);
 
-        if (ready) {
-          const maxH = Math.min(W * 0.46, H * 0.46, 260);
-          const step = Math.max(5, Math.floor(maxH / rows));
-          const pxSize = Math.max(4, step - 1);
-          const ox = Math.floor((W - cols * step) * 0.5);
-          const oy = Math.floor(H * 0.42 - rows * step * 0.5);
+        // Quiet ambient floating binary micro-cells across background
+        ctx.font = "11px ui-monospace, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < ambient.length; i++) {
+          const a = ambient[i];
+          const pulse = 0.5 + 0.5 * Math.sin(elapsed * 0.0022 * a.speed + a.phase);
+          if (pulse < 0.25) continue;
+          const al = (pulse - 0.25) * (a.gold ? 0.22 : 0.14);
+          ctx.fillStyle = a.gold ? "rgba(234,208,152," + al.toFixed(3) + ")" : "rgba(64,168,128," + al.toFixed(3) + ")";
+          const ch = ((frameTick + Math.floor(a.phase)) & 1) ? "1" : "0";
+          ctx.fillText(ch, a.x * W, a.y * H);
+        }
 
-          // Faint matrix grid behind the crest
-          ctx.fillStyle = "rgba(32, 92, 70, 0.12)";
-          for (let y = 0; y < rows; y++) {
-            for (let x = 0; x < cols; x++) {
+        if (ready) {
+          const maxH = Math.min(W * 0.50, H * 0.46, 276);
+          const step = Math.max(4, Math.floor(maxH / rows));
+          const pxSize = Math.max(3, step - 1);
+          const gridW = cols * step;
+          const gridH = rows * step;
+          const ox = Math.floor((W - gridW) * 0.5);
+          const oy = Math.floor(H * 0.42 - gridH * 0.5);
+
+          // Soft ambient emerald-gold core bloom behind the decoding matrix
+          const glow = ctx.createRadialGradient(
+            ox + gridW * 0.5, oy + gridH * 0.5, gridW * 0.08,
+            ox + gridW * 0.5, oy + gridH * 0.5, gridW * 0.85
+          );
+          glow.addColorStop(0, "rgba(196, 154, 85, " + (0.04 + eased * 0.12).toFixed(3) + ")");
+          glow.addColorStop(0.55, "rgba(24, 98, 72, 0.09)");
+          glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(ox - gridW * 0.4, oy - gridH * 0.4, gridW * 1.8, gridH * 1.8);
+
+          // Faint pixel lattice bed
+          ctx.fillStyle = "rgba(42, 118, 90, 0.10)";
+          for (let y = 0; y < rows; y += 2) {
+            for (let x = 0; x < cols; x += 2) {
               ctx.fillRect(ox + x * step, oy + y * step, pxSize, pxSize);
             }
           }
 
-          ctx.font = Math.max(7, pxSize + 1) + "px ui-monospace, Menlo, monospace";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
+          // Active horizontal scan beam sweeping down the matrix
+          const scanPos = eased * (rows + 6);
+          if (eased < 0.94) {
+            const sy = oy + scanPos * step;
+            const beam = ctx.createLinearGradient(0, sy - step * 5, 0, sy + step);
+            beam.addColorStop(0, "rgba(62, 180, 134, 0)");
+            beam.addColorStop(0.82, "rgba(124, 212, 174, 0.12)");
+            beam.addColorStop(1, "rgba(234, 208, 152, 0.34)");
+            ctx.fillStyle = beam;
+            ctx.fillRect(ox - 12, Math.max(oy - 12, sy - step * 5), gridW + 24, step * 6);
+          }
 
-          const scanRow = Math.floor(p * (rows + 4));
+          const gFont = Math.max(7, pxSize + 1) + "px ui-monospace, Menlo, monospace";
+          ctx.font = gFont;
+
+          const shimmerX = eased > 0.78 ? ((eased - 0.78) / 0.22) * (cols + rows) : -99;
 
           for (let i = 0; i < pixels.length; i++) {
             const px = pixels[i];
             const gx = ox + px.x * step;
             const gy = oy + px.y * step;
 
-            if (p >= px.lockAt) {
-              // Locked solid crisp pixel block
-              const isScan = px.y === scanRow || (p > 0.78 && Math.abs(px.y - ((p - 0.78) / 0.22) * rows) < 1.5);
-              ctx.fillStyle = isScan ? "#fff8d8" : px.color;
-              ctx.fillRect(gx, gy, pxSize, pxSize);
-            } else if (px.y <= scanRow + 6) {
-              // Active matrix glyph flicker just ahead of the locked pixels
-              const ch = GLYPHS[(px.seed + frameTick) % GLYPHS.length];
-              ctx.fillStyle = (frameTick + px.seed) % 3 === 0 ? "rgba(234, 208, 152, 0.72)" : "rgba(56, 146, 112, 0.55)";
-              ctx.fillText(ch, gx + pxSize * 0.5, gy + pxSize * 0.55);
+            if (eased >= px.lockAt) {
+              const justLocked = eased - px.lockAt < 0.055;
+              const onShimmer = Math.abs((px.x + px.y) - shimmerX) < 3.2;
+              if (justLocked || onShimmer) {
+                ctx.fillStyle = "#fff8dc";
+                ctx.fillRect(gx, gy, pxSize, pxSize);
+              } else {
+                // Crisp tactile gold tile with subtle inner highlight
+                ctx.fillStyle = px.color;
+                ctx.fillRect(gx, gy, pxSize, pxSize);
+                if (pxSize >= 4) {
+                  ctx.fillStyle = px.hi;
+                  ctx.globalAlpha = 0.28;
+                  ctx.fillRect(gx, gy, pxSize - 1, 1);
+                  ctx.fillRect(gx, gy, 1, pxSize - 1);
+                  ctx.globalAlpha = 1;
+                }
+              }
+            } else if (px.y <= scanPos + 5) {
+              // Flickering binary / matrix scramble before locking
+              const nearLock = px.lockAt - eased < 0.12;
+              const ch = nearLock ? ((px.seed + frameTick) & 1 ? "1" : "0") : GLYPHS[(px.seed + frameTick) % GLYPHS.length];
+              ctx.fillStyle = nearLock ? "rgba(234, 208, 152, 0.82)" : "rgba(68, 174, 134, 0.56)";
+              ctx.fillText(ch, gx + pxSize * 0.5, gy + pxSize * 0.54);
             }
           }
         }

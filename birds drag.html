@@ -240,23 +240,23 @@
     }
 
     /* =========================================================================
-       4. Delivered Invitation Message & Patrika Studio Logo Card
+       4. Closed Royal Wax-Sealed Patrika Envelope (pulled by the dove)
        ========================================================================= */
     .reveal-card {
       position: relative;
       z-index: 3;
       overflow: hidden;
-      width: min(78vw, 376px);
-      padding: clamp(24px, 4vw, 34px) clamp(22px, 4.4vw, 36px) clamp(20px, 3.4vw, 26px);
-      border-radius: 16px;
+      width: min(82vw, 396px);
+      height: clamp(240px, 35vw, 266px);
+      padding: 0;
+      border-radius: 10px;
       background:
-        radial-gradient(circle at 50% 22%, rgba(255, 255, 255, 0.96) 0%, rgba(251, 244, 229, 0.95) 68%, rgba(243, 231, 207, 0.96) 100%);
-      border: 1.5px solid rgba(196, 154, 85, 0.9);
+        linear-gradient(155deg, #fbf6ea 0%, #f3e8d2 56%, #ead9bc 100%);
+      border: 1.5px solid rgba(196, 154, 85, 0.92);
       box-shadow:
-        0 0 0 4px rgba(255, 253, 248, 0.72),
-        0 26px 60px rgba(17, 61, 48, 0.22),
-        inset 0 0 0 7px rgba(255, 253, 248, 0.65),
-        inset 0 0 0 8px rgba(196, 154, 85, 0.36);
+        0 0 0 3px rgba(255, 252, 245, 0.58),
+        0 28px 64px rgba(17, 61, 48, 0.25),
+        0 8px 20px rgba(72, 48, 22, 0.14);
       text-align: center;
       contain: layout style;
       opacity: 1;
@@ -264,155 +264,159 @@
       will-change: transform;
     }
 
+    /* Subtle tactile top gold-edge bevel */
     .reveal-card::before {
       content: '';
       position: absolute;
-      inset: 0 0 auto 0;
-      height: 4px;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      z-index: 6;
       background: linear-gradient(90deg, var(--emerald-deep), var(--gold), var(--burgundy), var(--gold), var(--emerald-deep));
-      opacity: 0.9;
+      opacity: 0.85;
     }
 
+    /* Folded cotton-paper envelope flaps (side, bottom, closed top flap + crisp fold shadows) */
+    .env-flaps {
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      display: block;
+    }
+
+    /* Sculpted 3D Patrika Royal Emerald Wax Seal stamped with antique-gold PS crest */
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 51.5%;
+      width: 68px;
+      height: 68px;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      border-radius: 47% 53% 49% 51% / 52% 47% 53% 48%;
+      background:
+        radial-gradient(circle at 32% 26%, #1f6a51 0%, #104030 48%, #08291e 88%, #051c14 100%);
+      box-shadow:
+        0 10px 22px rgba(7, 44, 33, 0.34),
+        0 3px 6px rgba(7, 44, 33, 0.26),
+        inset 0 2px 4px rgba(238, 213, 150, 0.26),
+        inset 0 -4px 8px rgba(4, 20, 14, 0.54);
+      display: grid;
+      place-items: center;
+      padding: 15px;
+      overflow: hidden;
+    }
+
+    /* Recessed stamped antique-gold wax ring matching exact PS logo gold (#eed596) */
+    .wax-seal::before {
+      content: '';
+      position: absolute;
+      top: 7px; right: 7px; bottom: 7px; left: 7px;
+      border-radius: 50%;
+      border: 1.3px solid rgba(238, 213, 150, 0.68);
+      box-shadow:
+        inset 0 2px 4px rgba(4, 20, 14, 0.55),
+        0 1px 1px rgba(249, 238, 208, 0.22);
+      pointer-events: none;
+    }
+
+    /* Subtle warm metallic sheen sweeping across the wax crest */
+    .wax-seal::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0; left: 0;
+      width: 58%;
+      background: linear-gradient(108deg, transparent 12%, rgba(249, 238, 208, 0.34) 50%, transparent 88%);
+      transform: translate3d(-170%, 0, 0);
+    }
+
+    .reveal-card.is-running .wax-seal {
+      animation: sealPop .55s .30s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    .reveal-card.is-running .wax-seal::after {
+      animation: logoSheen 1.0s 1.25s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    @keyframes sealPop {
+      from { transform: translate(-50%, -50%) scale(0.86); opacity: 0.9; }
+      to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    .wax-seal img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: brightness(1.04) saturate(1.08) drop-shadow(0 1px 2px rgba(4, 20, 14, 0.72));
+    }
+
+    /* Subtle blind-letterpress stamp cleanly positioned beneath the seal */
+    .env-stamp {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 24px;
+      z-index: 4;
+      pointer-events: none;
+      text-align: center;
+      padding: 0 20px;
+    }
+    .reveal-title {
+      margin: 0;
+      font: 600 clamp(14.5px, 2.8vw, 18px) / 1.15 var(--serif);
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      white-space: nowrap;
+      color: var(--emerald);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+    .reveal-card.is-running .reveal-title {
+      animation: titleTrack .55s .46s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    .reveal-msg {
+      margin: 4px 0 0;
+      font: italic 500 clamp(11px, 2vw, 12.5px) / 1.25 var(--serif);
+      color: rgba(16, 64, 48, 0.72);
+    }
+    .reveal-card.is-running .reveal-msg {
+      animation: msgWipe .56s .84s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    /* Tuck loading line cleanly along bottom seam of closed envelope */
+    .reveal-card .progress-wrap {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 9px;
+      z-index: 6;
+      margin: 0;
+    }
+
+    /* Delicate corner flourish accents on lower envelope frame */
     .card-corner {
       position: absolute;
-      width: 26px;
-      height: 26px;
+      width: 22px;
+      height: 22px;
+      z-index: 4;
       pointer-events: none;
-      opacity: 0.72;
+      opacity: 0.58;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none'%3E%3Cpath d='M2 16V4a2 2 0 0 1 2-2h12' stroke='%23c49a55' stroke-width='1.4'/%3E%3Cpath d='M6 12V6h6' stroke='%23104030' stroke-width='0.9' stroke-opacity='.55'/%3E%3Ccircle cx='6' cy='6' r='1.6' fill='%23701020'/%3E%3C/svg%3E");
       background-size: contain;
       background-repeat: no-repeat;
     }
 
-    .card-corner.tl { top: 10px; left: 10px; }
-    .card-corner.tr { top: 10px; right: 10px; transform: scaleX(-1); }
-    .card-corner.bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
-    .card-corner.br { bottom: 10px; right: 10px; transform: scale(-1); }
+    .card-corner.tl { top: 9px; left: 9px; }
+    .card-corner.tr { top: 9px; right: 9px; transform: scaleX(-1); }
+    .card-corner.bl { bottom: 9px; left: 9px; transform: scaleY(-1); }
+    .card-corner.br { bottom: 9px; right: 9px; transform: scale(-1); }
 
-    .reveal-eyebrow {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(16, 64, 48, 0.06);
-      border: 1px solid rgba(196, 154, 85, 0.42);
-      font: 700 8.5px / 1 var(--sans);
-      letter-spacing: 0.22em;
-      white-space: nowrap;
-      color: var(--burgundy);
-      margin-bottom: 13px;
-      text-transform: uppercase;
-    }
-
-    .reveal-card.is-running .reveal-eyebrow {
-      animation: eyebrowIn .5s .18s cubic-bezier(.22, 1, .36, 1) both;
-    }
-
-    .crest-box {
-      position: relative;
-      overflow: hidden;
-      width: 60px;
-      height: 60px;
-      margin: 0 auto 14px;
-      padding: 10px;
-      border-radius: 15px;
-      background: linear-gradient(145deg, #164b3b, var(--emerald-deep));
-      border: 1.5px solid var(--gold);
-      box-shadow: 0 10px 24px rgba(17, 61, 48, 0.22);
-      display: grid;
-      place-items: center;
-    }
-
-    .reveal-card.is-running .crest-box {
-      animation: crestPop .52s .26s cubic-bezier(.22, 1, .36, 1) both;
-    }
-
-    .crest-box::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      width: 55%;
-      background: linear-gradient(108deg, transparent 10%, rgba(255, 228, 153, 0.44) 50%, transparent 90%);
-      transform: translate3d(-160%, 0, 0);
-    }
-
-    .reveal-card.is-running .crest-box::after {
-      animation: logoSheen .95s 1.25s cubic-bezier(.22, 1, .36, 1) both;
-    }
-
-    .crest-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
-    .reveal-title {
-      margin: 0;
-      font: 600 clamp(20px, 4.2vw, 26px) / 1.12 var(--serif);
-      letter-spacing: 0.14em;
-      white-space: nowrap;
-      color: var(--emerald);
-    }
-
-    .reveal-card.is-running .reveal-title {
-      animation: titleTrack .55s .42s cubic-bezier(.22, 1, .36, 1) both;
-    }
-
-    .reveal-rule {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin: 11px auto 10px;
-      width: 132px;
-    }
-
-    .reveal-rule span {
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
-      transform-origin: right center;
-    }
-
-    .reveal-rule span:last-child {
-      transform-origin: left center;
-    }
-
-    .reveal-card.is-running .reveal-rule span {
-      animation: ruleGrow .45s .68s cubic-bezier(.22, 1, .36, 1) both;
-    }
-
-    .reveal-rule i {
-      width: 5px;
-      height: 5px;
-      background: var(--burgundy);
-      transform: rotate(45deg);
-    }
-
-    .reveal-card.is-running .reveal-rule i {
-      animation: diamondPop .42s .65s cubic-bezier(.22, 1, .36, 1) both;
-    }
-
-    .reveal-msg {
-      margin: 0;
-      font: italic 500 clamp(14px, 2.5vw, 16.5px) / 1.38 var(--serif);
-      color: var(--ink);
-    }
-
-    .reveal-card.is-running .reveal-msg {
-      animation: msgWipe .56s .84s cubic-bezier(.22, 1, .36, 1) both;
-    }
-
-    .reveal-sub {
-      margin: 7px 0 13px;
-      font: 500 10.5px / 1.25 var(--sans);
-      letter-spacing: 0.08em;
-      color: #5e665f;
-    }
-
-    .reveal-card.is-running .reveal-sub {
-      animation: subRise .45s 1.04s cubic-bezier(.22, 1, .36, 1) both;
-    }
+    .reveal-eyebrow,
+    .crest-box,
+    .reveal-rule,
+    .reveal-sub { display: none; }
 
     @keyframes eyebrowIn {
       from {
@@ -627,17 +631,62 @@
 
     <canvas id="skyCanvas" aria-hidden="true"></canvas>
 
-    <div class="reveal-card is-running" id="revealCard">
+    <div class="reveal-card is-running" id="revealCard" aria-label="Closed Royal Patrika Studio Envelope">
+      <!-- Crisp folded cotton-paper envelope flaps & gold seam lines -->
+      <svg class="env-flaps" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="envSideL" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f6ecda" />
+            <stop offset="100%" stop-color="#e8d6b7" />
+          </linearGradient>
+          <linearGradient id="envSideR" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f3e7d1" />
+            <stop offset="100%" stop-color="#e4d0ae" />
+          </linearGradient>
+          <linearGradient id="envBot" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#f9f2e4" />
+            <stop offset="100%" stop-color="#efe1c7" />
+          </linearGradient>
+          <linearGradient id="envTop" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fffcf4" />
+            <stop offset="72%" stop-color="#f4e8d0" />
+            <stop offset="100%" stop-color="#e7d3b0" />
+          </linearGradient>
+          <filter id="flapShadow" x="-10%" y="-10%" width="120%" height="145%">
+            <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#3c2a14" flood-opacity="0.22" />
+          </filter>
+          <filter id="botShadow" x="-10%" y="-25%" width="120%" height="140%">
+            <feDropShadow dx="0" dy="-2" stdDeviation="3.5" flood-color="#3c2a14" flood-opacity="0.12" />
+          </filter>
+        </defs>
+        <!-- Left & right side folded flaps -->
+        <polygon points="0,0 200,136 0,260" fill="url(#envSideL)" />
+        <polygon points="400,0 200,136 400,260" fill="url(#envSideR)" />
+        <!-- Bottom folded flap -->
+        <polygon points="0,260 200,122 400,260" fill="url(#envBot)" filter="url(#botShadow)" />
+        <!-- Fine antique-gold foil seams along lower folds -->
+        <path d="M0,260 L200,122 L400,260" fill="none" stroke="#c49a55" stroke-width="1.2" stroke-opacity="0.55" />
+        <!-- Closed top triangular flap folded shut over center (tip aligned at y=134 / 51.5%) -->
+        <polygon points="0,0 400,0 200,134" fill="url(#envTop)" filter="url(#flapShadow)" />
+        <!-- Gold foil edging along closed top flap -->
+        <path d="M2,1 L200,132 L398,1" fill="none" stroke="#c49a55" stroke-width="1.4" stroke-opacity="0.82" />
+        <path d="M12,1 L200,123 L388,1" fill="none" stroke="#104030" stroke-width="0.7" stroke-opacity="0.22" />
+      </svg>
+
       <span class="card-corner tl" aria-hidden="true"></span>
       <span class="card-corner tr" aria-hidden="true"></span>
       <span class="card-corner bl" aria-hidden="true"></span>
       <span class="card-corner br" aria-hidden="true"></span>
-      <div class="reveal-eyebrow">A Royal Invitation Awaits</div>
-      <div class="crest-box"><img id="cardLogo" alt="PS"></div>
-      <h2 class="reveal-title">PATRIKA STUDIO</h2>
-      <div class="reveal-rule" aria-hidden="true"><span></span><i></i><span></span></div>
-      <p class="reveal-msg">Where Every Celebration Begins</p>
-      <p class="reveal-sub">Handcrafted digital wedding suites</p>
+
+      <!-- Sculpted burgundy wax seal holding the Patrika Studio PS crest -->
+      <div class="wax-seal"><img id="cardLogo" alt="PS"></div>
+
+      <!-- Subtle letterpress mark beneath the seal on the closed envelope -->
+      <div class="env-stamp">
+        <h2 class="reveal-title">PATRIKA STUDIO</h2>
+        <p class="reveal-msg">Sealed with Grace</p>
+      </div>
+
       <div class="progress-wrap" aria-hidden="true">
         <div class="progress-bar" id="progressBar"></div>
       </div>
