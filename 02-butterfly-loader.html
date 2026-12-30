@@ -79,11 +79,7 @@
       position: fixed;
       inset: 0;
       z-index: 9990;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      background:
-        radial-gradient(circle at 50% 42%, #fffefb 0%, #f9f4e8 54%, #efe5d1 100%);
+      background: linear-gradient(180deg, #fffdf7 0%, #f8f2e4 52%, #e9efe0 84%, #dbe5cf 100%);
       overflow: hidden;
       transition: opacity 0.48s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.48s;
     }
@@ -250,13 +246,15 @@
       opacity: 0;
     }
 
-    .rule-bar {
-      width: min(168px, 64%);
+    .progress-rail {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
       height: 2px;
-      margin: 0 auto;
-      border-radius: 999px;
-      background: rgba(196, 154, 85, 0.24);
-      overflow: hidden;
+      z-index: 5;
+      background: rgba(196, 154, 85, 0.16);
+      pointer-events: none;
     }
 
     .rule-fill {
@@ -264,7 +262,7 @@
       height: 100%;
       transform-origin: left center;
       transform: scaleX(0);
-      background: linear-gradient(90deg, var(--gold), var(--forest), var(--gold));
+      background: linear-gradient(90deg, rgba(196, 154, 85, 0.65), rgba(74, 118, 72, 0.8), rgba(196, 154, 85, 0.65));
     }
 
     .preview-controls {
@@ -312,29 +310,17 @@
     </div>
   </main>
 
-  <div id="loader" role="status" aria-label="Patrika Studio — Butterfly loading">
+  <div id="loader" role="status" aria-label="Flower garden loading">
     <div class="paper-grain" aria-hidden="true"></div>
     <div class="outer-frame" aria-hidden="true">
       <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
     </div>
 
-    <div class="stage-panel" id="stagePanel">
-      <div class="crest-badge" id="crestBadge">
-        <img
-          src="data:image/png;base64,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"
-          alt="PS" />
-        <div class="crest-sheen" id="crestSheen"></div>
-      </div>
-      <h2 class="brand" id="brandEl">PATRIKA STUDIO</h2>
-      <div class="ornament-rule" id="ruleEl" aria-hidden="true"><span></span><i></i><span></span></div>
-      <p class="tagline" id="taglineEl">Where Every Celebration Begins</p>
-      <p class="caption" id="captionEl">Gilded in Every Detail</p>
-      <div class="rule-bar" aria-hidden="true">
-        <div class="rule-fill" id="progressBar"></div>
-      </div>
-    </div>
-
     <canvas id="sceneCanvas" aria-hidden="true"></canvas>
+
+    <div class="progress-rail" aria-hidden="true">
+      <div class="rule-fill" id="progressBar"></div>
+    </div>
   </div>
 
   <div class="preview-controls" id="ctrlBar">
@@ -346,21 +332,12 @@
     const IS_EMBED = new URLSearchParams(location.search).has('embed') || window.self !== window.top;
     if (IS_EMBED) document.body.classList.add('is-embed');
 
-    const TOTAL_MS = 2800;
-    const CYCLE_MS = 3800;
+    const TOTAL_MS = 4800;
     const loader = document.getElementById('loader');
     const siteMain = document.getElementById('siteMain');
     const progressBar = document.getElementById('progressBar');
     const ctrlBar = document.getElementById('ctrlBar');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const stagePanel = document.getElementById('stagePanel');
-    const crestBadge = document.getElementById('crestBadge');
-    const crestSheen = document.getElementById('crestSheen');
-    const brandEl = document.getElementById('brandEl');
-    const ruleEl = document.getElementById('ruleEl');
-    const taglineEl = document.getElementById('taglineEl');
-    const captionEl = document.getElementById('captionEl');
 
     const canvas = document.getElementById('sceneCanvas');
     const ctx = canvas.getContext('2d');
@@ -646,164 +623,414 @@
       return (((u % s) + s) % s) - 0.08;
     }
 
-    function centerClearAlpha(fx, fy) {
-      const rx = Math.max(w * 0.22, Math.min(w * 0.44, 235));
-      const ry = (stagePanel ? Math.max(stagePanel.offsetHeight, 260) : 280) * 0.54;
-      const dx = (fx - w * 0.5) / rx;
-      const dy = (fy - h * 0.5) / ry;
-      return smoothstep(0.88, 1.24, Math.hypot(dx, dy));
-    }
-
     function edgeClearAlpha(fx, fy) {
-      const mx = Math.max(24, w * 0.04);
-      const my = Math.max(24, h * 0.04);
-      return Math.min(smoothstep(-w * 0.06, mx, fx), smoothstep(w * 1.06, w - mx, fx))
-        * Math.min(smoothstep(-24, my, fy), smoothstep(h + 24, h - my, fy));
+      const mx = Math.max(20, w * 0.03);
+      const my = Math.max(20, h * 0.03);
+      return Math.min(smoothstep(-w * 0.05, mx, fx), smoothstep(w * 1.05, w - mx, fx))
+        * Math.min(smoothstep(-20, my, fy), smoothstep(h + 20, h - my, fy));
     }
 
-    // 10 small ambient butterflies with independent random paths, speeds & unsynchronized wingbeats
-    const MINI_FLOCK = Array.from({ length: 10 }, (_, i) => {
-      const r1 = Math.sin(i * 12.9898 + 4.14) * 43758.5453;
-      const r2 = Math.sin(i * 78.233 + 1.73) * 28411.9137;
-      const r3 = Math.sin(i * 39.425 + 9.21) * 19283.4712;
-      const f1 = r1 - Math.floor(r1);
-      const f2 = r2 - Math.floor(r2);
-      const f3 = r3 - Math.floor(r3);
-      const ang = f1 * Math.PI * 2;
-      const spd = 0.032 + f2 * 0.036;
+    function easeInOutCubic(t) {
+      const u = clamp01(t);
+      return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    }
+
+    function seededRand(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const gardenRng = seededRand(202607);
+
+    // Rich sunlit flower garden: roses, cosmos/daisies, marigolds, lavender spikes spanning the viewport
+    const GARDEN_FLOWERS = Array.from({ length: 48 }, (_, i) => {
+      const rx = clamp(0.03 + (i + 0.2 + gardenRng() * 0.6) / 48 * 0.94, 0.025, 0.975);
+      // Frame slightly taller on the left/right edges and lush across the middle
+      const edgeLift = Math.pow(Math.abs(rx - 0.5) * 2, 1.55) * 0.14;
+      const depth = i % 3; // 0 = back, 1 = mid, 2 = foreground
+      const baseHeight = depth === 0 ? 0.34 : depth === 1 ? 0.25 : 0.17;
+      const hFrac = clamp(baseHeight + edgeLift + (gardenRng() - 0.35) * 0.18, 0.13, 0.58);
+      const speciesRoll = gardenRng();
+      const species = speciesRoll < 0.30 ? 'rose' : speciesRoll < 0.58 ? 'cosmos' : speciesRoll < 0.80 ? 'marigold' : 'lavender';
+      const sizeBase = depth === 0 ? 11 : depth === 1 ? 14 : 18;
+      const palettes = {
+        rose: [
+          { outer: '#f3cad3', mid: '#e19aa9', core: '#9e4758' },
+          { outer: '#fae2d8', mid: '#e8b0a1', core: '#b66957' },
+          { outer: '#f6d6dc', mid: '#dc93a2', core: '#8d3b4d' },
+        ],
+        cosmos: [
+          { outer: '#fffdf7', mid: '#f8f0df', core: '#d99e36' },
+          { outer: '#f6dff0', mid: '#e7b9dc', core: '#d9a43d' },
+          { outer: '#fffaf0', mid: '#f3e5cc', core: '#c9882f' },
+        ],
+        marigold: [
+          { outer: '#f7d288', mid: '#e8a23d', core: '#a35518' },
+          { outer: '#f9e1a4', mid: '#dfb054', core: '#965d20' },
+        ],
+        lavender: [
+          { outer: '#c9b7e2', mid: '#9e84c4', core: '#684e90' },
+          { outer: '#d6c6eb', mid: '#ad94d0', core: '#725699' },
+        ],
+      };
+      const palList = palettes[species];
       return {
-        x0: (i % 2 === 0 ? 0.08 + f1 * 0.24 : 0.68 + f1 * 0.24),
-        y0: 0.10 + f2 * 0.80,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd * 0.72 - 0.010,
-        wx1: 0.7 + f1 * 1.1,
-        wx2: 1.3 + f3 * 1.2,
-        wy1: 0.9 + f2 * 1.1,
-        wy2: 1.6 + f1 * 1.0,
-        px: f1 * Math.PI * 2,
-        py: f2 * Math.PI * 2,
-        sz: 21 + f3 * 13,
-        flapSpd: 9.4 + f2 * 6.4,
-        flapPhase: f3 * Math.PI * 2,
-        alpha: 0.40 + f1 * 0.26,
-        blush: i % 2 === 1
+        id: i,
+        rx,
+        hFrac,
+        depth,
+        species,
+        size: sizeBase + gardenRng() * 7,
+        petals: species === 'cosmos' ? 8 : species === 'marigold' ? 10 : 7,
+        swayPhase: gardenRng() * Math.PI * 2,
+        swaySpeed: 0.95 + gardenRng() * 0.55,
+        swayAmp: (depth === 0 ? 4 : depth === 1 ? 6.5 : 9) + gardenRng() * 3,
+        lean: (gardenRng() - 0.5) * 0.14,
+        leafPos: [0.30 + gardenRng() * 0.16, 0.52 + gardenRng() * 0.16],
+        pal: palList[Math.floor(gardenRng() * palList.length)],
+        tilt: (gardenRng() - 0.5) * 0.35,
+        dip: 0, // populated when a butterfly hovers/lands on this bloom
       };
     });
+    // Sort back-to-front so foreground blooms naturally overlap stems behind them
+    GARDEN_FLOWERS.sort((a, b) => a.depth - b.depth);
 
-    function sampleMini(b, t) {
-      return [
-        b.x0 + t * b.vx + Math.sin(t * b.wx1 + b.px) * 0.038 + Math.cos(t * b.wx2 + b.py) * 0.020,
-        b.y0 + t * b.vy + Math.sin(t * b.wy1 + b.py) * 0.034 + Math.cos(t * b.wy2 + b.px) * 0.018
+    // Precompute live bloom anchor coordinates each frame so butterflies track swaying flowers accurately
+    const bloomPos = GARDEN_FLOWERS.map(() => [0, 0]);
+    function computeBloomCoords(sec) {
+      for (let i = 0; i < GARDEN_FLOWERS.length; i++) {
+        const fl = GARDEN_FLOWERS[i];
+        const baseX = fl.rx * w;
+        const stemH = h * fl.hFrac;
+        const sway = Math.sin(sec * fl.swaySpeed + fl.swayPhase) * fl.swayAmp + fl.lean * stemH * 0.35;
+        const dipOffset = fl.dip * 8;
+        bloomPos[i][0] = baseX + sway;
+        bloomPos[i][1] = h - stemH + dipOffset;
+        fl.dip *= 0.88;
+      }
+    }
+
+    // Filter attractive perch flowers (spread out mid/foreground blooms for hero & ambient butterflies)
+    const PERCH_INDICES = [];
+    for (let i = 0; i < GARDEN_FLOWERS.length; i++) {
+      if (GARDEN_FLOWERS[i].species !== 'lavender' && GARDEN_FLOWERS[i].depth >= 1) {
+        PERCH_INDICES.push(i);
+      }
+    }
+    if (PERCH_INDICES.length < 6) {
+      for (let i = 0; i < GARDEN_FLOWERS.length; i++) PERCH_INDICES.push(i);
+    }
+
+    // Build roaming flower-to-flower itineraries for 2 hero butterflies + 10 ambient garden butterflies
+    function buildRoamers() {
+      const r = seededRand(9941);
+      const makeRoute = (count, startIdx) => {
+        const seq = [PERCH_INDICES[startIdx % PERCH_INDICES.length]];
+        while (seq.length < count) {
+          let next = PERCH_INDICES[Math.floor(r() * PERCH_INDICES.length)];
+          let tries = 0;
+          while (tries < 12) {
+            const prevFl = GARDEN_FLOWERS[seq[seq.length - 1]];
+            const nextFl = GARDEN_FLOWERS[next];
+            if (next !== seq[seq.length - 1] && Math.abs(prevFl.rx - nextFl.rx) > 0.14) break;
+            next = PERCH_INDICES[Math.floor(r() * PERCH_INDICES.length)];
+            tries++;
+          }
+          seq.push(next);
+        }
+        return seq;
+      };
+
+      const heroes = [
+        { route: makeRoute(14, 1), hopDur: 2.35, stayFrac: 0.34, tOffset: 0.0, sizeK: 1.0, blush: false, arcLift: 0.24, seed: 11, trailRgb: '196, 154, 85' },
+        { route: makeRoute(14, Math.floor(PERCH_INDICES.length * 0.65)), hopDur: 2.65, stayFrac: 0.36, tOffset: 1.15, sizeK: 0.86, blush: true, arcLift: 0.20, seed: 29, trailRgb: '204, 142, 152' },
       ];
+
+      const ambient = Array.from({ length: 10 }, (_, i) => ({
+        route: makeRoute(12, Math.floor(r() * PERCH_INDICES.length)),
+        hopDur: 2.1 + r() * 1.6,
+        stayFrac: 0.24 + r() * 0.22,
+        tOffset: r() * 6.0,
+        sz: 20 + r() * 14,
+        alpha: 0.56 + r() * 0.28,
+        blush: i % 2 === 1,
+        arcLift: 0.12 + r() * 0.18,
+        flapSpd: 10.5 + r() * 4.5,
+        flapPhase: r() * Math.PI * 2,
+        seed: 100 + i * 17,
+      }));
+
+      return { heroes, ambient };
+    }
+    const ROAMERS = buildRoamers();
+
+    function drawGardenBackdrop(sec) {
+      // Soft golden morning light washing diagonally from top-left
+      const sunX = w * 0.18;
+      const sunY = h * 0.12;
+      const sunG = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.max(w, h) * 0.72);
+      sunG.addColorStop(0, 'rgba(255, 249, 224, 0.78)');
+      sunG.addColorStop(0.32, 'rgba(248, 236, 198, 0.28)');
+      sunG.addColorStop(1, 'rgba(248, 236, 198, 0)');
+      ctx.fillStyle = sunG;
+      ctx.fillRect(0, 0, w, h);
+
+      // Soft rolling sunlit meadow hills (3 depth layers)
+      const layers = [
+        { y: 0.76, a1: 28, f1: 3.1, p1: 0.4, a2: 12, f2: 6.7, col: 'rgba(182, 200, 166, 0.36)' },
+        { y: 0.83, a1: 24, f1: 4.3, p1: 1.9, a2: 10, f2: 8.5, col: 'rgba(146, 174, 130, 0.38)' },
+        { y: 0.91, a1: 18, f1: 5.5, p1: 3.2, a2: 7, f2: 11.2, col: 'rgba(108, 142, 98, 0.42)' },
+      ];
+      for (const L of layers) {
+        ctx.fillStyle = L.col;
+        ctx.beginPath();
+        ctx.moveTo(0, h + 4);
+        for (let x = 0; x <= w + 24; x += 24) {
+          const u = x / Math.max(1, w);
+          const y = h * L.y - Math.sin(u * L.f1 + L.p1) * L.a1 - Math.cos(u * L.f2) * L.a2;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Soft grass blades swaying across the lower meadow
+      const blades = Math.min(96, Math.max(44, Math.floor(w / 14)));
+      ctx.lineCap = 'round';
+      for (let i = 0; i < blades; i++) {
+        const bx = ((i + 0.35 + ((i * 29) % 10) * 0.04) / blades) * w;
+        const bh = 36 + ((i * 31) % 72);
+        const sw = Math.sin(sec * 1.3 + i * 0.65) * (6 + (i % 3) * 3);
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(84, 124, 78, 0.38)' : 'rgba(116, 152, 102, 0.34)';
+        ctx.lineWidth = i % 3 === 0 ? 1.8 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(bx, h + 6);
+        ctx.quadraticCurveTo(bx + sw * 0.4, h - bh * 0.55, bx + sw, h - bh);
+        ctx.stroke();
+      }
+    }
+
+    function drawSingleFlower(fl, topX, topY, sec) {
+      const baseX = fl.rx * w;
+      const stemH = h - topY;
+      const sway = topX - baseX;
+
+      // Stem
+      ctx.strokeStyle = fl.depth === 0 ? 'rgba(92, 128, 86, 0.48)' : fl.depth === 1 ? 'rgba(72, 112, 68, 0.68)' : 'rgba(54, 92, 54, 0.80)';
+      ctx.lineWidth = fl.depth === 0 ? 1.3 : fl.depth === 1 ? 1.9 : 2.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(baseX, h + 8);
+      ctx.quadraticCurveTo(baseX + sway * 0.42, h - stemH * 0.5, topX, topY);
+      ctx.stroke();
+
+      // Curved stem leaves
+      ctx.fillStyle = fl.depth === 0 ? 'rgba(104, 144, 98, 0.44)' : fl.depth === 1 ? 'rgba(78, 124, 74, 0.62)' : 'rgba(58, 102, 58, 0.72)';
+      for (let li = 0; li < 2; li++) {
+        const u = fl.leafPos[li];
+        const inv = 1 - u;
+        const lx = inv * inv * baseX + 2 * inv * u * (baseX + sway * 0.42) + u * u * topX;
+        const ly = inv * inv * (h + 8) + 2 * inv * u * (h - stemH * 0.5) + u * u * topY;
+        const side = (fl.id + li) % 2 === 0 ? -1 : 1;
+        const leafLen = fl.size * (0.95 - li * 0.2);
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(side * (0.65 + Math.sin(sec * 1.4 + fl.swayPhase + li) * 0.06));
+        ctx.beginPath();
+        ctx.ellipse(side * leafLen * 0.55, 0, leafLen * 0.58, leafLen * 0.24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Bloom head
+      ctx.save();
+      ctx.translate(topX, topY);
+      ctx.rotate(fl.tilt + sway * 0.008);
+      ctx.globalAlpha = fl.depth === 0 ? 0.78 : fl.depth === 1 ? 0.92 : 0.98;
+      const sz = fl.size;
+
+      if (fl.species === 'lavender') {
+        for (let row = 0; row < 6; row++) {
+          const ry = -sz * 0.9 + row * sz * 0.36;
+          const rw = (0.55 + (row / 6) * 0.55) * sz * 0.34;
+          ctx.fillStyle = row < 2 ? fl.pal.outer : row < 4 ? fl.pal.mid : fl.pal.core;
+          ctx.beginPath();
+          ctx.ellipse(-rw * 0.7, ry, rw * 0.85, sz * 0.19, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(rw * 0.7, ry + 1.5, rw * 0.85, sz * 0.19, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (fl.species === 'rose') {
+        // Soft outer cupped petals
+        ctx.fillStyle = fl.pal.outer;
+        for (let p = 0; p < 7; p++) {
+          const a = (p / 7) * Math.PI * 2 + fl.swayPhase;
+          ctx.beginPath();
+          ctx.ellipse(Math.cos(a) * sz * 0.50, Math.sin(a) * sz * 0.44, sz * 0.52, sz * 0.42, a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Inner warm petals
+        ctx.fillStyle = fl.pal.mid;
+        for (let p = 0; p < 5; p++) {
+          const a = (p / 5) * Math.PI * 2 + fl.swayPhase + 0.4;
+          ctx.beginPath();
+          ctx.ellipse(Math.cos(a) * sz * 0.28, Math.sin(a) * sz * 0.24, sz * 0.34, sz * 0.28, a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Deep velvet core
+        ctx.fillStyle = fl.pal.core;
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 0.20, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (fl.species === 'marigold') {
+        // Layered ruffled petals
+        ctx.fillStyle = fl.pal.outer;
+        for (let p = 0; p < 10; p++) {
+          const a = (p / 10) * Math.PI * 2 + fl.swayPhase;
+          ctx.beginPath();
+          ctx.ellipse(Math.cos(a) * sz * 0.48, Math.sin(a) * sz * 0.42, sz * 0.42, sz * 0.28, a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = fl.pal.mid;
+        for (let p = 0; p < 8; p++) {
+          const a = (p / 8) * Math.PI * 2 + fl.swayPhase + 0.25;
+          ctx.beginPath();
+          ctx.ellipse(Math.cos(a) * sz * 0.28, Math.sin(a) * sz * 0.24, sz * 0.30, sz * 0.22, a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = fl.pal.core;
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Cosmos / Daisy
+        ctx.fillStyle = fl.pal.outer;
+        for (let p = 0; p < fl.petals; p++) {
+          const a = (p / fl.petals) * Math.PI * 2 + fl.swayPhase;
+          ctx.beginPath();
+          ctx.ellipse(Math.cos(a) * sz * 0.62, Math.sin(a) * sz * 0.54, sz * 0.48, sz * 0.24, a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = fl.pal.mid;
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 0.30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = fl.pal.core;
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff3c4';
+        ctx.beginPath();
+        ctx.arc(-sz * 0.06, -sz * 0.06, sz * 0.07, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawGardenLayer(depth, sec) {
+      for (let i = 0; i < GARDEN_FLOWERS.length; i++) {
+        const fl = GARDEN_FLOWERS[i];
+        if (fl.depth !== depth) continue;
+        drawSingleFlower(fl, bloomPos[i][0], bloomPos[i][1], sec);
+      }
+    }
+
+    // Evaluate a butterfly's smooth flower-to-flower position, heading, wing flap & bank
+    function evalRoamer(roamer, sec) {
+      const t = sec + roamer.tOffset;
+      const seg = Math.floor(t / roamer.hopDur);
+      const local = (t % roamer.hopDur) / roamer.hopDur;
+      const n = roamer.route.length;
+      const idxA = roamer.route[seg % n];
+      const idxB = roamer.route[(seg + 1) % n];
+      const A = bloomPos[idxA];
+      const B = bloomPos[idxB];
+      const stay = roamer.stayFrac;
+
+      if (local < stay) {
+        // Hovering / gently perched right on bloom A sipping nectar
+        GARDEN_FLOWERS[idxA].dip = Math.max(GARDEN_FLOWERS[idxA].dip, 0.72 * Math.sin((local / stay) * Math.PI));
+        const hover = Math.sin(sec * 3.1 + roamer.seed) * 2.5;
+        const dirHeading = Math.atan2(B[1] - A[1], B[0] - A[0]) + Math.PI * 0.5;
+        return {
+          x: A[0] + Math.cos(sec * 1.9 + roamer.seed) * 2.5,
+          y: A[1] - 10 + hover,
+          heading: dirHeading * 0.15 + Math.sin(sec * 1.4 + roamer.seed) * 0.16,
+          flap: sec * 4.4 + roamer.seed,
+          bank: Math.sin(sec * 1.6 + roamer.seed) * 0.08,
+          isFlying: false,
+          p0: A, p1: A, p2: B, p3: B, u: 0,
+        };
+      }
+
+      // Flying along a sweeping garden arc from bloom A to bloom B
+      const uRaw = (local - stay) / (1 - stay);
+      const u = easeInOutCubic(uRaw);
+      const dx = B[0] - A[0];
+      const arcH = Math.max(70, Math.min(h * roamer.arcLift, Math.hypot(dx, B[1] - A[1]) * 0.55 + 60));
+      const wobble = Math.sin(uRaw * Math.PI * 3 + roamer.seed) * 18;
+      const p0 = [A[0], A[1] - 10];
+      const p1 = [A[0] + dx * 0.30, Math.min(A[1], B[1]) - arcH + wobble];
+      const p2 = [A[0] + dx * 0.70, Math.min(A[1], B[1]) - arcH * 0.92 - wobble];
+      const p3 = [B[0], B[1] - 10];
+      const pt = cubicBezierPt(p0, p1, p2, p3, u);
+      const drv = cubicBezierDeriv(p0, p1, p2, p3, Math.min(0.98, Math.max(0.02, u)));
+      const heading = Math.atan2(drv[1], drv[0]) + Math.PI * 0.5;
+      const bank = Math.sin(uRaw * Math.PI) * (dx >= 0 ? 0.24 : -0.24);
+      const flap = sec * (roamer.flapSpd || 13.5) + (roamer.flapPhase || roamer.seed);
+
+      return { x: pt[0], y: pt[1], heading, flap, bank, isFlying: true, p0, p1, p2, p3, u };
     }
 
     function renderSec(sec) {
       drawDust(sec);
+      drawGardenBackdrop(sec);
+      computeBloomCoords(sec);
 
-      const cx = w * 0.5;
-      const cy = h * 0.5;
-      const panelW = stagePanel ? stagePanel.offsetWidth : Math.min(w * 0.86, 420);
-      const panelH = stagePanel ? stagePanel.offsetHeight : 250;
-      const szHero = clamp(Math.min(w, h) * 0.13, 56, 84);
+      const szHero = clamp(Math.min(w, h) * 0.115, 50, 74);
       const mobScale = w < 540 ? 0.84 : 1;
 
-      // Render small random ambient butterflies across the screen (unsynchronized)
-      const miniFade = smoothstep(0.08, 0.75, sec);
-      for (const b of MINI_FLOCK) {
-        const cur = sampleMini(b, sec);
-        const nxt = sampleMini(b, sec + 0.03);
-        const bx = wrapUnit(cur[0]) * w;
-        const by = wrapUnit(cur[1]) * h;
-        const a = b.alpha * miniFade * centerClearAlpha(bx, by) * edgeClearAlpha(bx, by);
+      // Back flowers layer
+      drawGardenLayer(0, sec);
+
+      // Ambient garden butterflies weaving freely between flowers
+      const miniFade = smoothstep(0.0, 0.55, sec);
+      for (const b of ROAMERS.ambient) {
+        const st = evalRoamer(b, sec);
+        const a = b.alpha * miniFade * edgeClearAlpha(st.x, st.y);
         if (a <= 0.02) continue;
-        const heading = Math.atan2((nxt[1] - cur[1]) * h, (nxt[0] - cur[0]) * w) + Math.PI * 0.5;
-        const flap = sec * b.flapSpd + b.flapPhase + Math.sin(sec * 2.1 + b.px) * 0.8;
-        drawLuxuryButterfly(bx, by, b.sz * mobScale, flap, heading, Math.sin(sec * 2.3 + b.py) * 0.25, a, b.blush);
+        drawLuxuryButterfly(st.x, st.y, b.sz * mobScale, st.flap, st.heading, st.bank, a, b.blush);
       }
 
-      // 1. Gilded Gold-Pearl Butterfly: sweeps from lower-left in an S-arc to upper-right of the card
-      const endX1 = Math.min(w - 52, cx + panelW * 0.44);
-      const endY1 = Math.max(54, cy - panelH * 0.42);
-      const p1_0 = [-w * 0.06, h * 0.76];
-      const p1_1 = [cx - panelW * 0.52, cy + 44];
-      const p1_2 = [cx + panelW * 0.06, cy - panelH * 0.58];
-      const p1_3 = [endX1, endY1];
-      const t1 = clamp01(sec / 1.32);
-      const u1 = easeOutCubic(t1);
-      const rest1 = smoothstep(0.72, 1.0, t1);
-      const orb1 = Math.max(0, sec - 1.56);
-      const orbBlend1 = smoothstep(1.56, 2.24, sec);
-      const pt1 = cubicBezierPt(p1_0, p1_1, p1_2, p1_3, u1);
-      const drv1 = cubicBezierDeriv(p1_0, p1_1, p1_2, p1_3, Math.min(u1, 0.96));
-      const orbRx1 = Math.min(w * 0.16, 86);
-      const orbRy1 = Math.min(h * 0.14, 54);
-      // Organic multi-harmonic wandering flutter + bursty climb/glide cadence
-      const ox1 = (Math.sin(orb1 * 1.15) * 0.65 + Math.sin(orb1 * 0.67 + 0.5) * 0.35) * orbRx1;
-      const oy1 = (Math.sin(orb1 * 1.85) * 0.60 - Math.cos(orb1 * 0.92) * 0.40) * orbRy1;
-      const ovx1 = (Math.cos(orb1 * 1.15) * 0.75 + Math.cos(orb1 * 0.67 + 0.5) * 0.23) * orbRx1;
-      const ovy1 = (Math.cos(orb1 * 1.85) * 1.11 + Math.sin(orb1 * 0.92) * 0.37) * orbRy1;
-      const headFly1 = Math.atan2(drv1[1], drv1[0]) + Math.PI * 0.5;
-      const headOrb1 = Math.atan2(ovy1, ovx1) + Math.PI * 0.5;
-      const head1 = lerpAngle(lerpAngle(headFly1, -0.52 + Math.sin(sec * 1.9) * 0.05, rest1), headOrb1, orbBlend1);
-      const flap1 = lerp(lerp(sec * 11.5, sec * 5.2 + 2.1, rest1), sec * 9.8 + Math.sin(sec * 2.4) * 1.4 + 2.1, orbBlend1);
-      drawStardustTrail(p1_0, p1_1, p1_2, p1_3, u1, sec, 1, '196, 154, 85');
-      drawLuxuryButterfly(
-        pt1[0] + rest1 * (1 - orbBlend1) * Math.sin(sec * 1.8) * 3 + orbBlend1 * ox1,
-        pt1[1] + rest1 * (1 - orbBlend1) * Math.cos(sec * 2.6) * 2.5 + orbBlend1 * oy1,
-        szHero,
-        flap1,
-        head1,
-        (1 - rest1) * 0.30 + orbBlend1 * Math.sin(orb1 * 1.9) * 0.22,
-        smoothstep(0.0, 0.22, sec),
-        false
-      );
+      // Mid flowers layer
+      drawGardenLayer(1, sec);
 
-      // 2. Rose-Champagne Companion: sweeps from upper-right in a counter-arc to lower-left of the card
-      const endX2 = Math.max(52, cx - panelW * 0.44);
-      const endY2 = Math.min(h - 54, cy + panelH * 0.38);
-      const p2_0 = [w * 1.06, h * 0.22];
-      const p2_1 = [cx + panelW * 0.48, cy - 52];
-      const p2_2 = [cx - panelW * 0.14, cy + panelH * 0.54];
-      const p2_3 = [endX2, endY2];
-      const t2 = clamp01((sec - 0.12) / 1.34);
-      const u2 = easeOutCubic(t2);
-      const rest2 = smoothstep(0.72, 1.0, t2);
-      const orb2 = Math.max(0, sec - 1.68);
-      const orbBlend2 = smoothstep(1.68, 2.36, sec);
-      const pt2 = cubicBezierPt(p2_0, p2_1, p2_2, p2_3, u2);
-      const drv2 = cubicBezierDeriv(p2_0, p2_1, p2_2, p2_3, Math.min(u2, 0.96));
-      const ox2 = (-Math.sin(orb2 * 1.02 + 0.7) * 0.62 + Math.cos(orb2 * 0.59 + 1.2) * 0.38) * orbRx1;
-      const oy2 = (-Math.sin(orb2 * 1.72 + 0.4) * 0.60 + Math.cos(orb2 * 0.84 + 0.8) * 0.40) * orbRy1;
-      const ovx2 = (-Math.cos(orb2 * 1.02 + 0.7) * 0.63 - Math.sin(orb2 * 0.59 + 1.2) * 0.22) * orbRx1;
-      const ovy2 = (-Math.cos(orb2 * 1.72 + 0.4) * 1.03 - Math.sin(orb2 * 0.84 + 0.8) * 0.34) * orbRy1;
-      const headFly2 = Math.atan2(drv2[1], drv2[0]) + Math.PI * 0.5;
-      const headOrb2 = Math.atan2(ovy2, ovx2) + Math.PI * 0.5;
-      const head2 = lerpAngle(lerpAngle(headFly2, 0.58 + Math.cos(sec * 1.7) * 0.05, rest2), headOrb2, orbBlend2);
-      const flap2 = lerp(lerp(sec * 12.2 + 1.4, sec * 5.4 + 3.6, rest2), sec * 10.4 + Math.cos(sec * 2.1 + 0.8) * 1.4 + 3.6, orbBlend2);
-      drawStardustTrail(p2_0, p2_1, p2_2, p2_3, u2, sec, 2, '204, 142, 152');
-      drawLuxuryButterfly(
-        pt2[0] + rest2 * (1 - orbBlend2) * Math.cos(sec * 1.7) * 2.8 + orbBlend2 * ox2,
-        pt2[1] + rest2 * (1 - orbBlend2) * Math.sin(sec * 2.4) * 2.4 + orbBlend2 * oy2,
-        szHero * 0.84,
-        flap2,
-        head2,
-        (1 - rest2) * -0.28 + orbBlend2 * Math.cos(orb2 * 1.8) * 0.22,
-        smoothstep(0.10, 0.34, sec),
-        true
-      );
+      // Two hero butterflies roaming gracefully from bloom to bloom with soft stardust trails
+      for (const hero of ROAMERS.heroes) {
+        const st = evalRoamer(hero, sec);
+        if (st.isFlying) {
+          drawStardustTrail(st.p0, st.p1, st.p2, st.p3, st.u, sec, hero.seed, hero.trailRgb);
+        }
+        drawLuxuryButterfly(
+          st.x,
+          st.y,
+          szHero * hero.sizeK * mobScale,
+          st.flap,
+          st.heading,
+          st.bank,
+          smoothstep(0.0, 0.28, sec),
+          hero.blush
+        );
+      }
 
-      // Reveal Patrika Studio lockup cleanly inside the golden stardust weave
-      const revealU = easeOutCubic(clamp01((sec - 0.52) / 0.72));
-      stagePanel.style.opacity = smoothstep(0.48, 0.96, sec).toFixed(3);
-      stagePanel.style.transform = 'translate3d(0, ' + lerp(10, 0, revealU).toFixed(2) + 'px, 0) scale(' + lerp(0.95, 1, revealU).toFixed(4) + ')';
-      crestBadge.style.opacity = smoothstep(0.52, 0.90, sec).toFixed(3);
-      brandEl.style.opacity = smoothstep(0.64, 1.02, sec).toFixed(3);
-      ruleEl.style.opacity = smoothstep(0.72, 1.10, sec).toFixed(3);
-      taglineEl.style.opacity = smoothstep(0.80, 1.20, sec).toFixed(3);
-      captionEl.style.opacity = smoothstep(0.88, 1.28, sec).toFixed(3);
-
-      const sheenU = clamp01((sec - 1.14) / 0.65);
-      crestSheen.style.transform = 'translate3d(' + lerp(-140, 220, sheenU).toFixed(1) + '%, 0, 0)';
+      // Foreground flowers overlapping softly in front for real garden depth
+      drawGardenLayer(2, sec);
     }
 
     let done = false;
