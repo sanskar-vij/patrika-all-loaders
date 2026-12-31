@@ -298,6 +298,13 @@
         transform: scaleX(1) !important;
       }
     }
+  
+    /* @patrika-mobile-v1 */
+    @media (max-width: 520px) {
+      .outer-frame { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); }
+      .preview-controls { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
+    }
+    /* @/patrika-mobile-v1 */
   </style>
 </head>
 

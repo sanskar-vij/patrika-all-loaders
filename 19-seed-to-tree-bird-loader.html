@@ -54,12 +54,8 @@
     }
     .loader-stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
-    /* Real cotton-paper texture binding all gouache layers together */
-    .paper-grain {
-      position: absolute; inset: 0; pointer-events: none; z-index: 3;
-      opacity: 0.38; mix-blend-mode: multiply;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.24'/%3E%3C/svg%3E");
-    }
+    /* Subtle baked grain lives on bgCanvas now so live compositing stays locked at 60fps */
+    .paper-grain { display: none; }
 
     /* Soft shadow-box gallery vignette around edges */
     .gallery-vignette {
@@ -166,6 +162,21 @@
       background: rgba(255, 253, 248, 0.94); color: var(--forest); font: 600 11px / 1 var(--sans); cursor: pointer;
     }
     body.is-embed .demo-revealed, body.is-embed .preview-controls { display: none !important; }
+  
+    /* @patrika-mobile-v1 */
+    @media (max-width: 520px) {
+      .sound-btn { top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); width: 38px; height: 38px; }
+      .brand-lockup { bottom: max(18px, calc(env(safe-area-inset-bottom) + 14px)); }
+      .brand-title { letter-spacing: 0.20em; padding-left: 0.20em; }
+      .outer-frame { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); }
+      .preview-controls { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
+    }
+    /* @/patrika-mobile-v1 */
+  
+    /* @patrika-logo-fix */
+    .crest-badge { padding: 6px !important; }
+    .crest-badge img { width: 100% !important; height: 100% !important; object-fit: contain !important; object-position: center !important; display: block !important; transform: none !important; filter: none !important; }
+    /* @/patrika-logo-fix */
   </style>
 </head>
 <body>
@@ -188,7 +199,7 @@
 
     <div class="brand-lockup">
       <div class="crest-badge">
-        <img src="data:image/png;base64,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" alt="Patrika Studio PS Crest" />
+        <img src="data:image/png;base64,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" alt="Patrika Studio PS Crest" />
       </div>
       <h1 class="brand-title">PATRIKA STUDIO</h1>
       <p class="tagline">From One Seed, A Forest Awakes</p>
@@ -375,94 +386,352 @@
       window.addEventListener("pointerdown", unlockOnce);
       window.addEventListener("keydown", unlockOnce);
 
-      // ---- Hand-crafted Gouache / Paper-Cut Forest Layers ------------------
-      // Helper: draw an organic hand-painted scalloped botanical crown (NOT a flat circle!)
-      function traceOrganicCrown(cx, cy, rx, ry, lobes, seed) {
-        const pts = [];
-        const N = lobes * 3;
-        for (let i = 0; i < N; i++) {
-          const a = (i / N) * Math.PI * 2;
-          const bump = 0.84 + 0.16 * Math.sin(a * lobes + seed) + 0.08 * Math.cos(a * (lobes + 2) - seed * 1.4);
-          pts.push([cx + Math.cos(a) * rx * bump, cy + Math.sin(a) * ry * bump]);
-        }
-        ctx.beginPath();
-        const firstMidX = (pts[N - 1][0] + pts[0][0]) * 0.5;
-        const firstMidY = (pts[N - 1][1] + pts[0][1]) * 0.5;
-        ctx.moveTo(firstMidX, firstMidY);
-        for (let i = 0; i < N; i++) {
-          const p = pts[i];
-          const next = pts[(i + 1) % N];
-          ctx.quadraticCurveTo(p[0], p[1], (p[0] + next[0]) * 0.5, (p[1] + next[1]) * 0.5);
-        }
-        ctx.closePath();
+      // ---- Pre-baked Offscreen Sprites & Caches (zero runtime shadowBlur!) ---
+      let bgCanvas = null;
+      let midSprites = [];      // Pre-rendered gouache midground trees w/ baked shadow & twigs
+      let clusterSprites = [];  // Layered botanical pointed-leaf canopy sprites (shadow -> sunlit)
+      let blossomSprites = [];  // Pre-rendered 5-petal wildflower / canopy blossoms
+      let farCache = [];        // Precomputed hill & distant tree geometry
+      let lastLabel = "";
+      let activeBgKey = "";
+
+      function makeCanvas(w, h) {
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(w));
+        c.height = Math.max(1, Math.round(h));
+        return c;
       }
 
-      // Far misty ridge silhouettes (hand-cut pine / banyan shapes in sage wash)
+      // Draw an organic scalloped botanical crown path onto any 2D context
+      function traceOrganicCrown(g, cx, cy, rx, ry, lobes, seed) {
+        const N = lobes * 3;
+        const pts = new Array(N);
+        for (let i = 0; i < N; i++) {
+          const a = (i / N) * Math.PI * 2;
+          const bump = 0.85 + 0.14 * Math.sin(a * lobes + seed) + 0.08 * Math.cos(a * (lobes + 2) - seed * 1.35);
+          pts[i] = [cx + Math.cos(a) * rx * bump, cy + Math.sin(a) * ry * bump];
+        }
+        g.beginPath();
+        g.moveTo((pts[N - 1][0] + pts[0][0]) * 0.5, (pts[N - 1][1] + pts[0][1]) * 0.5);
+        for (let i = 0; i < N; i++) {
+          const p = pts[i], n = pts[(i + 1) % N];
+          g.quadraticCurveTo(p[0], p[1], (p[0] + n[0]) * 0.5, (p[1] + n[1]) * 0.5);
+        }
+        g.closePath();
+      }
+
+      // Draw a realistic pointed botanical leaf onto `g` centered at (0,0), pointing +X
+      function traceLeaf(g, len, wid, curve = 0.12) {
+        g.beginPath();
+        g.moveTo(-len * 0.18, 0);
+        g.quadraticCurveTo(len * 0.34, -wid * (1 + curve), len * 0.96, -wid * curve * 0.2);
+        g.quadraticCurveTo(len * 0.34, wid * (1 - curve), -len * 0.18, 0);
+        g.closePath();
+      }
+
+      // Far misty ridge silhouettes (hand-painted distant pine/banyan shapes)
       const FAR_TREES = [
-        { x: -0.45, h: 0.25, w: 0.09, d: 0.24, s: 1.2 },
-        { x: -0.35, h: 0.31, w: 0.11, d: 0.27, s: 2.5 },
-        { x: -0.25, h: 0.24, w: 0.09, d: 0.30, s: 3.1 },
-        { x: -0.16, h: 0.30, w: 0.10, d: 0.28, s: 4.4 },
-        { x: 0.17, h: 0.27, w: 0.10, d: 0.26, s: 5.2 },
-        { x: 0.28, h: 0.33, w: 0.12, d: 0.29, s: 6.3 },
-        { x: 0.37, h: 0.25, w: 0.09, d: 0.32, s: 7.1 },
-        { x: 0.45, h: 0.29, w: 0.10, d: 0.25, s: 8.4 },
+        { x: -0.45, h: 0.25, w: 0.095, d: 0.22, s: 1.2 },
+        { x: -0.35, h: 0.32, w: 0.115, d: 0.25, s: 2.5 },
+        { x: -0.25, h: 0.24, w: 0.092, d: 0.28, s: 3.1 },
+        { x: -0.16, h: 0.30, w: 0.105, d: 0.26, s: 4.4 },
+        { x: 0.17, h: 0.28, w: 0.102, d: 0.24, s: 5.2 },
+        { x: 0.28, h: 0.34, w: 0.122, d: 0.27, s: 6.3 },
+        { x: 0.37, h: 0.25, w: 0.095, d: 0.30, s: 7.1 },
+        { x: 0.45, h: 0.29, w: 0.106, d: 0.23, s: 8.4 },
       ];
 
-      // Midground companion forest trees with gouache 3D shadow-box depth & hand-inked twigs
+      // Midground companion forest trees (baked once onto crisp offscreen canvases!)
       const MID_TREES = [
-        { x: -0.39, y: 0.02, h: 0.33, r: 0.135, cHi: "#70976f", cMid: "#366549", cLo: "#1d3d2f", d: 0.34, s: 1.4 },
-        { x: -0.26, y: 0.01, h: 0.41, r: 0.155, cHi: "#648e66", cMid: "#2c5b41", cLo: "#163528", d: 0.38, s: 2.8 },
-        { x: -0.14, y: 0.00, h: 0.28, r: 0.118, cHi: "#7ca176", cMid: "#3e6f52", cLo: "#204333", d: 0.42, s: 4.2 },
-        { x: 0.19, y: 0.00, h: 0.31, r: 0.128, cHi: "#749a70", cMid: "#3a694e", cLo: "#1d3f30", d: 0.40, s: 5.6 },
-        { x: 0.31, y: 0.01, h: 0.42, r: 0.160, cHi: "#628b64", cMid: "#2b5940", cLo: "#163427", d: 0.36, s: 6.9 },
-        { x: 0.42, y: 0.02, h: 0.30, r: 0.122, cHi: "#72986d", cMid: "#356348", cLo: "#1c3b2e", d: 0.44, s: 8.1 },
+        { x: -0.39, y: 0.02, h: 0.33, r: 0.135, cHi: "#7a9e74", cMid: "#366146", cLo: "#193629", d: 0.32, s: 1.4 },
+        { x: -0.26, y: 0.01, h: 0.42, r: 0.158, cHi: "#6d9469", cMid: "#2c573e", cLo: "#142f23", d: 0.36, s: 2.8 },
+        { x: -0.14, y: 0.00, h: 0.28, r: 0.118, cHi: "#84a57b", cMid: "#3f6d50", cLo: "#1f3e2f", d: 0.40, s: 4.2 },
+        { x: 0.19, y: 0.00, h: 0.31, r: 0.128, cHi: "#7ca074", cMid: "#3b674c", cLo: "#1c3b2c", d: 0.38, s: 5.6 },
+        { x: 0.31, y: 0.01, h: 0.43, r: 0.162, cHi: "#689066", cMid: "#2a553c", cLo: "#132e22", d: 0.34, s: 6.9 },
+        { x: 0.42, y: 0.02, h: 0.30, r: 0.122, cHi: "#789c70", cMid: "#356045", cLo: "#1a372a", d: 0.42, s: 8.1 },
       ];
 
-      // Lush painted meadow grass blades + delicate wildflowers
-      const GRASS = Array.from({ length: 240 }, () => {
+      // Lush meadow grass blades + delicate wildflowers (pre-bucketed into 3 fast fills!)
+      const GRASS = Array.from({ length: 220 }, () => {
         const u = rand();
         const centerDist = Math.abs(u - 0.5) * 2;
         const depth = rand();
+        const bucket = depth < 0.36 ? 0 : depth < 0.72 ? 1 : 2;
         return {
-          u, depth,
-          h: 11 + depth * 22 + rand() * 14,
-          lean: (rand() - 0.5) * 14,
+          u, depth, bucket,
+          h: 12 + depth * 26 + rand() * 16,
+          w: 1.5 + depth * 2.1,
+          lean: (rand() - 0.5) * 16,
           phase: rand() * Math.PI * 2,
-          delay: 0.10 + centerDist * 0.15 + rand() * 0.06,
-          tone: depth < 0.35 ? "#6e8e68" : depth < 0.7 ? "#3a6849" : "#214533",
-          hasFlower: rand() < 0.11 && depth > 0.35,
-          flowerColor: rand() < 0.4 ? "#eccf84" : rand() < 0.72 ? "#e8bcb6" : "#fbf4e6",
+          delay: 0.10 + centerDist * 0.14 + rand() * 0.05,
+          hasFlower: rand() < 0.10 && depth > 0.38,
+          flowerColor: rand() < 0.42 ? "#ecd086" : rand() < 0.74 ? "#e7bbb5" : "#fbf4e6",
         };
       });
+      const GRASS_TONES = ["#6b8d64", "#356042", "#1e3e2d"];
+      const GRASS_BUCKETS = [0, 1, 2].map((b) => GRASS.filter((g) => g.bucket === b));
+      const GRASS_FLOWERS = GRASS.filter((g) => g.hasFlower);
 
-      // Central Hero Patrika Tree — artisanal muted heritage gouache palette (less neon AI!)
+      // Bake warm cotton-paper sky, radial glow & tactile grain ONCE on resize
+      function bakeBackground() {
+        bgCanvas = makeCanvas(W * dpr, H * dpr);
+        const g = bgCanvas.getContext("2d");
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const sky = g.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#e6e5d8");
+        sky.addColorStop(0.45, "#f3ebd7");
+        sky.addColorStop(0.76, "#e8dcc2");
+        sky.addColorStop(1, "#dfd0b2");
+        g.fillStyle = sky;
+        g.fillRect(0, 0, W, H);
+
+        // Soft warm morning atmospheric haze on the horizon
+        const haze = g.createRadialGradient(W * 0.46, H * 0.34, 16, W * 0.46, H * 0.44, Math.max(W, H) * 0.62);
+        haze.addColorStop(0, "rgba(255, 248, 224, 0.85)");
+        haze.addColorStop(0.42, "rgba(240, 222, 180, 0.28)");
+        haze.addColorStop(1, "rgba(240, 222, 180, 0)");
+        g.fillStyle = haze;
+        g.fillRect(0, 0, W, H);
+
+        // Ultra-fast tiled cotton-paper speckles (replaces live mix-blend SVG filter!)
+        const tile = makeCanvas(128, 128);
+        const tg = tile.getContext("2d");
+        const rng = mulberry32(8089);
+        for (let i = 0; i < 620; i++) {
+          const x = rng() * 128, y = rng() * 128;
+          const dark = rng() < 0.55;
+          tg.fillStyle = dark ? "rgba(92,74,48," + (0.018 + rng() * 0.032).toFixed(3) + ")" : "rgba(255,252,244," + (0.03 + rng() * 0.04).toFixed(3) + ")";
+          tg.fillRect(x, y, 1 + rng() * 1.4, 1 + rng() * 1.2);
+        }
+        const pat = g.createPattern(tile, "repeat");
+        if (pat) {
+          g.fillStyle = pat;
+          g.fillRect(0, 0, W, H);
+        }
+      }
+
+      // Bake each midground gouache tree ONCE into a crisp high-res sprite (with soft shadow, sculpted leaf dabs & twigs)
+      function bakeMidTrees(scale) {
+        midSprites = MID_TREES.map((mt) => {
+          const mh = scale * mt.h;
+          const r = scale * mt.r;
+          const pad = Math.ceil(r * 0.36);
+          const cw = Math.ceil(r * 2.25 + pad * 2);
+          const ch = Math.ceil(mh + r * 1.15 + pad);
+          const c = makeCanvas(cw * dpr, ch * dpr);
+          const g = c.getContext("2d");
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const ox = cw * 0.5;
+          const oy = ch - pad * 0.5;
+          const cy = oy - mh * 0.78;
+          const rng = mulberry32(Math.floor(mt.s * 1000) + 17);
+
+          // Soft grounded cast shadow ellipse baked onto sprite bottom
+          g.fillStyle = "rgba(18, 32, 22, 0.16)";
+          g.beginPath();
+          g.ellipse(ox + 6, oy + 2, r * 0.72, 6.5, 0, 0, Math.PI * 2);
+          g.fill();
+
+          // Soft canopy offset shadow (replaces live shadowBlur!)
+          g.fillStyle = "rgba(24, 20, 14, 0.14)";
+          traceOrganicCrown(g, ox + 5, cy + 7, r * 1.04, r * 0.88, 7, mt.s);
+          g.fill();
+
+          // Tapered lit trunk with subtle bark shadow side
+          const tg = g.createLinearGradient(ox - r * 0.14, 0, ox + r * 0.14, 0);
+          tg.addColorStop(0, "#674b34");
+          tg.addColorStop(0.55, "#422f20");
+          tg.addColorStop(1, "#251910");
+          g.fillStyle = tg;
+          g.beginPath();
+          g.moveTo(ox - r * 0.14, oy);
+          g.quadraticCurveTo(ox - r * 0.06, oy - mh * 0.35, ox - r * 0.075, cy + r * 0.24);
+          g.lineTo(ox + r * 0.075, cy + r * 0.24);
+          g.quadraticCurveTo(ox + r * 0.06, oy - mh * 0.35, ox + r * 0.14, oy);
+          g.closePath();
+          g.fill();
+
+          // Sculpted main foliage mass
+          traceOrganicCrown(g, ox, cy, r * 1.02, r * 0.86, 7, mt.s);
+          const cg = g.createRadialGradient(ox - r * 0.36, cy - r * 0.38, r * 0.08, ox, cy, r * 1.15);
+          cg.addColorStop(0, mt.cHi);
+          cg.addColorStop(0.54, mt.cMid);
+          cg.addColorStop(1, mt.cLo);
+          g.fillStyle = cg;
+          g.fill();
+
+          // Painterly gouache leaf dabs giving authentic organic volume (no flat circle look!)
+          for (let i = 0; i < 42; i++) {
+            const ang = rng() * Math.PI * 2;
+            const dist = Math.sqrt(rng()) * r * 0.86;
+            const lx = ox + Math.cos(ang) * dist;
+            const ly = cy + Math.sin(ang) * dist * 0.78;
+            const lit = clamp01((- (ly - cy) / r) * 0.55 - ((lx - ox) / r) * 0.45 + 0.42);
+            g.save();
+            g.translate(lx, ly);
+            g.rotate(ang + (rng() - 0.5) * 0.7);
+            g.fillStyle = lit > 0.68 ? "rgba(210, 218, 166, 0.22)" : lit > 0.36 ? mt.cMid : "rgba(15, 34, 24, 0.28)";
+            traceLeaf(g, r * (0.14 + rng() * 0.10), r * (0.06 + rng() * 0.045));
+            g.fill();
+            g.restore();
+          }
+
+          // Fine outer botanical contour & peeking internal limb forks
+          traceOrganicCrown(g, ox, cy, r * 1.02, r * 0.86, 7, mt.s);
+          g.strokeStyle = "rgba(22, 40, 30, 0.20)";
+          g.lineWidth = 1.0;
+          g.stroke();
+
+          g.strokeStyle = "rgba(56, 39, 25, 0.46)";
+          g.lineWidth = 1.5;
+          g.lineCap = "round";
+          g.beginPath();
+          g.moveTo(ox, cy + r * 0.46);
+          g.lineTo(ox - r * 0.22, cy + r * 0.06);
+          g.moveTo(ox, cy + r * 0.46);
+          g.lineTo(ox + r * 0.20, cy + r * 0.10);
+          g.stroke();
+
+          return { canvas: c, w: cw, h: ch, ox, oy };
+        });
+      }
+
+      // Bake 4 lush botanical foliage-cluster sprites (real overlapping pointed leaves + midribs!)
+      function bakeCanopySprites() {
+        const palettes = [
+          // 0: deep interior shadow foliage
+          ["#0f281e", "#153427", "#1e4735", "#295942"],
+          // 1: rich emerald mid-canopy
+          ["#163829", "#1f4c38", "#2d6449", "#427b59"],
+          // 2: sunlit upper sage-emerald
+          ["#23523c", "#346e4e", "#4d865d", "#74a071"],
+          // 3: warm golden sunlit crown crest
+          ["#386948", "#58875b", "#7da371", "#b0bd88"],
+        ];
+        const sz = 112;
+        clusterSprites = palettes.map((pal, pIdx) => {
+          const c = makeCanvas(sz * dpr, sz * dpr);
+          const g = c.getContext("2d");
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const cx = sz * 0.5, cy = sz * 0.5;
+          const rng = mulberry32(9101 + pIdx * 313);
+
+          // Soft under-leaf shadow halo baked right into the sprite!
+          g.fillStyle = "rgba(12, 26, 18, 0.18)";
+          traceOrganicCrown(g, cx + 2, cy + 4, 34, 27, 6, pIdx * 1.7);
+          g.fill();
+
+          // 20 real curved botanical leaves fanned organically around the cluster stem
+          const count = 20;
+          for (let i = 0; i < count; i++) {
+            const a = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.35;
+            const ring = i < 9 ? 0.32 : 0.72;
+            const dist = (6 + rng() * 16) * ring;
+            const lx = cx + Math.cos(a) * dist;
+            const ly = cy + Math.sin(a) * dist * 0.84;
+            const len = 18 + rng() * 13;
+            const wid = 6.2 + rng() * 4.2;
+            const lit = clamp01((-Math.sin(a) * 0.45 - Math.cos(a) * 0.25) + 0.46 + (rng() - 0.5) * 0.35);
+            const col = pal[Math.min(pal.length - 1, Math.floor(lit * pal.length))];
+
+            g.save();
+            g.translate(lx, ly);
+            g.rotate(a + (rng() - 0.5) * 0.45);
+            g.fillStyle = col;
+            traceLeaf(g, len, wid, (rng() - 0.5) * 0.35);
+            g.fill();
+
+            // Delicate sunlit leaf midrib vein for authentic botanical realism
+            g.strokeStyle = lit > 0.6 ? "rgba(232, 232, 188, 0.30)" : "rgba(10, 26, 18, 0.22)";
+            g.lineWidth = 0.75;
+            g.beginPath();
+            g.moveTo(0, 0);
+            g.lineTo(len * 0.78, 0);
+            g.stroke();
+            g.restore();
+          }
+          return { canvas: c, size: sz };
+        });
+
+        // Pre-render 3 blossom sprites (gold, blush, ivory)
+        const bCols = ["#e8ce90", "#e6bbb5", "#fbf5e8"];
+        blossomSprites = bCols.map((col) => {
+          const bs = 32;
+          const c = makeCanvas(bs * dpr, bs * dpr);
+          const g = c.getContext("2d");
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          g.translate(bs * 0.5, bs * 0.5);
+          for (let i = 0; i < 5; i++) {
+            g.save();
+            g.rotate((i * Math.PI * 2) / 5);
+            g.fillStyle = col;
+            g.beginPath();
+            g.ellipse(0, -6.2, 3.6, 5.8, 0, 0, Math.PI * 2);
+            g.fill();
+            g.restore();
+          }
+          g.fillStyle = "#b8914e";
+          g.beginPath();
+          g.arc(0, 0, 2.5, 0, Math.PI * 2);
+          g.fill();
+          return { canvas: c, size: bs };
+        });
+      }
+
+      // Precompute organic hill vertex paths so zero sin/cos loops run during render
+      function buildHillPoints(yBase, amp, freq, phase) {
+        const pts = [];
+        for (let x = -48; x <= W + 48; x += 28) {
+          const u = x / Math.max(1, W);
+          pts.push([x, yBase + Math.sin(u * Math.PI * freq + phase) * amp + Math.cos(u * Math.PI * 2.1 - phase) * (amp * 0.35)]);
+        }
+        return pts;
+      }
+
+      // Central Hero Patrika Tree — sculpted realistic boughs, bark fissures & layered botanical canopy
       const BRANCHES = [];
       const LEAF_ANCHORS = [];
       const BRANCH_SPRIGS = [];
 
       function addBranch(x0, y0, angle, length, width, depth, tStart, tEnd, noLeaves = false) {
-        const bend = (rand() - 0.5) * 0.24 * (depth === 0 ? 0.5 : 1);
+        const bend = (rand() - 0.5) * 0.24 * (depth === 0 ? 0.55 : 1);
         const cx = x0 + Math.cos(angle + bend) * length * 0.52;
         const cy = y0 + Math.sin(angle + bend) * length * 0.52;
         const x1 = x0 + Math.cos(angle) * length;
         const y1 = y0 + Math.sin(angle) * length;
-        BRANCHES.push({ x0, y0, cx, cy, x1, y1, w0: width, w1: width * 0.56, depth, tStart, tEnd });
+        // Precompute smooth unit-space left/right normal samples for fast tapered polygon fills
+        const segs = depth === 0 ? 12 : depth === 1 ? 8 : 6;
+        const samples = [];
+        for (let i = 0; i <= segs; i++) {
+          const u = i / segs;
+          const mu = 1 - u;
+          const px = mu * mu * x0 + 2 * mu * u * cx + u * u * x1;
+          const py = mu * mu * y0 + 2 * mu * u * cy + u * u * y1;
+          const dx = 2 * mu * (cx - x0) + 2 * u * (x1 - cx);
+          const dy = 2 * mu * (cy - y0) + 2 * u * (y1 - cy);
+          const len = Math.hypot(dx, dy) || 1;
+          // Flared trunk buttress near the root collar for grounded realism
+          const flare = depth === 0 ? Math.pow(1 - u, 4) * 0.36 : 0;
+          const hw = lerp(width, width * 0.54, u) * 0.5 * (1 + flare);
+          samples.push({ u, px, py, nx: -dy / len, ny: dx / len, hw });
+        }
+        BRANCHES.push({ x0, y0, cx, cy, x1, y1, w0: width, w1: width * 0.54, depth, tStart, tEnd, samples });
 
         if (!noLeaves && depth >= 1) {
-          LEAF_ANCHORS.push({ x: x1, y: y1, depth, tBase: tEnd - 0.07 });
-          if (depth >= 2) LEAF_ANCHORS.push({ x: cx, y: cy, depth, tBase: tEnd - 0.05 });
+          LEAF_ANCHORS.push({ x: x1, y: y1, depth, tBase: tEnd - 0.08 });
+          if (depth >= 2) LEAF_ANCHORS.push({ x: cx, y: cy, depth, tBase: tEnd - 0.06 });
         }
 
         if (noLeaves) {
-          [0.18, 0.36, 0.52, 0.65, 0.96].forEach((u, idx) => {
+          [0.20, 0.38, 0.56, 0.96].forEach((u, idx) => {
             const sx = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1;
             const sy = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1;
             const side = idx % 2 === 0 ? -1 : 1;
             BRANCH_SPRIGS.push({
-              x: sx, y: sy, ang: angle + side * 0.92,
-              len: 0.036 + (idx === 4 ? 0.012 : 0), wid: 0.014,
-              color: idx >= 3 ? "#628b64" : "#326045",
+              x: sx, y: sy, ang: angle + side * 0.88,
+              len: 0.044 + (idx === 3 ? 0.016 : 0), wid: 0.016,
+              color: idx >= 2 ? "#5c865e" : "#2f5d42",
               delay: clamp01(tStart + (tEnd - tStart) * u + 0.04), phase: idx * 1.1,
             });
           });
@@ -478,47 +747,66 @@
           return;
         }
         if (noLeaves || depth >= 3) return;
-        const children = depth === 1 ? 3 + (rand() > 0.4 ? 1 : 0) : 2 + (rand() > 0.45 ? 1 : 0);
+        const children = depth === 1 ? 3 + (rand() > 0.45 ? 1 : 0) : 2 + (rand() > 0.5 ? 1 : 0);
         for (let i = 0; i < children; i++) {
           const spread = (i / Math.max(1, children - 1) - 0.5) * 1.0 + (rand() - 0.5) * 0.22;
           addBranch(x1, y1, angle + spread, length * (0.62 + rand() * 0.14), width * 0.56, depth + 1, tStart + 0.08, Math.min(0.66, tEnd + 0.08));
         }
       }
 
-      addBranch(0, 0, -Math.PI * 0.5 + 0.02, 0.39, 0.072, 0, 0.22, 0.44);
+      addBranch(0, 0, -Math.PI * 0.5 + 0.02, 0.39, 0.076, 0, 0.22, 0.44);
 
       const perchBranch = BRANCHES.filter((b) => b.depth === 1).sort((a, b) => b.x1 - a.x1)[0];
       const PERCH_NORM = perchBranch
         ? { x: lerp(perchBranch.x0, perchBranch.x1, 0.82), y: lerp(perchBranch.y0, perchBranch.y1, 0.82) }
         : { x: 0.36, y: -0.34 };
 
-      // Earthy museum-print botanical gouache leaf tones (deep moss -> sunlit sage-gold)
-      const LEAF_COLORS = ["#112e23", "#193e2e", "#22503b", "#31654a", "#487c5a", "#6e996e", "#a4b384"];
-      const LEAVES = [];
+      // Build depth-sorted botanical foliage clusters (drawn with fast offscreen leaf-cluster sprites!)
+      const CLUSTERS = [];
       for (const a of LEAF_ANCHORS) {
-        const count = a.depth >= 3 ? 13 : a.depth === 2 ? 11 : 8;
-        for (let i = 0; i < count; i++) {
+        const sub = a.depth >= 3 ? 2 : 1;
+        for (let i = 0; i < sub; i++) {
           const ang = rand() * Math.PI * 2;
-          const dist = Math.pow(rand(), 0.62) * 0.115;
+          const dist = i === 0 ? 0.015 * rand() : 0.045 + rand() * 0.055;
           const lx = a.x + Math.cos(ang) * dist;
-          const ly = a.y + Math.sin(ang) * dist * 0.80;
-          const sunBias = clamp01((-ly - 0.30) * 1.15 - lx * 0.48 + rand() * 0.52);
-          const colorIdx = Math.min(LEAF_COLORS.length - 1, Math.floor(sunBias * LEAF_COLORS.length));
-          LEAVES.push({
+          const ly = a.y + Math.sin(ang) * dist * 0.82;
+          const sunBias = clamp01((-ly - 0.30) * 1.18 - lx * 0.50 + rand() * 0.36);
+          const spriteIdx = Math.min(3, Math.floor(sunBias * 4));
+          CLUSTERS.push({
             x: lx, y: ly, rot: rand() * Math.PI * 2,
-            len: 0.032 + rand() * 0.024, wid: 0.011 + rand() * 0.009,
-            colorIdx, delay: clamp01(a.tBase + rand() * 0.14), phase: rand() * Math.PI * 2,
+            scale: (a.depth >= 3 ? 0.88 : a.depth === 2 ? 0.96 : 0.80) * (0.85 + rand() * 0.32),
+            spriteIdx, delay: clamp01(a.tBase + rand() * 0.12), phase: rand() * Math.PI * 2,
           });
         }
       }
-      LEAVES.sort((a, b) => a.colorIdx - b.colorIdx);
+      // Paint shadowed inner clusters first, sunlit golden rim clusters last for true 3D depth!
+      CLUSTERS.sort((a, b) => a.spriteIdx - b.spriteIdx);
 
-      const BLOSSOMS = Array.from({ length: 34 }, (_, i) => {
+      // Smaller layer of individually fluttering real pointed accent leaves (only 96, batched in 4 fills!)
+      const LEAF_COLORS = ["#183b2c", "#2d6044", "#558258", "#8faa78"];
+      const ACCENT_LEAVES = [];
+      for (let i = 0; i < 96; i++) {
+        const a = LEAF_ANCHORS[Math.floor(rand() * LEAF_ANCHORS.length)];
+        const ang = rand() * Math.PI * 2;
+        const dist = 0.04 + Math.pow(rand(), 0.7) * 0.11;
+        const lx = a.x + Math.cos(ang) * dist;
+        const ly = a.y + Math.sin(ang) * dist * 0.82;
+        const sunBias = clamp01((-ly - 0.32) * 1.2 - lx * 0.45 + rand() * 0.45);
+        ACCENT_LEAVES.push({
+          x: lx, y: ly, rot: rand() * Math.PI * 2,
+          len: 0.036 + rand() * 0.022, wid: 0.013 + rand() * 0.008,
+          colorIdx: Math.min(3, Math.floor(sunBias * 4)),
+          delay: clamp01(a.tBase + 0.05 + rand() * 0.12), phase: rand() * Math.PI * 2,
+        });
+      }
+      const ACCENT_BUCKETS = [0, 1, 2, 3].map((ci) => ACCENT_LEAVES.filter((lf) => lf.colorIdx === ci));
+
+      const BLOSSOMS = Array.from({ length: 28 }, (_, i) => {
         const a = LEAF_ANCHORS[Math.floor(rand() * LEAF_ANCHORS.length)];
         return {
-          x: a.x + (rand() - 0.5) * 0.12, y: a.y + (rand() - 0.5) * 0.09,
-          r: 0.012 + rand() * 0.008,
-          color: i % 3 === 0 ? "#e6cb8e" : i % 3 === 1 ? "#e6bab4" : "#fbf5e8",
+          x: a.x + (rand() - 0.5) * 0.11, y: a.y + (rand() - 0.5) * 0.085,
+          r: 0.022 + rand() * 0.014,
+          spriteIdx: i % 3,
           delay: 0.54 + rand() * 0.14,
         };
       });
@@ -535,179 +823,135 @@
         { fromX: 1.08, fromY: 0.28, toX: 0.80, toY: 0.44, start: 0.66, dur: 0.19, scale: 0.68, dir: -1, hue: "#1d4838" },
       ];
 
-      // Living sunlit pollen motes drifting peacefully through morning light
-      const MOTES = Array.from({ length: 24 }, () => ({
+      const MOTES = Array.from({ length: 22 }, () => ({
         x: rand(), y: rand() * 0.78, spX: 0.006 + rand() * 0.010, spY: -0.003 + rand() * 0.008,
         rad: 0.9 + rand() * 1.5, phase: rand() * Math.PI * 2,
       }));
 
       const ROOTS = [
-        [-0.02, 0.0, -0.09, 0.02, -0.17, 0.055],
-        [-0.01, 0.0, -0.05, 0.03, -0.10, 0.07],
-        [0.02, 0.0, 0.09, 0.02, 0.18, 0.055],
-        [0.01, 0.0, 0.05, 0.03, 0.11, 0.068],
+        [-0.025, 0.0, -0.09, 0.018, -0.18, 0.056],
+        [-0.012, 0.0, -0.05, 0.028, -0.10, 0.072],
+        [0.025, 0.0, 0.09, 0.018, 0.18, 0.056],
+        [0.012, 0.0, 0.05, 0.028, 0.11, 0.070],
       ];
 
       function resize() {
+        // Cap DPR at 2 for crisp retina detail without wasting 4x fill-rate on ultra-DPI phones
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         W = window.innerWidth; H = window.innerHeight;
         canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const baseY = H * 0.65;
+        const scale = Math.min(W * (W < 520 ? 0.39 : 0.44), H * (W < 520 ? 0.34 : 0.40), 268);
+        const key = W + "x" + H + "@" + dpr;
+        if (key !== activeBgKey) {
+          activeBgKey = key;
+          bakeBackground();
+          bakeCanopySprites();
+          bakeMidTrees(scale);
+          farCache = [
+            buildHillPoints(baseY - scale * 0.15, 20, 1.5, 0.4),
+            buildHillPoints(baseY - 4, 15, 1.9, 2.1),
+          ];
+        }
       }
 
-      // Layered 3D paper-cut hill with soft cast drop-shadow onto the layer behind it!
-      function drawCutPaperHill(yBase, amp, freq, phase, cTop, cBot, parX, parY) {
+      // Crisp paper-cut hill using precomputed vertices & zero shadowBlur!
+      function drawCutPaperHill(pts, yBase, amp, cTop, cBot, parX, parY) {
+        if (!pts || !pts.length) return;
         ctx.save();
         ctx.translate(parX, parY);
-        ctx.shadowColor = "rgba(38, 30, 18, 0.18)";
-        ctx.shadowBlur = 18;
-        ctx.shadowOffsetY = -5;
+
+        // Soft top ambient shadow halo (replaces expensive shadowBlur!)
         ctx.beginPath();
-        ctx.moveTo(-40, H + 40);
-        for (let x = -40; x <= W + 40; x += 22) {
-          const u = x / W;
-          const y = yBase + Math.sin(u * Math.PI * freq + phase) * amp + Math.cos(u * Math.PI * 2.1 - phase) * (amp * 0.35);
-          ctx.lineTo(x, y);
-        }
-        ctx.lineTo(W + 40, H + 40);
+        ctx.moveTo(pts[0][0], pts[0][1] - 5);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1] - 5);
+        ctx.strokeStyle = "rgba(38, 30, 18, 0.10)";
+        ctx.lineWidth = 10;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], H + 48);
+        for (let i = 0; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.lineTo(pts[pts.length - 1][0], H + 48);
         ctx.closePath();
         const g = ctx.createLinearGradient(0, yBase - amp, 0, H);
         g.addColorStop(0, cTop);
         g.addColorStop(1, cBot);
         ctx.fillStyle = g;
         ctx.fill();
-        ctx.shadowColor = "transparent";
 
         // Crisp sunlit paper-cut upper rim edge
         ctx.beginPath();
-        for (let x = -40; x <= W + 40; x += 22) {
-          const u = x / W;
-          const y = yBase + Math.sin(u * Math.PI * freq + phase) * amp + Math.cos(u * Math.PI * 2.1 - phase) * (amp * 0.35);
-          if (x === -40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = "rgba(255, 248, 224, 0.28)";
-        ctx.lineWidth = 1.4;
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.strokeStyle = "rgba(255, 248, 224, 0.30)";
+        ctx.lineWidth = 1.3;
         ctx.stroke();
         ctx.restore();
       }
 
-      // Draw a sculpted gouache midground tree with real shadow-box cast shadow & ink linework
-      function drawArtTree(mx, my, scale, mt, u, msway) {
-        const mh = scale * mt.h * u;
-        const r = scale * mt.r * (0.45 + 0.55 * u);
-        const cx = mx + msway;
-        const cy = my - mh * 0.78;
+      // Silky-smooth single tapered filled polygon per branch w/ cylindrical sunlit bark shading!
+      function drawOrganicBranch(bx, by, scale, br, u, sway) {
+        if (u <= 0.015) return;
+        const s = br.samples;
+        const maxI = Math.max(1, Math.min(s.length - 1, Math.ceil((s.length - 1) * u)));
+        const left = [], right = [];
+        for (let i = 0; i <= maxI; i++) {
+          const p = s[i];
+          const sw = sway * Math.max(0, -p.py) * (0.85 + p.u * 0.15);
+          const x = bx + p.px * scale + sw;
+          const y = by + p.py * scale;
+          const hw = Math.max(0.65, p.hw * scale * (i === maxI && u < 0.99 ? 0.65 : 1));
+          left.push([x - p.nx * hw, y - p.ny * hw]);
+          right.push([x + p.nx * hw, y + p.ny * hw]);
+        }
 
-        ctx.save();
-        // Grounded soft shadow ellipse on the meadow beneath the tree
-        ctx.fillStyle = "rgba(20, 34, 24, 0.16)";
-        ctx.beginPath();
-        ctx.ellipse(mx + 6, my + 4, r * 0.72, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
+        // Lit-left to shadowed-right bark gradient
+        const p0 = s[0];
+        const bg = ctx.createLinearGradient(
+          bx + (p0.px - p0.nx * p0.hw) * scale, by + p0.py * scale,
+          bx + (p0.px + p0.nx * p0.hw) * scale, by + p0.py * scale
+        );
+        bg.addColorStop(0, br.depth === 0 ? "#6a4d35" : "#5e4531");
+        bg.addColorStop(0.45, br.depth === 0 ? "#443020" : "#493525");
+        bg.addColorStop(1, br.depth === 0 ? "#241911" : "#2b1e14");
 
-        // Tapered hand-inked trunk with left sunlight highlight
-        ctx.fillStyle = "#483322";
+        ctx.fillStyle = bg;
         ctx.beginPath();
-        ctx.moveTo(mx - r * 0.14, my);
-        ctx.quadraticCurveTo(mx - r * 0.06, my - mh * 0.35, mx - r * 0.07 + msway * 0.6, cy + r * 0.2);
-        ctx.lineTo(mx + r * 0.07 + msway * 0.6, cy + r * 0.2);
-        ctx.quadraticCurveTo(mx + r * 0.06, my - mh * 0.35, mx + r * 0.14, my);
+        ctx.moveTo(left[0][0], left[0][1]);
+        for (let i = 1; i < left.length; i++) ctx.lineTo(left[i][0], left[i][1]);
+        for (let i = right.length - 1; i >= 0; i--) ctx.lineTo(right[i][0], right[i][1]);
         ctx.closePath();
         ctx.fill();
 
-        // 3D paper-cut drop shadow behind the painted crown
-        ctx.shadowColor = "rgba(26, 22, 14, 0.20)";
-        ctx.shadowBlur = 16;
-        ctx.shadowOffsetX = 4;
-        ctx.shadowOffsetY = 6;
-
-        // Back shadow foliage body
-        traceOrganicCrown(cx, cy, r * 1.02, r * 0.86, 7, mt.s);
-        const cg = ctx.createRadialGradient(cx - r * 0.36, cy - r * 0.38, r * 0.1, cx, cy, r * 1.15);
-        cg.addColorStop(0, mt.cHi);
-        cg.addColorStop(0.54, mt.cMid);
-        cg.addColorStop(1, mt.cLo);
-        ctx.fillStyle = cg;
-        ctx.fill();
-        ctx.shadowColor = "transparent";
-
-        // Sunlit top-left layered foliage crest (gives authentic sculpted gouache volume!)
-        traceOrganicCrown(cx - r * 0.14, cy - r * 0.18, r * 0.72, r * 0.56, 6, mt.s + 1.8);
-        ctx.fillStyle = "rgba(244, 232, 192, 0.14)";
-        ctx.fill();
-
-        // Fine hand-inked outer contour + subtle peeking internal branch forks
-        traceOrganicCrown(cx, cy, r * 1.02, r * 0.86, 7, mt.s);
-        ctx.strokeStyle = "rgba(24, 42, 32, 0.22)";
-        ctx.lineWidth = 1.0;
-        ctx.stroke();
-
-        ctx.strokeStyle = "rgba(62, 44, 28, 0.42)";
-        ctx.lineWidth = 1.4;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(mx + msway * 0.5, cy + r * 0.45);
-        ctx.lineTo(mx + msway * 0.6 - r * 0.22, cy + r * 0.08);
-        ctx.moveTo(mx + msway * 0.5, cy + r * 0.45);
-        ctx.lineTo(mx + msway * 0.6 + r * 0.20, cy + r * 0.12);
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      function drawTaperedCurve(bx, by, scale, br, u, sway) {
-        if (u <= 0.01) return;
-        const p0x = bx + br.x0 * scale + sway * Math.max(0, -br.y0) * 0.85;
-        const p0y = by + br.y0 * scale;
-        const p1x = bx + br.cx * scale + sway * Math.max(0, -br.cy) * 0.92;
-        const p1y = by + br.cy * scale;
-        const p2x = bx + br.x1 * scale + sway * Math.max(0, -br.y1);
-        const p2y = by + br.y1 * scale;
-
-        const steps = 20;
-        const maxStep = Math.max(1, Math.ceil(steps * u));
-        for (let i = 0; i < maxStep; i++) {
-          const t0 = i / steps;
-          const t1 = Math.min(u, (i + 1) / steps);
-          const x0 = (1 - t0) * (1 - t0) * p0x + 2 * (1 - t0) * t0 * p1x + t0 * t0 * p2x;
-          const y0 = (1 - t0) * (1 - t0) * p0y + 2 * (1 - t0) * t0 * p1y + t0 * t0 * p2y;
-          const x1 = (1 - t1) * (1 - t1) * p0x + 2 * (1 - t1) * t1 * p1x + t1 * t1 * p2x;
-          const y1 = (1 - t1) * (1 - t1) * p0y + 2 * (1 - t1) * t1 * p1y + t1 * t1 * p2y;
-          const w = Math.max(1.1, lerp(br.w0, br.w1, t0) * scale);
-
-          ctx.strokeStyle = br.depth === 0 ? "#3f2d1f" : "#4d3828";
-          ctx.lineWidth = w;
-          ctx.lineCap = "round";
-          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-
-          if (w > 2.6) {
-            ctx.strokeStyle = "rgba(218, 186, 138, 0.30)";
-            ctx.lineWidth = w * 0.28;
-            ctx.beginPath(); ctx.moveTo(x0 - w * 0.22, y0); ctx.lineTo(x1 - w * 0.22, y1); ctx.stroke();
-
-            // Fine dark organic bark grain fissures for tactile realism
-            if (br.depth === 0 && i % 2 === 0) {
-              ctx.strokeStyle = "rgba(26, 18, 12, 0.36)";
-              ctx.lineWidth = Math.max(0.8, w * 0.09);
-              ctx.beginPath();
-              ctx.moveTo(x0 + w * 0.14, y0);
-              ctx.lineTo(x1 + w * 0.10, y1);
-              ctx.stroke();
+        // Subtle organic dark bark grain fissures on trunk & primary boughs (1 path each)
+        if (br.depth <= 1 && maxI >= 3) {
+          ctx.strokeStyle = "rgba(22, 14, 9, 0.34)";
+          ctx.lineWidth = br.depth === 0 ? 1.1 : 0.75;
+          ctx.beginPath();
+          for (const side of [-0.28, 0.25]) {
+            const iEnd = Math.min(maxI, br.depth === 0 ? maxI - 1 : maxI);
+            for (let i = 1; i < iEnd; i += 2) {
+              const p = s[i], p2 = s[Math.min(i + 1, iEnd)];
+              const x1 = bx + p.px * scale + sway * Math.max(0, -p.py) + p.nx * p.hw * scale * side;
+              const y1 = by + p.py * scale + p.ny * p.hw * scale * side;
+              const x2 = bx + p2.px * scale + sway * Math.max(0, -p2.py) + p2.nx * p2.hw * scale * (side * 0.85);
+              const y2 = by + p2.py * scale + p2.ny * p2.hw * scale * (side * 0.85);
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
             }
           }
-        }
-      }
+          ctx.stroke();
 
-      function drawBlossom(x, y, r, color, alpha) {
-        ctx.save(); ctx.translate(x, y); ctx.globalAlpha = alpha; ctx.fillStyle = color;
-        for (let i = 0; i < 5; i++) {
-          ctx.save(); ctx.rotate((i * Math.PI * 2) / 5);
-          ctx.beginPath(); ctx.ellipse(0, -r * 0.58, r * 0.34, r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
+          // Warm golden sunlit left edge highlight on trunk & perch bough
+          ctx.strokeStyle = "rgba(228, 198, 148, 0.26)";
+          ctx.lineWidth = br.depth === 0 ? 1.6 : 1.0;
+          ctx.beginPath();
+          ctx.moveTo(left[0][0], left[0][1]);
+          for (let i = 1; i < left.length; i++) ctx.lineTo(left[i][0], left[i][1]);
+          ctx.stroke();
         }
-        ctx.fillStyle = "#b8914e";
-        ctx.beginPath(); ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
       }
 
       function drawSongbird(x, y, size, flap, perched, sec, dir = -1, bodyCol = "#173c2e") {
@@ -779,11 +1023,12 @@
         const sec = elapsed / 1000;
 
         progressBar.style.transform = "scaleX(" + p.toFixed(4) + ")";
-        if (p < 0.12) stageLabel.textContent = "Planting the seed…";
-        else if (p < 0.28) stageLabel.textContent = "First, the meadow awakens…";
-        else if (p < 0.62) stageLabel.textContent = "A forest rises…";
-        else if (p < 0.88) stageLabel.textContent = "Birds return in song…";
-        else stageLabel.textContent = "Welcome to Patrika Studio";
+        const nextLabel = p < 0.12 ? "Planting the seed…"
+          : p < 0.28 ? "First, the meadow awakens…"
+          : p < 0.62 ? "A forest rises…"
+          : p < 0.88 ? "Birds return in song…"
+          : "Welcome to Patrika Studio";
+        if (nextLabel !== lastLabel) { lastLabel = nextLabel; stageLabel.textContent = nextLabel; }
 
         // Smooth 3D shadow-box parallax camera
         if (!reduced) {
@@ -814,51 +1059,43 @@
           }
         }
 
-        ctx.clearRect(0, 0, W, H);
+        // Layer 0 (Deepest): Blit pre-baked cotton-paper sky & grain in 1 call (zero live blur!)
+        if (bgCanvas) ctx.drawImage(bgCanvas, 0, 0, W, H);
 
         const baseX = W * 0.5;
         const baseY = H * 0.65;
-        const scale = Math.min(W * 0.44, H * 0.40, 268);
+        const scale = Math.min(W * (W < 520 ? 0.39 : 0.44), H * (W < 520 ? 0.34 : 0.40), 268);
         const sway = (Math.sin(sec * 1.25) * 3.8 + windGust * 3.2) * clamp01((p - 0.30) / 0.35);
 
-        // Layer 0 (Deepest): Hand-painted warm sunlit morning disc & soft gouache sky wash
+        // Soft painted morning sun disc + gentle diagonal light shafts
         const sunX = baseX - scale * 0.18 - pX * 8;
         const sunY = baseY - scale * 0.78 - pY * 5;
-        const sunG = ctx.createRadialGradient(sunX, sunY, 18, sunX, sunY, Math.max(W, H) * 0.58);
-        sunG.addColorStop(0, "rgba(255, 246, 214, 0.90)");
-        sunG.addColorStop(0.38, "rgba(236, 216, 170, 0.28)");
-        sunG.addColorStop(1, "rgba(246, 239, 224, 0)");
-        ctx.fillStyle = sunG;
-        ctx.fillRect(0, 0, W, H);
-
-        // Painted sun paper-cut disc behind the valley + soft diagonal morning sun rays
-        ctx.fillStyle = "rgba(248, 232, 190, 0.62)";
+        ctx.fillStyle = "rgba(250, 236, 196, 0.66)";
         ctx.beginPath();
         ctx.arc(sunX, sunY, scale * 0.28, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.save();
         for (let ri = 0; ri < 3; ri++) {
-          const rx = sunX + (ri - 1) * scale * 0.28 + Math.sin(sec * 0.4 + ri) * 12;
-          const rg = ctx.createLinearGradient(rx, 0, rx + scale * 0.55, H * 0.72);
-          rg.addColorStop(0, "rgba(255, 248, 218, " + (0.14 + 0.06 * Math.sin(sec * 0.6 + ri)).toFixed(3) + ")");
-          rg.addColorStop(1, "rgba(255, 248, 218, 0)");
+          const rx = sunX + (ri - 1) * scale * 0.28 + Math.sin(sec * 0.4 + ri) * 10;
+          const rg = ctx.createLinearGradient(rx, 0, rx + scale * 0.52, H * 0.72);
+          rg.addColorStop(0, "rgba(255, 248, 220, " + (0.14 + 0.05 * Math.sin(sec * 0.6 + ri)).toFixed(3) + ")");
+          rg.addColorStop(1, "rgba(255, 248, 220, 0)");
           ctx.fillStyle = rg;
           ctx.beginPath();
-          ctx.moveTo(rx - scale * 0.14, 0);
-          ctx.lineTo(rx + scale * 0.14, 0);
-          ctx.lineTo(rx + scale * 0.85, H * 0.74);
-          ctx.lineTo(rx + scale * 0.22, H * 0.74);
+          ctx.moveTo(rx - scale * 0.13, 0);
+          ctx.lineTo(rx + scale * 0.13, 0);
+          ctx.lineTo(rx + scale * 0.82, H * 0.74);
+          ctx.lineTo(rx + scale * 0.20, H * 0.74);
           ctx.closePath();
           ctx.fill();
         }
-        ctx.restore();
 
-        // Layer 1 (Far Ridge): Misty cut-paper horizon hill + organic distant tree silhouettes
-        drawCutPaperHill(baseY - scale * 0.15, 20, 1.5, 0.4, "#c2ceb8", "#9eb298", -pX * 10, -pY * 5);
+        // Layer 1 (Far Ridge): Misty cut-paper horizon hill + organic distant silhouettes
+        drawCutPaperHill(farCache[0], baseY - scale * 0.15, 20, "#c2ceb8", "#9eb298", -pX * 10, -pY * 5);
 
         ctx.save();
         ctx.translate(-pX * 12, -pY * 6);
+        ctx.fillStyle = "rgba(116, 142, 120, 0.44)";
         for (const ft of FAR_TREES) {
           const u = easeOut((p - ft.d) / 0.24);
           if (u <= 0.01) continue;
@@ -866,17 +1103,16 @@
           const fy = baseY - scale * 0.09;
           const fh = scale * ft.h * u;
           const fw = scale * ft.w * (0.45 + 0.55 * u);
-          ctx.fillStyle = "rgba(116, 142, 120, 0.44)";
-          ctx.fillRect(fx - 2.5, fy - fh * 0.72, 5, fh * 0.75);
-          traceOrganicCrown(fx, fy - fh * 0.78, fw * 0.55, fh * 0.42, 6, ft.s);
+          ctx.fillRect(fx - 2.4, fy - fh * 0.72, 4.8, fh * 0.75);
+          traceOrganicCrown(ctx, fx, fy - fh * 0.78, fw * 0.55, fh * 0.42, 6, ft.s);
           ctx.fill();
         }
         ctx.restore();
 
-        // Layer 2 (Midground): Sculpted gouache valley hill + artistic companion forest grove
+        // Layer 2 (Midground): Sculpted valley hill + pre-baked gouache companion trees (1 blit each!)
         const meadowWarm = easeOut((p - 0.10) / 0.28);
         drawCutPaperHill(
-          baseY - 4, 15, 1.9, 2.1,
+          farCache[1], baseY - 4, 15,
           "rgb(" + Math.round(lerp(188, 92, meadowWarm)) + "," + Math.round(lerp(176, 134, meadowWarm)) + "," + Math.round(lerp(150, 96, meadowWarm)) + ")",
           "rgb(" + Math.round(lerp(148, 48, meadowWarm)) + "," + Math.round(lerp(136, 86, meadowWarm)) + "," + Math.round(lerp(114, 62, meadowWarm)) + ")",
           -pX * 18, -pY * 8
@@ -884,24 +1120,31 @@
 
         ctx.save();
         ctx.translate(-pX * 20, -pY * 9);
-        for (const mt of MID_TREES) {
+        for (let i = 0; i < MID_TREES.length; i++) {
+          const mt = MID_TREES[i];
           const u = easeOut((p - mt.d) / 0.24);
-          if (u <= 0.01) continue;
+          if (u <= 0.01 || !midSprites[i]) continue;
+          const sp = midSprites[i];
           const mx = W * (0.5 + mt.x);
           const my = baseY + mt.y * scale + 8;
-          const msway = Math.sin(sec * 1.15 + mt.s) * 2.8 * u;
-          drawArtTree(mx, my, scale, mt, u, msway);
+          const msway = Math.sin(sec * 1.15 + mt.s) * 0.018 * u;
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(msway);
+          ctx.scale(0.55 + 0.45 * u, 0.25 + 0.75 * u);
+          ctx.drawImage(sp.canvas, -sp.ox, -sp.oy, sp.w, sp.h);
+          ctx.restore();
         }
         ctx.restore();
 
-        // Layer 3 (Hero Plane): Ground shadow, seed, hero organic Patrika tree & birds
+        // Layer 3 (Hero Plane): Ground shadow, seed, sculpted hero tree & birds
         ctx.save();
         ctx.translate(-pX * 28, -pY * 12);
 
         const shadowGrow = easeOut((p - 0.24) / 0.40);
-        ctx.fillStyle = "rgba(18, 34, 24, 0.20)";
+        ctx.fillStyle = "rgba(18, 34, 24, 0.19)";
         ctx.beginPath();
-        ctx.ellipse(baseX + scale * 0.04, baseY + 12, scale * (0.16 + shadowGrow * 0.42), 15, 0, 0, Math.PI * 2);
+        ctx.ellipse(baseX + scale * 0.04, baseY + 12, scale * (0.16 + shadowGrow * 0.44), 15, 0, 0, Math.PI * 2);
         ctx.fill();
 
         // Stage 1: Gilded seed drops & ripples
@@ -928,34 +1171,30 @@
 
         const rootU = easeOut((p - 0.22) / 0.20);
         if (rootU > 0.01) {
-          ctx.strokeStyle = "#3f2d1f";
+          ctx.strokeStyle = "#3a291c";
+          ctx.lineCap = "round";
           for (const r of ROOTS) {
-            ctx.lineWidth = Math.max(1.5, scale * 0.018 * rootU);
+            ctx.lineWidth = Math.max(1.5, scale * 0.022 * rootU);
             ctx.beginPath();
             ctx.moveTo(baseX + r[0] * scale, baseY + r[1] * scale);
             ctx.quadraticCurveTo(baseX + r[2] * scale * rootU, baseY + r[3] * scale * rootU, baseX + r[4] * scale * rootU, baseY + r[5] * scale * rootU);
             ctx.stroke();
           }
-          // Subtle emerald moss cushion hugging the damp trunk base
-          ctx.fillStyle = "rgba(56, 98, 66, " + (0.48 * rootU).toFixed(3) + ")";
+          // Grounded mossy cushions hugging the root collar
+          ctx.fillStyle = "rgba(54, 96, 62, " + (0.56 * rootU).toFixed(3) + ")";
           ctx.beginPath();
-          ctx.ellipse(baseX - scale * 0.028, baseY + 1, scale * 0.048 * rootU, 5.5 * rootU, -0.1, 0, Math.PI * 2);
-          ctx.ellipse(baseX + scale * 0.032, baseY + 2, scale * 0.040 * rootU, 4.5 * rootU, 0.1, 0, Math.PI * 2);
+          ctx.ellipse(baseX - scale * 0.032, baseY + 2, scale * 0.056 * rootU, 6 * rootU, -0.1, 0, Math.PI * 2);
+          ctx.ellipse(baseX + scale * 0.036, baseY + 3, scale * 0.048 * rootU, 5 * rootU, 0.1, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Soft paper-cut depth shadow beneath the hero tree canopy
-        ctx.save();
-        ctx.shadowColor = "rgba(24, 18, 12, 0.16)";
-        ctx.shadowBlur = 14;
-        ctx.shadowOffsetX = 4;
-        ctx.shadowOffsetY = 6;
-
+        // Fast, silky-smooth tapered filled bark polygons (zero runtime shadowBlur!)
         for (const br of BRANCHES) {
           const u = easeOut((p - br.tStart) / (br.tEnd - br.tStart));
-          drawTaperedCurve(baseX, baseY, scale, br, u, sway);
+          drawOrganicBranch(baseX, baseY, scale, br, u, sway);
         }
 
+        // Pointed botanical sprigs along the bird's perch branch
         for (const sp of BRANCH_SPRIGS) {
           const u = easeOut((p - sp.delay) / 0.10);
           if (u <= 0.01) continue;
@@ -964,42 +1203,64 @@
           const rustle = Math.sin(sec * 2.4 + sp.phase) * 0.08;
           ctx.save(); ctx.translate(sx, sy); ctx.rotate(sp.ang + rustle); ctx.globalAlpha = u * 0.96;
           ctx.fillStyle = sp.color;
-          ctx.beginPath(); ctx.ellipse(sp.len * scale * 0.5 * u, 0, sp.len * scale * 0.55 * u, sp.wid * scale * 0.55 * u, 0, 0, Math.PI * 2); ctx.fill();
+          traceLeaf(ctx, sp.len * scale * u, sp.wid * scale * 0.65 * u);
+          ctx.fill();
           ctx.restore();
         }
 
-        // Batched gouache canopy leaves (muted botanical museum-print shades)
-        const activeByColor = LEAF_COLORS.map(() => []);
-        for (const lf of LEAVES) {
-          const u = easeOut((p - lf.delay) / 0.14);
-          if (u <= 0.01) continue;
-          activeByColor[lf.colorIdx].push([lf, u]);
-        }
-        ctx.globalAlpha = 0.95;
-        for (let ci = 0; ci < LEAF_COLORS.length; ci++) {
-          const bucket = activeByColor[ci];
-          if (!bucket.length) continue;
-          ctx.fillStyle = LEAF_COLORS[ci];
-          ctx.beginPath();
-          for (let k = 0; k < bucket.length; k++) {
-            const lf = bucket[k][0], u = bucket[k][1];
-            const lx = baseX + lf.x * scale + sway * Math.max(0, -lf.y);
-            const ly = baseY + lf.y * scale;
-            const ang = lf.rot + Math.sin(sec * 2.1 + lf.phase) * 0.08;
-            const rx = lf.len * scale * u, ry = lf.wid * scale * u;
-            ctx.moveTo(lx + Math.cos(ang) * rx, ly + Math.sin(ang) * rx);
-            ctx.ellipse(lx, ly, rx, ry, ang, 0, Math.PI * 2);
-          }
-          ctx.fill();
+        // Depth-sorted botanical foliage clusters (pre-baked pointed leaves w/ midribs & interior AO!)
+        for (let i = 0; i < CLUSTERS.length; i++) {
+          const cl = CLUSTERS[i];
+          const u = easeOut((p - cl.delay) / 0.16);
+          if (u <= 0.01 || !clusterSprites[cl.spriteIdx]) continue;
+          const sp = clusterSprites[cl.spriteIdx];
+          const cx = baseX + cl.x * scale + sway * Math.max(0, -cl.y);
+          const cy = baseY + cl.y * scale;
+          const drawSz = sp.size * (scale / 268) * cl.scale * (0.35 + 0.65 * u);
+          const breathe = Math.sin(sec * 1.65 + cl.phase) * 0.045;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(cl.rot + breathe);
+          ctx.globalAlpha = Math.min(1, u * 1.15);
+          ctx.drawImage(sp.canvas, -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz);
+          ctx.restore();
         }
         ctx.globalAlpha = 1;
-        ctx.restore();
 
+        // Crisp outer fluttering pointed accent leaves (only 4 batched fill calls!)
+        for (let ci = 0; ci < 4; ci++) {
+          const bucket = ACCENT_BUCKETS[ci];
+          ctx.fillStyle = LEAF_COLORS[ci];
+          ctx.beginPath();
+          let any = false;
+          for (let k = 0; k < bucket.length; k++) {
+            const lf = bucket[k];
+            const u = easeOut((p - lf.delay) / 0.14);
+            if (u <= 0.02) continue;
+            any = true;
+            const lx = baseX + lf.x * scale + sway * Math.max(0, -lf.y);
+            const ly = baseY + lf.y * scale;
+            const ang = lf.rot + Math.sin(sec * 2.1 + lf.phase) * 0.10;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const len = lf.len * scale * u, wid = lf.wid * scale * u;
+            // Pointed leaf inline path inside batch (zero save/restore!)
+            ctx.moveTo(lx, ly);
+            ctx.quadraticCurveTo(lx + ca * len * 0.42 - sa * wid, ly + sa * len * 0.42 + ca * wid, lx + ca * len, ly + sa * len);
+            ctx.quadraticCurveTo(lx + ca * len * 0.42 + sa * wid, ly + sa * len * 0.42 - ca * wid, lx, ly);
+          }
+          if (any) ctx.fill();
+        }
+
+        // Fast pre-rendered blossoms (28 single blits!)
         for (const b of BLOSSOMS) {
           const u = easeOut((p - b.delay) / 0.12);
-          if (u <= 0.01) continue;
-          drawBlossom(baseX + b.x * scale + sway * Math.max(0, -b.y), baseY + b.y * scale, b.r * scale * u, b.color, u);
+          if (u <= 0.02 || !blossomSprites[b.spriteIdx]) continue;
+          const sp = blossomSprites[b.spriteIdx];
+          const sz = b.r * 2.2 * scale * u;
+          ctx.globalAlpha = u;
+          ctx.drawImage(sp.canvas, baseX + b.x * scale + sway * Math.max(0, -b.y) - sz * 0.5, baseY + b.y * scale - sz * 0.5, sz, sz);
         }
+        ctx.globalAlpha = 1;
 
         if (p > 0.56) {
           const pAlpha = clamp01((p - 0.56) / 0.18) * 0.78;
@@ -1056,27 +1317,44 @@
         }
         ctx.restore();
 
-        // Layer 4 (Closest Foreground): Meadow grass & wildflowers with strongest parallax depth!
+        // Layer 4 (Closest Foreground): Tapered botanical grass batched into 3 ultra-fast fills!
         ctx.save();
         ctx.translate(-pX * 36, -pY * 14);
-        ctx.lineCap = "round";
-        for (const g of GRASS) {
+        for (let bi = 0; bi < 3; bi++) {
+          const bucket = GRASS_BUCKETS[bi];
+          ctx.fillStyle = GRASS_TONES[bi];
+          ctx.beginPath();
+          let any = false;
+          for (let k = 0; k < bucket.length; k++) {
+            const g = bucket[k];
+            const u = easeOut((p - g.delay) / 0.14);
+            if (u <= 0.02) continue;
+            any = true;
+            const gx = g.u * W;
+            const gy = baseY - 4 + g.depth * 28 + Math.sin(g.u * Math.PI * 1.9 + 2.1) * 10;
+            const gh = g.h * u;
+            const hw = g.w * 0.5;
+            const wSway = Math.sin(sec * 1.65 + g.phase) * (2.5 + g.depth * 3.5);
+            const mx = gx + g.lean * 0.4 + wSway * 0.45, my = gy - gh * 0.56;
+            const tx = gx + g.lean + wSway, ty = gy - gh;
+            ctx.moveTo(gx - hw, gy);
+            ctx.quadraticCurveTo(mx - hw * 0.45, my, tx, ty);
+            ctx.quadraticCurveTo(mx + hw * 0.45, my, gx + hw, gy);
+            ctx.closePath();
+          }
+          if (any) ctx.fill();
+        }
+        // Tiny wildflower buds sitting atop swaying meadow blades
+        for (const g of GRASS_FLOWERS) {
           const u = easeOut((p - g.delay) / 0.14);
-          if (u <= 0.02) continue;
+          if (u <= 0.65) continue;
           const gx = g.u * W;
           const gy = baseY - 4 + g.depth * 28 + Math.sin(g.u * Math.PI * 1.9 + 2.1) * 10;
-          const gh = g.h * u;
-          const wSway = Math.sin(sec * 1.7 + g.phase) * (2.5 + g.depth * 3.5);
-          ctx.strokeStyle = g.tone;
-          ctx.lineWidth = 1.2 + g.depth * 1.1;
+          const wSway = Math.sin(sec * 1.65 + g.phase) * (2.5 + g.depth * 3.5);
+          ctx.fillStyle = g.flowerColor;
           ctx.beginPath();
-          ctx.moveTo(gx, gy);
-          ctx.quadraticCurveTo(gx + g.lean * 0.4 + wSway * 0.5, gy - gh * 0.55, gx + g.lean + wSway, gy - gh);
-          ctx.stroke();
-          if (g.hasFlower && u > 0.65) {
-            ctx.fillStyle = g.flowerColor;
-            ctx.beginPath(); ctx.arc(gx + g.lean + wSway, gy - gh, 2.2 + g.depth * 1.0, 0, Math.PI * 2); ctx.fill();
-          }
+          ctx.arc(gx + g.lean + wSway, gy - g.h * u, 2.2 + g.depth * 1.0, 0, Math.PI * 2);
+          ctx.fill();
         }
         ctx.restore();
 

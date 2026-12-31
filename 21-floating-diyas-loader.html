@@ -14,46 +14,120 @@
       --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #071920; color: var(--ivory); font-family: var(--serif); -webkit-font-smoothing: antialiased; }
-    .demo-revealed { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%); color: var(--forest); }
-    .demo-box { max-width: 460px; padding: clamp(24px, 4vw, 38px); background: rgba(255, 253, 248, 0.94); border: 1px solid rgba(196, 154, 85, 0.48); border-radius: 20px; box-shadow: 0 22px 58px rgba(16, 64, 48, 0.08); }
+    html, body {
+      margin: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #06141a; color: var(--ivory);
+      font-family: var(--serif); -webkit-font-smoothing: antialiased;
+    }
+    .demo-revealed {
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+      display: grid; place-items: center; text-align: center; padding: 24px;
+      background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%);
+      color: var(--forest);
+    }
+    .demo-box {
+      max-width: 460px; padding: clamp(24px, 4vw, 38px);
+      background: rgba(255, 253, 248, 0.94); border: 1px solid rgba(196, 154, 85, 0.48);
+      border-radius: 20px; box-shadow: 0 22px 58px rgba(16, 64, 48, 0.08);
+    }
     .demo-box h2 { margin: 0 0 8px; font: 600 clamp(26px, 4.2vw, 36px) / 1.15 var(--serif); letter-spacing: 0.06em; }
     .demo-box p { margin: 0 0 18px; font: 400 14px / 1.55 var(--sans); color: #555; }
-    .demo-replay { padding: 10px 22px; border-radius: 999px; border: 1px solid var(--gold); background: var(--forest); color: var(--gold-bright); font: 600 11px / 1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+    .demo-replay {
+      padding: 10px 22px; border-radius: 999px; border: 1px solid var(--gold);
+      background: var(--forest); color: var(--gold-bright); font: 600 11px / 1 var(--sans);
+      letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
+    }
 
-    .loader-stage { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #071920; transition: opacity 0.65s ease, visibility 0.65s; }
+    .loader-stage {
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+      z-index: 50; overflow: hidden; background: #06141a;
+      transition: opacity 0.65s ease, visibility 0.65s;
+    }
     .loader-stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; z-index: 1; }
 
-    .outer-frame { position: absolute; inset: clamp(12px, 2.4vw, 22px); z-index: 2; border: 1px solid rgba(234, 208, 152, 0.26); pointer-events: none; }
+    /* Subtle film grain prevents dark gradient banding and binds water & glow */
+    .film-grain {
+      position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; pointer-events: none;
+      opacity: 0.085; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    }
+
+    .outer-frame {
+      position: absolute; top: clamp(12px, 2.4vw, 22px); right: clamp(12px, 2.4vw, 22px);
+      bottom: clamp(12px, 2.4vw, 22px); left: clamp(12px, 2.4vw, 22px);
+      z-index: 3; border: 1px solid rgba(234, 208, 152, 0.24); pointer-events: none;
+    }
     .outer-frame span { position: absolute; width: 14px; height: 14px; border: 0 solid var(--gold-bright); }
     .outer-frame .tl { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; }
     .outer-frame .tr { top: -1px; right: -1px; border-top-width: 1.5px; border-right-width: 1.5px; }
     .outer-frame .bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
     .outer-frame .br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
 
-    .brand-lockup { position: absolute; left: 0; right: 0; top: 19%; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 20px; pointer-events: none; }
-    .crest-badge { width: 38px; height: 38px; padding: 6px; margin-bottom: 14px; border-radius: 50%; background: rgba(10, 26, 28, 0.55); border: 1px solid rgba(234, 208, 152, 0.45); display: grid; place-items: center; }
-    .crest-badge img { width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0.92; }
-    .kicker { display: none; }
-    .brand-title { margin: 0; font: 400 clamp(20px, 3.6vw, 30px) / 1.15 var(--serif); letter-spacing: 0.28em; padding-left: 0.28em; color: rgba(252, 248, 240, 0.94); }
-    .tagline { margin: 8px 0 18px; font: italic 400 clamp(12.5px, 1.8vw, 14px) / 1.3 var(--serif); color: rgba(234, 224, 204, 0.66); }
-    .rule-bar { width: min(140px, 44vw); height: 1px; background: rgba(234, 208, 152, 0.16); overflow: hidden; }
-    .rule-fill { width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0); background: rgba(234, 208, 152, 0.68); }
+    .brand-lockup {
+      position: absolute; left: 0; right: 0; top: 18%; z-index: 4;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 0 20px; pointer-events: none;
+    }
+    .crest-badge {
+      width: 38px; height: 38px; padding: 6px; margin-bottom: 14px; border-radius: 50%;
+      background: rgba(8, 22, 24, 0.62); border: 1px solid rgba(234, 208, 152, 0.48);
+      display: grid; place-items: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .crest-badge img { width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0.94; }
+    .brand-title {
+      margin: 0; font: 400 clamp(20px, 3.6vw, 30px) / 1.15 var(--serif);
+      letter-spacing: 0.28em; padding-left: 0.28em; color: rgba(252, 248, 240, 0.95);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+    }
+    .tagline {
+      margin: 8px 0 18px; font: italic 400 clamp(12.5px, 1.8vw, 14px) / 1.3 var(--serif);
+      color: rgba(234, 224, 204, 0.70);
+    }
+    .rule-bar { width: min(140px, 44vw); height: 1px; background: rgba(234, 208, 152, 0.18); overflow: hidden; }
+    .rule-fill {
+      width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0);
+      background: linear-gradient(90deg, rgba(234, 208, 152, 0.55), rgba(255, 240, 198, 0.92));
+    }
 
     .preview-controls { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; gap: 8px; }
-    .preview-btn { padding: 8px 15px; border-radius: 999px; border: 1px solid rgba(234, 208, 152, 0.55); background: rgba(8, 30, 36, 0.88); color: var(--gold-bright); font: 600 11px / 1 var(--sans); cursor: pointer; }
+    .preview-btn {
+      padding: 8px 15px; border-radius: 999px; border: 1px solid rgba(234, 208, 152, 0.52);
+      background: rgba(8, 28, 34, 0.86); color: var(--gold-bright); font: 600 11px / 1 var(--sans); cursor: pointer;
+    }
     body.is-embed .demo-revealed, body.is-embed .preview-controls { display: none !important; }
+  
+    /* @patrika-mobile-v1 */
+    @media (max-width: 520px) {
+      .brand-lockup { top: max(14%, calc(env(safe-area-inset-top) + 34px)); }
+      .brand-title { letter-spacing: 0.20em; padding-left: 0.20em; }
+      .outer-frame { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); }
+      .preview-controls { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
+    }
+    /* @/patrika-mobile-v1 */
+  
+    /* @patrika-logo-fix */
+    .crest-badge { padding: 7px !important; }
+    .crest-badge img { width: 100% !important; height: 100% !important; object-fit: contain !important; object-position: center !important; display: block !important; transform: none !important; filter: none !important; opacity: 1 !important; }
+    /* @/patrika-logo-fix */
   </style>
 </head>
 <body>
-  <div class="demo-revealed"><div class="demo-box"><h2>PATRIKA STUDIO</h2><p>Floating Diyas loader completed cleanly.</p><button class="demo-replay" type="button" id="siteReplayBtn">Replay Loader</button></div></div>
+  <div class="demo-revealed">
+    <div class="demo-box">
+      <h2>PATRIKA STUDIO</h2>
+      <p>Floating Diyas loader completed cleanly.</p>
+      <button class="demo-replay" type="button" id="siteReplayBtn">Replay Loader</button>
+    </div>
+  </div>
+
   <div class="loader-stage" id="loaderStage" role="status" aria-label="Loading Patrika Studio">
     <canvas id="diyaCanvas" aria-hidden="true"></canvas>
+    <div class="film-grain" aria-hidden="true"></div>
     <div class="outer-frame" aria-hidden="true"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
     <div class="brand-lockup">
-      <div class="crest-badge"><img src="data:image/png;base64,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" alt="Patrika Studio PS Crest" /></div>
-      <div class="kicker">Auspicious Glow</div>
+      <div class="crest-badge"><img src="data:image/png;base64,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" alt="Patrika Studio PS Crest" /></div>
       <h1 class="brand-title">PATRIKA STUDIO</h1>
       <p class="tagline">Illuminating Every Celebration</p>
       <div class="rule-bar" aria-hidden="true"><div class="rule-fill" id="progressBar"></div></div>
@@ -70,203 +144,574 @@
       const ctx = canvas.getContext("2d");
       const progressBar = document.getElementById("progressBar");
       const TOTAL_MS = 4800;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let W = 0, H = 0, dpr = 1, startTime = performance.now(), dismissed = false;
 
-      // Distant ghāt bokeh lights on the horizon
-      const ghatLights = Array.from({ length: 24 }, (_, i) => ({
-        x: (i + 0.5) / 24 + ((i % 3) - 1) * 0.008,
-        y: 0.49 + (i % 2) * 0.012,
-        r: 4 + (i % 4) * 3.5,
-        p: i * 0.7,
-      }));
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const r = mulberry32(2107);
 
-      // Layered floating diyas sorted back-to-front by depth (y)
+      // Subtle distant ghāt temple lights seated on the far horizon bank
+      const ghatLights = Array.from({ length: 28 }, (_, i) => ({
+        x: (i + 0.5) / 28 + (r() - 0.5) * 0.014,
+        y: 0.495 + (r() - 0.5) * 0.016,
+        r: 2.2 + r() * 3.8,
+        p: r() * Math.PI * 2,
+        warm: r() < 0.72,
+      }));
+      // Layered floating diyas sorted back-to-front by depth (y) with realistic slow river speed
       const diyas = [
-        { x: 0.12, y: 0.59, s: 0.56, sp: 0.009, p: 0.2 },
-        { x: 0.78, y: 0.60, s: 0.60, sp: 0.010, p: 4.1 },
-        { x: 0.36, y: 0.64, s: 0.72, sp: 0.011, p: 2.5 },
-        { x: 0.62, y: 0.68, s: 0.84, sp: 0.009, p: 3.1 },
-        { x: 0.22, y: 0.73, s: 0.96, sp: 0.010, p: 1.4 },
-        { x: 0.84, y: 0.76, s: 1.04, sp: 0.011, p: 5.2 },
-        { x: 0.48, y: 0.82, s: 1.24, sp: 0.008, p: 0.9 },
-        { x: 0.70, y: 0.89, s: 1.32, sp: 0.009, p: 2.8 },
+        { x: 0.10, y: 0.585, s: 0.50, sp: 0.0052, bobA: 1.4, tiltA: 0.022, p: 0.3, alpha: 0.84 },
+        { x: 0.76, y: 0.595, s: 0.54, sp: 0.0056, bobA: 1.6, tiltA: 0.024, p: 4.1, alpha: 0.88 },
+        { x: 0.36, y: 0.635, s: 0.68, sp: 0.0068, bobA: 2.1, tiltA: 0.026, p: 2.5, alpha: 0.94 },
+        { x: 0.64, y: 0.675, s: 0.80, sp: 0.0076, bobA: 2.5, tiltA: 0.028, p: 3.3, alpha: 0.97 },
+        { x: 0.21, y: 0.725, s: 0.94, sp: 0.0086, bobA: 2.9, tiltA: 0.030, p: 1.4, alpha: 1.00 },
+        { x: 0.84, y: 0.760, s: 1.02, sp: 0.0092, bobA: 3.1, tiltA: 0.030, p: 5.2, alpha: 1.00 },
+        { x: 0.46, y: 0.825, s: 1.22, sp: 0.0102, bobA: 3.6, tiltA: 0.028, p: 0.9, alpha: 1.00 },
+        { x: 0.72, y: 0.900, s: 1.32, sp: 0.0110, bobA: 3.8, tiltA: 0.026, p: 2.8, alpha: 1.00 },
       ];
 
-      const embers = Array.from({ length: 26 }, (_, i) => ({
-        x: (i * 0.137) % 1, y: 0.14 + ((i * 0.27) % 0.7), p: i * 1.3, r: 0.9 + (i % 3) * 0.55,
+      // Subtle rising warm embers & night sky firefly motes
+      const embers = Array.from({ length: 22 }, () => ({
+        x: r(), y: 0.14 + r() * 0.68, sp: 0.006 + r() * 0.012,
+        p: r() * Math.PI * 2, r: 0.8 + r() * 1.1,
       }));
+
+      // Subtle twinkling high stars
+      const stars = Array.from({ length: 42 }, () => ({
+        x: r(), y: 0.03 + r() * 0.36, r: 0.5 + r() * 1.1, p: r() * Math.PI * 2, sp: 1.0 + r() * 1.8,
+      }));
+
+      // Offscreen planar skyline + glowing ghāt lights buffer (rebuilt on resize)
+      const skyBuf = document.createElement("canvas");
+      const sctx = skyBuf.getContext("2d");
+      let skylineW = 0, skylineH = 0;
+
+      function buildSkylineBuffer() {
+        skylineW = Math.max(1, W);
+        skylineH = Math.max(1, Math.round(H * 0.505));
+        skyBuf.width = skylineW;
+        skyBuf.height = skylineH;
+        const g = sctx;
+        g.clearRect(0, 0, skylineW, skylineH);
+
+        const rng = mulberry32(8421);
+        const baseY = skylineH;
+
+        // Faint distant misty hill ridge behind the temple ghāts
+        g.fillStyle = "rgba(10, 26, 30, 0.52)";
+        g.beginPath();
+        g.moveTo(0, baseY);
+        for (let x = 0; x <= skylineW; x += 28) {
+          const u = x / skylineW;
+          const ry = baseY - 20 - Math.sin(u * 5.2 + 0.6) * 14 - Math.cos(u * 11.4) * 7;
+          g.lineTo(x, ry);
+        }
+        g.lineTo(skylineW, baseY);
+        g.closePath();
+        g.fill();
+
+        // Stepped stone ghāt embankment along the water edge
+        g.fillStyle = "#08171c";
+        g.fillRect(0, baseY - 9, skylineW, 9);
+
+        // Heritage sandstone palace domes, chhatris & temple shikharas along both banks
+        const towers = [];
+        let cx = -10;
+        while (cx < skylineW + 40) {
+          const u = cx / Math.max(1, skylineW);
+          // Leave central corridor slightly lower so PATRIKA STUDIO typography breathes cleanly
+          const centerDip = 1 - Math.exp(-Math.pow((u - 0.5) / 0.24, 2)) * 0.55;
+          const bw = 38 + rng() * 52;
+          const bh = (22 + rng() * 44) * centerDip;
+          const kind = rng();
+          towers.push({ x: cx, w: bw, h: bh, kind, seed: rng() });
+          cx += bw * (0.76 + rng() * 0.28);
+        }
+
+        for (const tw of towers) {
+          const tx = tw.x;
+          const ty = baseY - 8 - tw.h;
+          g.fillStyle = "#08161a";
+          g.fillRect(tx, ty, tw.w, tw.h + 8);
+
+          // Delicate dome / chhatri / shikhara silhouette on top
+          const mid = tx + tw.w * 0.5;
+          if (tw.kind < 0.36) {
+            // Onion dome + finial spire
+            const dr = Math.min(tw.w * 0.32, 18);
+            g.beginPath();
+            g.arc(mid, ty - dr * 0.35, dr, Math.PI, 0);
+            g.lineTo(mid + dr * 0.85, ty + 2);
+            g.lineTo(mid - dr * 0.85, ty + 2);
+            g.closePath();
+            g.fill();
+            g.fillRect(mid - 0.9, ty - dr * 1.35 - 7, 1.8, 9);
+          } else if (tw.kind < 0.65) {
+            // Pointed temple shikhara spire
+            g.beginPath();
+            g.moveTo(tx + tw.w * 0.22, ty + 2);
+            g.quadraticCurveTo(mid - 5, ty - tw.h * 0.38, mid, ty - tw.h * 0.58 - 6);
+            g.quadraticCurveTo(mid + 5, ty - tw.h * 0.38, tx + tw.w * 0.78, ty + 2);
+            g.closePath();
+            g.fill();
+          } else {
+            // Flat parapet crenellations (haveli terrace)
+            for (let k = 0; k < tw.w; k += 8) {
+              g.fillRect(tx + k, ty - 3, 4, 3);
+            }
+          }
+
+          // Tiny warm glowing arched palace windows reflecting into the lake
+          const cols = Math.max(1, Math.floor((tw.w - 10) / 11));
+          const rows = Math.max(1, Math.floor((tw.h - 10) / 14));
+          for (let ry = 0; ry < rows; ry++) {
+            for (let rx = 0; rx < cols; rx++) {
+              if (rng() < 0.58) continue;
+              const wx = tx + 6 + rx * 11;
+              const wy = ty + 7 + ry * 13;
+              g.fillStyle = rng() < 0.5 ? "rgba(255, 206, 118, 0.78)" : "rgba(244, 174, 86, 0.62)";
+              g.fillRect(wx, wy, 3.2, 4.6);
+            }
+          }
+        }
+
+        // Warm soft lamps seated along the lower stone ghāt steps right at waterline
+        for (const gl of ghatLights) {
+          const lx = gl.x * skylineW;
+          const ly = baseY - 3.5;
+          const gr = g.createRadialGradient(lx, ly, 0.5, lx, ly, gl.r * 2.4);
+          gr.addColorStop(0, "rgba(255, 232, 168, 0.85)");
+          gr.addColorStop(0.45, "rgba(244, 174, 72, 0.28)");
+          gr.addColorStop(1, "rgba(244, 174, 72, 0)");
+          g.fillStyle = gr;
+          g.beginPath();
+          g.arc(lx, ly, gl.r * 2.4, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+
+      // Smooth multi-harmonic water surface wave height & slope for buoyant rocking
+      function waveSample(t, p) {
+        const y = Math.sin(t * 1.15 + p) * 0.62 + Math.sin(t * 0.62 - p * 0.7) * 0.38;
+        const slope = Math.cos(t * 1.15 + p) * 0.72 - Math.cos(t * 0.62 - p * 0.7) * 0.24;
+        return { y, slope };
+      }
 
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         W = window.innerWidth; H = window.innerHeight;
         canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildSkylineBuffer();
       }
 
-      function drawRealisticDiya(x, y, s, t, phase) {
-        const flick = 0.92 + Math.sin(t * 10.4 + phase) * 0.05 + Math.sin(t * 19.1 + phase * 1.7) * 0.035;
-        const sway = Math.sin(t * 6.8 + phase) * 1.8 * s;
+      // Shared offscreen buffer for TRUE real-time planar water reflections (zero GC)
+      const BUF_W = 192;
+      const BUF_H = 152;
+      const WATER_Y = 126; // Exact waterline inside buffer where mirror plane sits
+      const diyaBuf = document.createElement("canvas");
+      diyaBuf.width = BUF_W;
+      diyaBuf.height = BUF_H;
+      const bctx = diyaBuf.getContext("2d");
 
-        // 1. Broken shimmering wavy water reflection ribbons stretching downward
-        for (let i = 0; i < 9; i++) {
-          const d = i * 6.5 * s;
-          const waveX = Math.sin(t * 3.1 + phase + i * 0.8) * (3 + i * 0.8) * s;
-          const w = (18 - i * 1.1) * s * flick;
-          const a = (0.34 - i * 0.032) * flick;
-          ctx.fillStyle = "rgba(255, 198, 92, " + Math.max(0.02, a).toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.ellipse(x + waveX, y + 14 * s + d, Math.max(2, w), 2.4 * s, 0, 0, Math.PI * 2);
-          ctx.fill();
+      function paintDiyaToBuffer(s, tilt, t, phase, flick, sway) {
+        bctx.clearRect(0, 0, BUF_W, BUF_H);
+        bctx.save();
+        bctx.translate(BUF_W * 0.5, WATER_Y - 6 * s);
+        bctx.rotate(tilt);
+
+        // Ambient warm halo right behind the flame
+        const halo = bctx.createRadialGradient(sway * 0.4, -14 * s, 1, sway * 0.4, -14 * s, 46 * s * flick);
+        halo.addColorStop(0, "rgba(255, 224, 152, " + (0.38 * flick).toFixed(3) + ")");
+        halo.addColorStop(0.35, "rgba(238, 156, 56, " + (0.16 * flick).toFixed(3) + ")");
+        halo.addColorStop(1, "rgba(218, 128, 36, 0)");
+        bctx.fillStyle = halo;
+        bctx.beginPath();
+        bctx.arc(sway * 0.4, -14 * s, 46 * s * flick, 0, Math.PI * 2);
+        bctx.fill();
+
+        // Floating marigold & rose petals cradling the clay bowl (catching warm firelight)
+        for (let p = 0; p < 7; p++) {
+          const pa = (p / 7) * Math.PI * 2 + phase * 0.7 + Math.sin(t * 0.55 + p) * 0.04;
+          const px = Math.cos(pa) * 18.5 * s;
+          const py = 5.2 * s + Math.sin(pa) * 4.6 * s;
+          bctx.fillStyle = p % 2 === 0 ? "#d96c1c" : "#f0a630";
+          bctx.beginPath();
+          bctx.ellipse(px, py, 6.2 * s, 2.7 * s, pa * 0.22, 0, Math.PI * 2);
+          bctx.fill();
+          bctx.fillStyle = "rgba(255, 224, 146, " + (0.36 * flick).toFixed(3) + ")";
+          bctx.beginPath();
+          bctx.ellipse(px * 0.88, py - 0.5 * s, 2.8 * s, 1.1 * s, pa * 0.22, 0, Math.PI * 2);
+          bctx.fill();
         }
 
-        // 2. Soft concentric ripple rings illuminated by the flame
-        for (let r = 0; r < 2; r++) {
-          const rp = (t * 0.28 + phase * 0.2 + r * 0.5) % 1;
-          ctx.strokeStyle = "rgba(234, 208, 152, " + ((1 - rp) * 0.26).toFixed(3) + ")";
-          ctx.lineWidth = 1;
+        // Subtle contact AO shadow right at bowl base
+        bctx.fillStyle = "rgba(6, 14, 14, 0.40)";
+        bctx.beginPath();
+        bctx.ellipse(0, 6.6 * s, 17.5 * s, 3.2 * s, 0, 0, Math.PI * 2);
+        bctx.fill();
+
+        // Sculpted terracotta clay bowl
+        const bowl = bctx.createLinearGradient(-18 * s, -2 * s, 14 * s, 12 * s);
+        bowl.addColorStop(0, "#cf7c3c");
+        bowl.addColorStop(0.42, "#92441e");
+        bowl.addColorStop(1, "#3f1708");
+        bctx.fillStyle = bowl;
+        bctx.beginPath();
+        bctx.moveTo(-18 * s, -1 * s);
+        bctx.quadraticCurveTo(0, 15.5 * s, 18 * s, -1 * s);
+        bctx.quadraticCurveTo(0, 5.5 * s, -18 * s, -1 * s);
+        bctx.fill();
+
+        // Warm flickering specular bounce lighting along the clay lip
+        bctx.strokeStyle = "rgba(255, 214, 136, " + (0.64 + 0.22 * flick).toFixed(3) + ")";
+        bctx.lineWidth = Math.max(0.8, 1.35 * s);
+        bctx.beginPath();
+        bctx.ellipse(0, -0.8 * s, 16.5 * s, 4.4 * s, 0, 0, Math.PI * 2);
+        bctx.stroke();
+
+        // Glowing translucent molten ghee meniscus inside bowl
+        const ghee = bctx.createRadialGradient(0, -1.2 * s, 0.5, 0, -1 * s, 13.5 * s);
+        ghee.addColorStop(0, "rgba(255, 236, 162, " + (0.90 + 0.08 * flick).toFixed(3) + ")");
+        ghee.addColorStop(0.58, "rgba(218, 126, 36, 0.90)");
+        ghee.addColorStop(1, "rgba(136, 56, 16, 0.92)");
+        bctx.fillStyle = ghee;
+        bctx.beginPath();
+        bctx.ellipse(0, -1 * s, 13.5 * s, 3.2 * s, 0, 0, Math.PI * 2);
+        bctx.fill();
+
+        // Dark soaked cotton wick
+        bctx.strokeStyle = "#261209";
+        bctx.lineWidth = Math.max(1.0, 1.5 * s);
+        bctx.lineCap = "round";
+        bctx.beginPath();
+        bctx.moveTo(0, -1 * s);
+        bctx.lineTo(sway * 0.16, -5.8 * s);
+        bctx.stroke();
+
+        // Subtle warm heat-haze wisp drifting upward off the flame tip
+        const wispY = -30 * s * flick;
+        bctx.strokeStyle = "rgba(255, 232, 186, " + (0.09 * flick).toFixed(3) + ")";
+        bctx.lineWidth = Math.max(1.0, 1.6 * s);
+        bctx.beginPath();
+        bctx.moveTo(sway, wispY);
+        bctx.quadraticCurveTo(sway + Math.sin(t * 2.5 + phase) * 5 * s, wispY - 12 * s, sway - Math.cos(t * 1.9 + phase) * 4 * s, wispY - 24 * s);
+        bctx.stroke();
+
+        // Realistic multi-layer oil-lamp flame
+        bctx.fillStyle = "rgba(255, 138, 22, 0.96)";
+        bctx.beginPath();
+        bctx.moveTo(0, -4.2 * s);
+        bctx.bezierCurveTo(-7.8 * s, -12 * s, -3.4 * s + sway * 0.62, -22.5 * s * flick, sway, -28.5 * s * flick);
+        bctx.bezierCurveTo(3.4 * s + sway * 0.62, -22.5 * s * flick, 7.8 * s, -12 * s, 0, -4.2 * s);
+        bctx.fill();
+
+        bctx.fillStyle = "rgba(255, 224, 118, 0.96)";
+        bctx.beginPath();
+        bctx.moveTo(0, -5.0 * s);
+        bctx.quadraticCurveTo(-4.4 * s, -12.5 * s, sway * 0.56, -20 * s * flick);
+        bctx.quadraticCurveTo(4.4 * s, -12.5 * s, 0, -5.0 * s);
+        bctx.fill();
+
+        bctx.fillStyle = "#fffef4";
+        bctx.beginPath();
+        bctx.ellipse(sway * 0.14, -9.2 * s, 2.2 * s, 4.6 * s * flick, sway * 0.025, 0, Math.PI * 2);
+        bctx.fill();
+
+        bctx.fillStyle = "rgba(96, 162, 255, 0.58)";
+        bctx.beginPath();
+        bctx.ellipse(0, -4.8 * s, 2.4 * s, 1.3 * s, 0, 0, Math.PI * 2);
+        bctx.fill();
+
+        bctx.restore();
+      }
+
+      function drawRealisticDiya(x, y, s, tilt, t, phase, alpha) {
+        const flick = 0.94 + Math.sin(t * 4.6 + phase) * 0.036 + Math.sin(t * 8.9 + phase * 1.6) * 0.022;
+        const sway = (Math.sin(t * 2.1 + phase) * 1.6 + Math.sin(t * 5.2 + phase * 1.3) * 0.7) * s;
+
+        // 1. Render exact live animated diya into shared offscreen buffer
+        paintDiyaToBuffer(s, tilt, t, phase, flick, sway);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // 2. Soft diffused amber light spill cast onto surrounding dark lake surface
+        const waterPool = ctx.createRadialGradient(x, y + 6 * s, 2, x, y + 10 * s, 76 * s * flick);
+        waterPool.addColorStop(0, "rgba(255, 190, 82, " + (0.28 * flick).toFixed(3) + ")");
+        waterPool.addColorStop(0.42, "rgba(214, 122, 36, " + (0.10 * flick).toFixed(3) + ")");
+        waterPool.addColorStop(1, "rgba(12, 34, 36, 0)");
+        ctx.save();
+        ctx.translate(x, y + 8 * s);
+        ctx.scale(1.42, 0.36);
+        ctx.fillStyle = waterPool;
+        ctx.beginPath();
+        ctx.arc(0, 0, 76 * s * flick, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 3. Expanding concentric water ripples lit gold along the flame-facing rim
+        for (let rIdx = 0; rIdx < 2; rIdx++) {
+          const rp = (t * 0.24 + phase * 0.18 + rIdx * 0.5) % 1;
+          const env = Math.sin(rp * Math.PI);
+          ctx.strokeStyle = "rgba(242, 208, 138, " + (env * 0.24 * flick).toFixed(3) + ")";
+          ctx.lineWidth = Math.max(0.7, 1.05 * s * (1 - rp * 0.35));
           ctx.beginPath();
-          ctx.ellipse(x, y + 7 * s, (22 + rp * 34) * s, (5.5 + rp * 7.5) * s, 0, 0, Math.PI * 2);
+          ctx.ellipse(x, y + 6.5 * s, (21 + rp * 38) * s, (5.2 + rp * 8.2) * s, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
 
-        // 3. Restrained, realistic warm falloff (no artificial neon orb)
-        const halo = ctx.createRadialGradient(x, y - 12 * s, 1, x, y - 12 * s, 44 * s * flick);
-        halo.addColorStop(0, "rgba(255, 210, 134, 0.28)");
-        halo.addColorStop(0.42, "rgba(218, 138, 48, 0.08)");
-        halo.addColorStop(1, "rgba(218, 138, 48, 0)");
-        ctx.fillStyle = halo;
+        // Gentle trailing current wake curving behind the floating diya
+        const wakeG = ctx.createLinearGradient(x - 44 * s, y + 6 * s, x - 8 * s, y + 6 * s);
+        wakeG.addColorStop(0, "rgba(220, 206, 172, 0)");
+        wakeG.addColorStop(1, "rgba(220, 206, 172, 0.12)");
+        ctx.strokeStyle = wakeG;
+        ctx.lineWidth = Math.max(0.8, 1.1 * s);
         ctx.beginPath();
-        ctx.arc(x, y - 12 * s, 44 * s * flick, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(x - 16 * s, y + 4 * s);
+        ctx.quadraticCurveTo(x - 28 * s, y + 2 * s, x - 46 * s, y + 1 * s);
+        ctx.moveTo(x - 16 * s, y + 9 * s);
+        ctx.quadraticCurveTo(x - 28 * s, y + 11 * s, x - 44 * s, y + 12 * s);
+        ctx.stroke();
 
-        // 4. Floating marigold & lotus petals cradling the base of the diya
-        for (let p = 0; p < 7; p++) {
-          const pa = (p / 7) * Math.PI * 2 + phase;
-          const px = x + Math.cos(pa) * 18 * s;
-          const py = y + 5 * s + Math.sin(pa) * 4.5 * s;
-          ctx.fillStyle = p % 2 === 0 ? "#c96218" : "#e59824";
-          ctx.beginPath();
-          ctx.ellipse(px, py, 6.2 * s, 2.8 * s, pa * 0.2, 0, Math.PI * 2);
-          ctx.fill();
+        // 4. TRUE PLANAR WATER REFLECTION: scanline-sliced vertical mirror of the exact live diyaBuf!
+        //    Every flame sway, ghee glow, petal & bowl tilt mirrors synchronously onto rippling water.
+        const waterlineY = y + 6 * s;
+        const maxSrcH = Math.min(WATER_Y, Math.ceil(96 * s));
+        const stretch = 1.24; // Subtle perspective elongation toward viewer
+        const stripH = 2;     // Smooth liquid ripple resolution at 60fps
+        const reflH = maxSrcH * stretch;
+
+        ctx.save();
+        for (let dy = 0; dy < reflH; dy += stripH) {
+          const k = dy / reflH;
+          const srcY = WATER_Y - (dy / stretch) - (stripH / stretch);
+          if (srcY < 0) continue;
+
+          // Traveling multi-harmonic wave distortion (calm right at waterline, wider deeper down)
+          const waveDisp = (
+            Math.sin(dy * 0.23 - t * 4.4 + phase) * (0.9 + k * 7.8) +
+            Math.cos(dy * 0.12 + t * 2.5 - phase * 0.8) * (0.5 + k * 2.8)
+          ) * s;
+
+          // Subtle wave-crest shimmer modulation mimicking real Fresnel specular reflection
+          const crestMod = 0.72 + 0.28 * Math.sin(dy * 0.34 - t * 3.8 + phase);
+          const fade = Math.pow(1 - k, 1.18) * 0.62 * crestMod;
+          if (fade < 0.015) continue;
+
+          ctx.globalAlpha = alpha * fade;
+          ctx.save();
+          // Mirror vertically around this exact horizontal strip!
+          const destY = waterlineY + dy;
+          ctx.translate(x + waveDisp, destY + stripH * 0.5);
+          ctx.scale(1 + k * 0.14, -1);
+          ctx.drawImage(
+            diyaBuf,
+            0, srcY, BUF_W, Math.max(1, stripH / stretch),
+            -BUF_W * 0.5, -stripH * 0.5, BUF_W, stripH + 0.4
+          );
+          ctx.restore();
         }
+        ctx.restore();
 
-        // 5. Sculpted terracotta clay bowl with rim & molten ghee pool
-        const bowl = ctx.createLinearGradient(x - 18 * s, y, x + 18 * s, y + 12 * s);
-        bowl.addColorStop(0, "#b86b35");
-        bowl.addColorStop(0.45, "#873e1c");
-        bowl.addColorStop(1, "#431a0a");
-        ctx.fillStyle = bowl;
-        ctx.beginPath();
-        ctx.moveTo(x - 18 * s, y - 1 * s);
-        ctx.quadraticCurveTo(x, y + 15 * s, x + 18 * s, y - 1 * s);
-        ctx.quadraticCurveTo(x, y + 5.5 * s, x - 18 * s, y - 1 * s);
-        ctx.fill();
+        // 5. Direct crisp live diya above the waterline (100% synced with its planar reflection!)
+        ctx.drawImage(diyaBuf, x - BUF_W * 0.5, y - (WATER_Y - 6 * s));
 
-        // Golden illuminated inner rim
-        ctx.strokeStyle = "rgba(244, 200, 122, 0.72)";
-        ctx.lineWidth = Math.max(0.8, 1.3 * s);
-        ctx.beginPath();
-        ctx.ellipse(x, y - 0.8 * s, 16.5 * s, 4.4 * s, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Glowing ghee pool inside bowl
-        const ghee = ctx.createRadialGradient(x, y - 1 * s, 1, x, y - 1 * s, 13 * s);
-        ghee.addColorStop(0, "rgba(255, 224, 138, 0.92)");
-        ghee.addColorStop(1, "rgba(182, 92, 26, 0.88)");
-        ctx.fillStyle = ghee;
-        ctx.beginPath();
-        ctx.ellipse(x, y - 1 * s, 13.5 * s, 3.2 * s, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Small dark cotton wick
-        ctx.strokeStyle = "#2b160c";
-        ctx.lineWidth = Math.max(1, 1.5 * s);
-        ctx.beginPath();
-        ctx.moveTo(x, y - 1 * s);
-        ctx.lineTo(x + sway * 0.15, y - 5.5 * s);
-        ctx.stroke();
-
-        // 6. Realistic multi-layer flame (blue base -> amber body -> bright white core)
-        // Outer amber-orange tongue
-        ctx.fillStyle = "rgba(255, 146, 26, 0.94)";
-        ctx.beginPath();
-        ctx.moveTo(x, y - 4 * s);
-        ctx.bezierCurveTo(x - 7.5 * s, y - 12 * s, x - 3 * s + sway * 0.6, y - 22 * s * flick, x + sway, y - 27 * s * flick);
-        ctx.bezierCurveTo(x + 3 * s + sway * 0.6, y - 22 * s * flick, x + 7.5 * s, y - 12 * s, x, y - 4 * s);
-        ctx.fill();
-
-        // Bright golden inner flame
-        ctx.fillStyle = "rgba(255, 228, 128, 0.96)";
-        ctx.beginPath();
-        ctx.moveTo(x, y - 5 * s);
-        ctx.quadraticCurveTo(x - 4.2 * s, y - 12 * s, x + sway * 0.55, y - 19 * s * flick);
-        ctx.quadraticCurveTo(x + 4.2 * s, y - 12 * s, x, y - 5 * s);
-        ctx.fill();
-
-        // White-hot core + faint blue base
-        ctx.fillStyle = "#fffdf2";
-        ctx.beginPath();
-        ctx.ellipse(x, y - 9 * s, 2.2 * s, 4.4 * s * flick, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "rgba(110, 168, 255, 0.55)";
-        ctx.beginPath();
-        ctx.ellipse(x, y - 4.8 * s, 2.5 * s, 1.4 * s, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.restore();
       }
 
       function render(now) {
         const elapsed = now - startTime;
-        const t = elapsed / 1000;
+        const t = reduced ? 2.4 : elapsed / 1000;
         const prog = IS_EMBED ? (elapsed % TOTAL_MS) / TOTAL_MS : Math.min(1, elapsed / TOTAL_MS);
         progressBar.style.transform = "scaleX(" + prog.toFixed(4) + ")";
 
-        const bg = ctx.createLinearGradient(0, 0, 0, H);
-        bg.addColorStop(0, "#081c26");
-        bg.addColorStop(0.46, "#0f3335");
-        bg.addColorStop(0.54, "#0a2729");
-        bg.addColorStop(1, "#041014");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, W, H);
+        const horizonY = Math.round(H * 0.505);
+        const moonX = W * 0.80;
+        const moonY = H * 0.16;
 
-        // Soft misty dusk horizon band
-        const hz = ctx.createLinearGradient(0, H * 0.45, 0, H * 0.56);
-        hz.addColorStop(0, "rgba(234, 208, 152, 0)");
-        hz.addColorStop(0.5, "rgba(234, 208, 152, 0.14)");
-        hz.addColorStop(1, "rgba(234, 208, 152, 0)");
-        ctx.fillStyle = hz;
-        ctx.fillRect(0, H * 0.45, W, H * 0.11);
+        // 1. Rich moonlit twilight sky (no flat vertical band)
+        const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+        sky.addColorStop(0, "#040d16");
+        sky.addColorStop(0.45, "#0b202b");
+        sky.addColorStop(0.82, "#153237");
+        sky.addColorStop(1, "#223938");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, horizonY + 2);
 
-        // Soft bokeh ghāt temple lights far across the water
+        // Soft twinkling stars in upper night sky
+        for (const st of stars) {
+          const a = 0.16 + 0.34 * (0.5 + 0.5 * Math.sin(t * st.sp + st.p));
+          ctx.fillStyle = "rgba(244, 238, 220, " + a.toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle misty glowing moon tucked off-center to the right
+        const moonGlow = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, Math.min(W, H) * 0.34);
+        moonGlow.addColorStop(0, "rgba(248, 240, 214, 0.32)");
+        moonGlow.addColorStop(0.30, "rgba(182, 204, 198, 0.10)");
+        moonGlow.addColorStop(1, "rgba(18, 42, 48, 0)");
+        ctx.fillStyle = moonGlow;
+        ctx.fillRect(0, 0, W, horizonY + 4);
+
+        ctx.fillStyle = "rgba(252, 246, 226, 0.86)";
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, Math.max(11, Math.min(W, H) * 0.024), 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm misty dusk veil hugging the temple ghāt horizon
+        const hzMist = ctx.createLinearGradient(0, horizonY - H * 0.09, 0, horizonY + 4);
+        hzMist.addColorStop(0, "rgba(232, 196, 134, 0)");
+        hzMist.addColorStop(1, "rgba(232, 196, 134, 0.16)");
+        ctx.fillStyle = hzMist;
+        ctx.fillRect(0, horizonY - H * 0.09, W, H * 0.10);
+
+        // Draw crisp heritage temple-ghāt skyline & warm glowing lamps
+        if (skylineW > 0 && skylineH > 0) {
+          ctx.drawImage(skyBuf, 0, 0);
+        }
+
+        // Live twinkling overlay on the waterfront ghāt lamps
         for (const gl of ghatLights) {
-          const a = 0.24 + 0.18 * Math.sin(t * 1.8 + gl.p);
-          const g = ctx.createRadialGradient(gl.x * W, gl.y * H, 1, gl.x * W, gl.y * H, gl.r * 2.2);
-          g.addColorStop(0, "rgba(255, 224, 150, " + a.toFixed(2) + ")");
-          g.addColorStop(1, "rgba(255, 190, 92, 0)");
-          ctx.fillStyle = g;
+          const lx = gl.x * W;
+          const ly = horizonY - 3.5;
+          const tw = 0.68 + 0.32 * Math.sin(t * 2.1 + gl.p);
+          const gr = ctx.createRadialGradient(lx, ly, 0.5, lx, ly, gl.r * 1.9);
+          gr.addColorStop(0, "rgba(255, 236, 178, " + (0.48 * tw).toFixed(3) + ")");
+          gr.addColorStop(1, "rgba(255, 190, 88, 0)");
+          ctx.fillStyle = gr;
           ctx.beginPath();
-          ctx.arc(gl.x * W, gl.y * H, gl.r * 2.2, 0, Math.PI * 2);
+          ctx.arc(lx, ly, gl.r * 1.9, 0, Math.PI * 2);
           ctx.fill();
         }
 
+        // 2. Deep realistic night river water body
+        const waterH = H - horizonY;
+        const river = ctx.createLinearGradient(0, horizonY, 0, H);
+        river.addColorStop(0, "#12292d");
+        river.addColorStop(0.22, "#0b2025");
+        river.addColorStop(0.58, "#06151a");
+        river.addColorStop(1, "#030a0d");
+        ctx.fillStyle = river;
+        ctx.fillRect(0, horizonY, W, waterH);
+
+        // TRUE PLANAR WATER REFLECTION of the entire temple-ghāt skyline & glowing windows!
+        if (skylineW > 0 && skylineH > 0) {
+          const maxRefl = Math.min(waterH * 0.54, skylineH * 0.92);
+          const stripH = 2;
+          ctx.save();
+          for (let dy = 0; dy < maxRefl; dy += stripH) {
+            const k = dy / maxRefl;
+            const srcY = skylineH - dy / 1.15 - stripH;
+            if (srcY < 0) continue;
+            const waveX = Math.sin(dy * 0.19 - t * 2.4) * (1.2 + k * 7.5) + Math.cos(dy * 0.09 + t * 1.6) * (0.8 + k * 3.0);
+            const shimmer = 0.72 + 0.28 * Math.sin(dy * 0.32 - t * 2.9);
+            const fade = Math.pow(1 - k, 1.35) * 0.58 * shimmer;
+            if (fade < 0.02) continue;
+
+            ctx.globalAlpha = fade;
+            ctx.save();
+            ctx.translate(waveX, horizonY + dy + stripH * 0.5);
+            ctx.scale(1, -1);
+            ctx.drawImage(skyBuf, 0, srcY, skylineW, stripH, 0, -stripH * 0.5, W, stripH + 0.5);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // Soft shimmering moonlit reflection corridor across the river surface
+        const moonRefl = ctx.createRadialGradient(moonX, horizonY + waterH * 0.24, 10, moonX, horizonY + waterH * 0.30, Math.min(W, H) * 0.42);
+        moonRefl.addColorStop(0, "rgba(218, 224, 206, 0.16)");
+        moonRefl.addColorStop(0.5, "rgba(116, 152, 152, 0.06)");
+        moonRefl.addColorStop(1, "rgba(12, 34, 38, 0)");
+        ctx.fillStyle = moonRefl;
+        ctx.fillRect(0, horizonY, W, waterH);
+
+        // 3. REAL continuous perspective-mapped rolling water wave ribbons (NO flat rectangle dashes!)
+        const waveBands = 26;
+        for (let b = 0; b < waveBands; b++) {
+          const raw = ((b / waveBands) + t * 0.024) % 1;
+          const z = Math.pow(raw, 1.9); // Perspective foreshortening: dense near horizon, wider toward viewer
+          const wy = horizonY + 3 + z * (waterH - 6);
+          const amp = 0.8 + z * 4.4;
+          const freq = 0.018 - z * 0.008;
+          const speed = t * (0.9 + z * 0.9) + b * 1.4;
+          const env = Math.sin(raw * Math.PI);
+
+          // Shaded rolling wave face
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 22) {
+            const y = wy + Math.sin(x * freq + speed) * amp + Math.cos(x * freq * 2.3 - speed * 0.65) * amp * 0.42;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.lineTo(W, wy + 5 + z * 16);
+          ctx.lineTo(0, wy + 5 + z * 16);
+          ctx.closePath();
+          const wg = ctx.createLinearGradient(0, wy - amp, 0, wy + 5 + z * 16);
+          wg.addColorStop(0, "rgba(4, 14, 18, " + (0.28 * env).toFixed(3) + ")");
+          wg.addColorStop(1, "rgba(4, 14, 18, 0)");
+          ctx.fillStyle = wg;
+          ctx.fill();
+
+          // Soft specular crest glint catching moonlight & warm distant lamp ambience
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 22) {
+            const y = wy + Math.sin(x * freq + speed) * amp + Math.cos(x * freq * 2.3 - speed * 0.65) * amp * 0.42;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = "rgba(218, 212, 186, " + ((0.045 + z * 0.055) * env).toFixed(3) + ")";
+          ctx.lineWidth = 0.7 + z * 1.0;
+          ctx.stroke();
+        }
+
+        // Subtle mist line softening the horizon seam between ghāt bank and water
+        const seam = ctx.createLinearGradient(0, horizonY - 4, 0, horizonY + 14);
+        seam.addColorStop(0, "rgba(232, 198, 138, 0.14)");
+        seam.addColorStop(1, "rgba(232, 198, 138, 0)");
+        ctx.fillStyle = seam;
+        ctx.fillRect(0, horizonY - 4, W, 18);
+
+        // 4. Gently drifting warm embers / fireflies floating above the river
         for (const e of embers) {
-          const a = 0.2 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2.6 + e.p));
-          ctx.fillStyle = "rgba(255, 232, 168, " + a.toFixed(2) + ")";
+          const ex = ((e.x + Math.sin(t * 0.38 + e.p) * 0.028) % 1 + 1) % 1 * W;
+          const ey = (((e.y - t * e.sp) % 0.86) + 0.86) % 0.86 * H;
+          const a = (0.18 + 0.42 * (0.5 + 0.5 * Math.sin(t * 2.1 + e.p)));
+          ctx.fillStyle = "rgba(255, 232, 168, " + a.toFixed(3) + ")";
           ctx.beginPath();
-          ctx.arc(((e.x + Math.sin(t * 0.4 + e.p) * 0.02) % 1) * W, (e.y - (t * 0.02) % 0.6 + 1) % 0.85 * H, e.r, 0, Math.PI * 2);
+          ctx.arc(ex, ey, e.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
+        // 5. Depth-sorted floating diyas with buoyant wave bobbing, gentle roll & liquid reflections
         for (const d of diyas) {
-          const dx = ((d.x + t * d.sp) % 1.16 - 0.08) * W;
-          const dy = d.y * H + Math.sin(t * 1.3 + d.p) * 2.8;
-          drawRealisticDiya(dx, dy, d.s, t, d.p);
+          const meanderX = Math.sin(t * 0.42 + d.p) * 14 * d.s;
+          const dx = ((d.x + t * d.sp) % 1.18 - 0.09) * W + meanderX;
+          const wv = waveSample(t, d.p);
+          const dy = d.y * H + wv.y * d.bobA;
+          const tilt = wv.slope * d.tiltA;
+          drawRealisticDiya(dx, dy, d.s * Math.min(1, Math.max(0.72, W / 560)), tilt, t, d.p, d.alpha);
         }
 
         if (!IS_EMBED && !dismissed && elapsed >= TOTAL_MS) { dismissed = true; stage.classList.add("is-hidden"); return; }
         requestAnimationFrame(render);
       }
 
-      const replay = () => { dismissed = false; startTime = performance.now(); stage.classList.remove("is-hidden"); requestAnimationFrame(render); };
+      const replay = () => {
+        dismissed = false; startTime = performance.now();
+        stage.classList.remove("is-hidden");
+        requestAnimationFrame(render);
+      };
       document.getElementById("replayBtn").onclick = replay;
       document.getElementById("enterBtn").onclick = () => { dismissed = true; stage.classList.add("is-hidden"); };
       document.getElementById("siteReplayBtn").onclick = replay;
