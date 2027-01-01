@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Patrika Studio — Realistic Jungle Waterfall Loader</title>
+  <title>Patrika Studio — Misty Gorge Waterfall Loader</title>
   <style>
     :root {
       --forest: #104030;
@@ -20,14 +20,14 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0e1d17;
+      background: #0b1713;
       color: #f4f1ea;
       font-family: var(--serif);
       -webkit-font-smoothing: antialiased;
     }
 
     .demo-revealed {
-      position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+      position: fixed; inset: 0;
       display: grid; place-items: center; text-align: center; padding: 24px;
       background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f5efe3 72%, #ece2cf 100%);
       color: var(--forest);
@@ -45,86 +45,22 @@
       letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
     }
 
-    /* Deep moody sunlit misty rainforest gorge backdrop */
     .loader-stage {
-      position: fixed; top: 0; right: 0; bottom: 0; left: 0;
-      z-index: 50; overflow: hidden;
-      background:
-        radial-gradient(ellipse at 50% 6%, rgba(255, 240, 198, 0.34) 0%, rgba(124, 152, 118, 0.22) 34%, rgba(20, 38, 30, 0.92) 78%),
-        linear-gradient(180deg, #324a3e 0%, #192c25 46%, #0b1612 100%);
-      transition: opacity 0.7s ease, visibility 0.7s;
+      position: fixed; inset: 0; z-index: 50; overflow: hidden;
+      background: #0b1713;
+      transition: opacity 0.72s ease, visibility 0.72s;
     }
     .loader-stage.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
-    /* Fixed 960x801 photographic waterfall scene, cover-scaled in JS for exact loop/mask alignment */
-    .waterfall {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 960px;
-      height: 801px;
-      transform-origin: center center;
-      transform: translate(-50%, -50%) scale(1);
-      will-change: transform;
-      z-index: 1;
-    }
-
-    /* Seamless vertically looping waterfall bitmap (credit: Thanh Tran / MIT) */
-    .waterfall-loop {
-      position: absolute;
-      left: 367px;
-      top: 87px;
-      width: 221px;
-      height: 620px;
-      background: url("https://raw.githubusercontent.com/trongthanh/ttt-sources/master/demos/html-css/realistic-css3-waterfall/img/waterfall-loop.png") 0 0 repeat-y;
-      filter: brightness(1.08) saturate(1.05);
-      -webkit-animation: waterfallloop 4.8s infinite linear;
-      animation: waterfallloop 4.8s infinite linear;
-      will-change: background-position;
-    }
-
-    @-webkit-keyframes waterfallloop {
-      0% { background-position: 0 0; }
-      100% { background-position: 0 1112px; }
-    }
-
-    @keyframes waterfallloop {
-      0% { background-position: 0 0; }
-      100% { background-position: 0 1112px; }
-    }
-
-    /* Softened rock-edge mask overlay matched precisely to the waterfall cutout */
-    .waterfall-mask {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 960px;
-      height: 801px;
-      background: url("https://raw.githubusercontent.com/trongthanh/ttt-sources/master/demos/html-css/realistic-css3-waterfall/img/waterfall-mask.png") 367px 87px no-repeat;
-      filter: brightness(1.16) saturate(1.18) hue-rotate(-8deg);
-      pointer-events: none;
-    }
-
-    /* Living nature canvas: swaying grasses, hanging ferns, sunbeams, mist, spray droplets, ripples & butterflies */
-    #lifeCanvas {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      display: block; z-index: 2; pointer-events: none;
-    }
-
-    /* Natural film grain binding photo & moving foliage seamlessly together */
-    .film-grain {
-      position: absolute; top: 0; right: 0; bottom: 0; left: 0;
-      z-index: 3; pointer-events: none;
-      opacity: 0.11; mix-blend-mode: overlay;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    #wfCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
     }
 
     .vignette {
-      position: absolute; top: 0; right: 0; bottom: 0; left: 0;
-      z-index: 3; pointer-events: none;
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
       background:
-        linear-gradient(to top, rgba(8, 18, 13, 0.72) 0%, rgba(8, 18, 13, 0.18) 26%, rgba(0, 0, 0, 0) 46%),
-        radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0) 48%, rgba(6, 16, 12, 0.46) 100%);
+        linear-gradient(to top, rgba(6, 16, 12, 0.76) 0%, rgba(6, 16, 12, 0.22) 26%, rgba(0, 0, 0, 0) 48%),
+        radial-gradient(ellipse at 50% 44%, rgba(0, 0, 0, 0) 46%, rgba(5, 13, 10, 0.52) 100%);
     }
 
     .brand-lockup {
@@ -137,35 +73,32 @@
       font: 400 clamp(19px, 3.2vw, 27px) / 1.15 var(--serif);
       letter-spacing: 0.30em; padding-left: 0.30em;
       color: rgba(249, 245, 236, 0.96);
-      text-shadow: 0 2px 18px rgba(4, 14, 10, 0.65);
+      text-shadow: 0 2px 18px rgba(4, 14, 10, 0.68);
     }
     .tagline {
       margin: 7px 0 15px;
       font: italic 400 12.5px / 1.3 var(--serif);
-      color: rgba(238, 230, 212, 0.80);
-      text-shadow: 0 1px 12px rgba(4, 14, 10, 0.55);
+      color: rgba(238, 230, 212, 0.82);
+      text-shadow: 0 1px 12px rgba(4, 14, 10, 0.58);
     }
     .rule-bar {
-      width: min(136px, 40vw); height: 1px;
+      width: min(140px, 42vw); height: 1px;
       background: rgba(244, 241, 234, 0.24); overflow: hidden;
     }
     .rule-fill {
       width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0);
-      background: linear-gradient(90deg, rgba(234, 208, 152, 0.78), #fffaf0);
+      background: linear-gradient(90deg, rgba(234, 208, 152, 0.80), #fffaf0);
     }
 
     .preview-controls { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; gap: 8px; }
     .preview-btn {
       padding: 8px 14px; border-radius: 999px;
       border: 1px solid rgba(244, 241, 234, 0.34);
-      background: rgba(12, 26, 20, 0.76); color: #f4f1ea;
+      background: rgba(12, 26, 20, 0.78); color: #f4f1ea;
       font: 500 11px / 1 var(--sans); cursor: pointer;
     }
     body.is-embed .demo-revealed, body.is-embed .preview-controls { display: none !important; }
-    @media (prefers-reduced-motion: reduce) {
-      .waterfall-loop { animation: none; }
-    }
-  
+
     /* @patrika-mobile-v1 */
     @media (max-width: 520px) {
       .brand-lockup { bottom: max(24px, calc(env(safe-area-inset-bottom) + 18px)); }
@@ -179,18 +112,13 @@
   <div class="demo-revealed">
     <div class="demo-box">
       <h2>PATRIKA STUDIO</h2>
-      <p>Jungle waterfall loader completed cleanly.</p>
+      <p>Misty gorge waterfall loader completed cleanly.</p>
       <button class="demo-replay" type="button" id="siteReplayBtn">Replay Loader</button>
     </div>
   </div>
 
   <div class="loader-stage" id="loaderStage" role="status" aria-label="Loading Patrika Studio">
-    <div class="waterfall" id="wfScene" aria-hidden="true">
-      <div class="waterfall-loop"></div>
-      <div class="waterfall-mask"></div>
-    </div>
-    <canvas id="lifeCanvas" aria-hidden="true"></canvas>
-    <div class="film-grain" aria-hidden="true"></div>
+    <canvas id="wfCanvas" aria-hidden="true"></canvas>
     <div class="vignette" aria-hidden="true"></div>
     <div class="brand-lockup">
       <h1 class="brand-title">PATRIKA STUDIO</h1>
@@ -210,13 +138,19 @@
       if (IS_EMBED) document.body.classList.add("is-embed");
 
       const stage = document.getElementById("loaderStage");
-      const wfScene = document.getElementById("wfScene");
-      const canvas = document.getElementById("lifeCanvas");
+      const canvas = document.getElementById("wfCanvas");
       const ctx = canvas.getContext("2d");
       const progressBar = document.getElementById("progressBar");
       const TOTAL_MS = 5200;
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let W = 0, H = 0, dpr = 1, startTime = performance.now(), dismissed = false;
+
+      // Offscreen cached layers (zero external images, locked 60fps!)
+      let bgCanvas = null;      // Misty canyon sky, distant pines, wet basalt cliff gorge, moss & pool base
+      let rockCanvas = null;    // Crisp lower foreground mossy bank boulders
+      let fallCore = null;      // Seamless vertically-tiled primary white-water silk ribbon bitmap
+      let fallVeil = null;      // Seamless secondary frothy mist-streak bitmap (counter-speed parallax)
+      let activeKey = "";
 
       function mulberry32(seed) {
         let a = seed >>> 0;
@@ -228,101 +162,360 @@
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
       }
-      const r = mulberry32(7241);
+      function makeCanvas(w, h) {
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(w));
+        c.height = Math.max(1, Math.round(h));
+        return c;
+      }
+      const r = mulberry32(9412);
 
-      // 1. Lush swaying foreground jungle grasses framing bottom-left & bottom-right
+      // Compute waterfall geometry cleanly for both desktop & narrow mobile viewports
+      function getMetrics() {
+        const fallW = Math.min(Math.max(W * 0.23, 128), 270);
+        const fallX = W * 0.5 - fallW * 0.5;
+        const fallTop = H * 0.145;
+        const poolY = H * 0.745;
+        const fallH = poolY - fallTop;
+        return { fallX, fallW, fallTop, poolY, fallH, cx: W * 0.5 };
+      }
+
+      // Draw a seamless vertically tiling rushing-water ribbon texture (140+ layered soft streaks)
+      function buildWaterTile(tw, th, seed, streakCount, minA, maxA, widthScale) {
+        const c = makeCanvas(tw, th);
+        const g = c.getContext("2d");
+        const rng = mulberry32(seed);
+        g.clearRect(0, 0, tw, th);
+
+        // Soft vertical aerated-water body wash (thicker in middle chutes, feathered edges)
+        const body = g.createLinearGradient(0, 0, tw, 0);
+        body.addColorStop(0, "rgba(182, 212, 210, 0)");
+        body.addColorStop(0.14, "rgba(198, 224, 222, 0.26)");
+        body.addColorStop(0.36, "rgba(232, 244, 242, 0.42)");
+        body.addColorStop(0.50, "rgba(246, 252, 250, 0.48)");
+        body.addColorStop(0.66, "rgba(228, 242, 240, 0.40)");
+        body.addColorStop(0.86, "rgba(196, 222, 220, 0.24)");
+        body.addColorStop(1, "rgba(182, 212, 210, 0)");
+        g.fillStyle = body;
+        g.fillRect(0, 0, tw, th);
+
+        // Draw vertically seamless falling ribbons (mirrored across top/bottom wrap!)
+        for (let i = 0; i < streakCount; i++) {
+          const u = 0.06 + rng() * 0.88;
+          const edgeFade = Math.sin(u * Math.PI);
+          const x = u * tw;
+          const y0 = rng() * th;
+          const len = th * (0.14 + rng() * 0.34);
+          const sw = (1.6 + rng() * 9.5) * widthScale;
+          const a = (minA + rng() * (maxA - minA)) * (0.35 + edgeFade * 0.78);
+          const tint = rng() < 0.72 ? "246,252,251" : "196,228,226";
+
+          for (const dy of [-th, 0, th]) {
+            const yy = y0 + dy;
+            if (yy + len < 0 || yy > th) continue;
+            const sg = g.createLinearGradient(0, yy, 0, yy + len);
+            sg.addColorStop(0, "rgba(" + tint + ",0)");
+            sg.addColorStop(0.25, "rgba(" + tint + "," + (a * 0.85).toFixed(3) + ")");
+            sg.addColorStop(0.62, "rgba(" + tint + "," + a.toFixed(3) + ")");
+            sg.addColorStop(1, "rgba(" + tint + ",0)");
+            g.fillStyle = sg;
+            g.beginPath();
+            const wobble = (rng() - 0.5) * 4;
+            g.moveTo(x - sw * 0.45, yy);
+            g.quadraticCurveTo(x + wobble - sw * 0.5, yy + len * 0.5, x - sw * 0.25, yy + len);
+            g.lineTo(x + sw * 0.25, yy + len);
+            g.quadraticCurveTo(x + wobble + sw * 0.5, yy + len * 0.5, x + sw * 0.45, yy);
+            g.closePath();
+            g.fill();
+          }
+        }
+        return c;
+      }
+
+      // Draw a wet fractured basalt cliff wall (left or right side framing the gorge)
+      function drawCliffWall(g, side, M, rng) {
+        const isL = side === -1;
+        const innerTop = isL ? M.fallX + 8 : M.fallX + M.fallW - 8;
+        const innerMid = isL ? M.fallX - M.fallW * 0.14 : M.fallX + M.fallW * 1.14;
+        const innerBot = isL ? M.fallX - M.fallW * 0.34 : M.fallX + M.fallW * 1.34;
+        const outerX = isL ? -20 : W + 20;
+
+        // Main jagged cliff silhouette
+        const pts = [[outerX, -20]];
+        const rimEnd = isL ? M.fallX + 18 : M.fallX + M.fallW - 18;
+        const rimSteps = 6;
+        for (let i = 0; i <= rimSteps; i++) {
+          const u = i / rimSteps;
+          pts.push([
+            outerX + (rimEnd - outerX) * u,
+            H * (0.04 + u * 0.10) + (rng() - 0.5) * 18,
+          ]);
+        }
+        const dropSteps = 10;
+        for (let i = 1; i <= dropSteps; i++) {
+          const u = i / dropSteps;
+          const base = u < 0.5
+            ? innerTop + (innerMid - innerTop) * (u / 0.5)
+            : innerMid + (innerBot - innerMid) * ((u - 0.5) / 0.5);
+          pts.push([base + (rng() - 0.5) * 26 * (isL ? 1 : -1), M.fallTop + (M.poolY - M.fallTop + 26) * u]);
+        }
+        pts.push([outerX, M.poolY + 42]);
+
+        const cg = g.createLinearGradient(
+          isL ? 0 : W, H * 0.1,
+          isL ? innerMid + 40 : innerMid - 40, M.poolY
+        );
+        cg.addColorStop(0, "#101b17");
+        cg.addColorStop(0.55, "#192622");
+        cg.addColorStop(0.84, "#25342d");
+        cg.addColorStop(1, "#33443c"); // Subtle misty rim illumination near waterfall!
+
+        g.save();
+        g.beginPath();
+        g.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+        g.closePath();
+        g.fillStyle = cg;
+        g.fill();
+
+        // Clip inside cliff to paint horizontal slate strata, wet specular sheen & moss ledges!
+        g.clip();
+
+        // Fractured geological rock facets
+        for (let i = 0; i < 16; i++) {
+          const ry = H * (0.06 + rng() * 0.72);
+          const rh = 24 + rng() * 58;
+          const rx0 = isL ? -10 : innerMid - 60 + rng() * 90;
+          const rx1 = isL ? innerMid + 70 - rng() * 90 : W + 10;
+          const dark = rng() < 0.56;
+          g.fillStyle = dark ? "rgba(6, 13, 10, 0.34)" : "rgba(86, 108, 94, 0.16)";
+          g.beginPath();
+          g.moveTo(rx0, ry);
+          g.lineTo(rx1, ry + (rng() - 0.5) * 28);
+          g.lineTo(rx1, ry + rh + (rng() - 0.5) * 24);
+          g.lineTo(rx0, ry + rh);
+          g.closePath();
+          g.fill();
+
+          // Wet cliff highlight edge catching misty canyon daylight
+          g.strokeStyle = "rgba(182, 208, 194, " + (0.08 + rng() * 0.10).toFixed(3) + ")";
+          g.lineWidth = 1.2 + rng() * 1.4;
+          g.beginPath();
+          g.moveTo(rx0, ry);
+          g.lineTo(rx1, ry + (rng() - 0.5) * 22);
+          g.stroke();
+
+          // Velvety olive moss patches perched atop flat rock ledges
+          if (rng() < 0.62) {
+            const mx = isL ? innerBot * (0.38 + rng() * 0.62) : innerBot + (W - innerBot) * (rng() * 0.62);
+            const mw = 48 + rng() * 110;
+            const mg = g.createRadialGradient(mx, ry, 4, mx, ry + 8, mw * 0.65);
+            mg.addColorStop(0, "rgba(76, 114, 62, 0.54)");
+            mg.addColorStop(0.55, "rgba(38, 70, 44, 0.34)");
+            mg.addColorStop(1, "rgba(18, 38, 26, 0)");
+            g.fillStyle = mg;
+            g.beginPath();
+            g.ellipse(mx, ry + 4, mw * 0.68, 14 + rng() * 16, (rng() - 0.5) * 0.25, 0, Math.PI * 2);
+            g.fill();
+          }
+        }
+        g.restore();
+      }
+
+      // Bake the complete atmospheric misty gorge backdrop & foreground boulders once per resize
+      function bakeScene() {
+        const M = getMetrics();
+        const rng = mulberry32(4817);
+
+        bgCanvas = makeCanvas(W * dpr, H * dpr);
+        const g = bgCanvas.getContext("2d");
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // 1. Dawn misty rainforest sky breaking through the narrow gorge opening
+        const sky = g.createLinearGradient(0, 0, 0, M.poolY);
+        sky.addColorStop(0, "#dbe4d6");
+        sky.addColorStop(0.18, "#9fb4a5");
+        sky.addColorStop(0.45, "#426056");
+        sky.addColorStop(0.80, "#182c26");
+        sky.addColorStop(1, "#0e1d19");
+        g.fillStyle = sky;
+        g.fillRect(0, 0, W, H);
+
+        // Luminous misty sun glow right behind the waterfall crest
+        const sunG = g.createRadialGradient(M.cx, H * 0.09, 12, M.cx, H * 0.14, Math.max(W * 0.42, 300));
+        sunG.addColorStop(0, "rgba(255, 248, 224, 0.92)");
+        sunG.addColorStop(0.32, "rgba(208, 224, 202, 0.42)");
+        sunG.addColorStop(1, "rgba(120, 152, 138, 0)");
+        g.fillStyle = sunG;
+        g.fillRect(0, 0, W, H);
+
+        // 2. Hazy distant rainforest canopy trees peeking above the waterfall lip
+        g.fillStyle = "rgba(38, 66, 54, 0.48)";
+        for (let i = 0; i < 14; i++) {
+          const tx = M.cx + (i / 13 - 0.5) * M.fallW * 2.4;
+          const tr = 22 + rng() * 34;
+          const ty = M.fallTop - 8 - rng() * 24;
+          g.beginPath();
+          g.arc(tx, ty, tr, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // 3. Dark wet basalt cavern wall directly behind the cascade (makes white water pop!)
+        const backW = g.createLinearGradient(0, M.fallTop, 0, M.poolY);
+        backW.addColorStop(0, "#1b332d");
+        backW.addColorStop(0.28, "#10211d");
+        backW.addColorStop(1, "#071310");
+        g.fillStyle = backW;
+        g.fillRect(M.fallX - M.fallW * 0.55, M.fallTop - 4, M.fallW * 2.1, M.fallH + 40);
+
+        // Subtle rock crest lip & wet splitting shelf halfway down the chute
+        g.fillStyle = "#192923";
+        g.beginPath();
+        g.moveTo(M.fallX - 40, M.fallTop - 6);
+        g.lineTo(M.fallX + M.fallW + 40, M.fallTop - 6);
+        g.lineTo(M.fallX + M.fallW + 18, M.fallTop + 26);
+        g.lineTo(M.fallX - 18, M.fallTop + 26);
+        g.closePath();
+        g.fill();
+
+        // 4. Layered sculpted left & right canyon gorge cliff walls
+        drawCliffWall(g, -1, M, rng);
+        drawCliffWall(g, 1, M, rng);
+
+        // 5. Emerald mirror plunge pool base (water reflections & ripples layer live on top!)
+        const poolG = g.createLinearGradient(0, M.poolY - 6, 0, H);
+        poolG.addColorStop(0, "#1a3c37");
+        poolG.addColorStop(0.28, "#112b26");
+        poolG.addColorStop(0.68, "#0a1c18");
+        poolG.addColorStop(1, "#06110e");
+        g.fillStyle = poolG;
+        g.fillRect(0, M.poolY - 2, W, H - M.poolY + 4);
+
+        // Subtle horizontal tactile grain unifying cliff, mist & water
+        const tile = makeCanvas(128, 128);
+        const tg = tile.getContext("2d");
+        for (let i = 0; i < 650; i++) {
+          tg.fillStyle = rng() < 0.5 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.04)";
+          tg.fillRect(rng() * 128, rng() * 128, 1.3, 1.3);
+        }
+        const pat = g.createPattern(tile, "repeat");
+        if (pat) { g.fillStyle = pat; g.fillRect(0, 0, W, H); }
+
+        // 6. Crisp foreground mossy bank boulders anchored at bottom-left & bottom-right
+        rockCanvas = makeCanvas(W * dpr, H * dpr);
+        const rk = rockCanvas.getContext("2d");
+        rk.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const drawBoulder = (bx, by, rx, ry, rot) => {
+          rk.save();
+          rk.translate(bx, by);
+          rk.rotate(rot);
+          const bg = rk.createRadialGradient(-rx * 0.25, -ry * 0.45, ry * 0.12, 0, 0, Math.max(rx, ry));
+          bg.addColorStop(0, "#35493a");
+          bg.addColorStop(0.42, "#1c2a22");
+          bg.addColorStop(1, "#0b130f");
+          rk.fillStyle = bg;
+          rk.beginPath();
+          rk.moveTo(-rx, ry * 0.35);
+          rk.quadraticCurveTo(-rx * 0.88, -ry * 0.65, -rx * 0.18, -ry * 0.86);
+          rk.quadraticCurveTo(rx * 0.48, -ry * 0.94, rx * 0.90, -ry * 0.15);
+          rk.quadraticCurveTo(rx * 1.04, ry * 0.52, rx * 0.65, ry * 0.72);
+          rk.lineTo(-rx * 0.78, ry * 0.72);
+          rk.closePath();
+          rk.fill();
+          // Wet top rim sheen + soft moss cap
+          rk.fillStyle = "rgba(92, 128, 70, 0.34)";
+          rk.beginPath();
+          rk.ellipse(-rx * 0.10, -ry * 0.62, rx * 0.56, ry * 0.22, -0.06, 0, Math.PI * 2);
+          rk.fill();
+          rk.restore();
+        };
+
+        drawBoulder(W * 0.07, H * 0.94, Math.max(105, W * 0.16), Math.max(66, H * 0.11), -0.10);
+        drawBoulder(W * 0.20, H * 0.99, Math.max(76, W * 0.10), Math.max(46, H * 0.07), 0.14);
+        drawBoulder(W * 0.93, H * 0.94, Math.max(112, W * 0.17), Math.max(70, H * 0.115), 0.08);
+        drawBoulder(W * 0.80, H * 0.99, Math.max(72, W * 0.10), Math.max(44, H * 0.07), -0.12);
+
+        // 7. Build seamless vertically scrolling waterfall tiles sized to the gorge
+        const tileW = Math.ceil(M.fallW);
+        const tileH = 512;
+        fallCore = buildWaterTile(tileW, tileH, 2027, 130, 0.20, 0.62, 1.0);
+        fallVeil = buildWaterTile(tileW, tileH, 6101, 78, 0.14, 0.44, 0.65);
+      }
+
+      // Lush swaying foreground botanical grasses framing both sides
       const GRASS = [];
-      for (let i = 0; i < 115; i++) {
-        const leftSide = i < 58;
-        const u = leftSide ? (r() * 0.42) : (0.58 + r() * 0.42);
-        const edgeWeight = leftSide ? (1 - u / 0.42) : ((u - 0.58) / 0.42);
-        const depth = r(); // 0 = darker mid, 1 = bright sunlit foreground
+      for (let i = 0; i < 110; i++) {
+        const leftSide = i < 55;
+        const u = leftSide ? (r() * 0.40) : (0.60 + r() * 0.40);
+        const edgeWeight = leftSide ? (1 - u / 0.40) : ((u - 0.60) / 0.40);
+        const depth = r();
         GRASS.push({
-          u,
-          h: 48 + edgeWeight * 115 + r() * 58,
-          w: 2.2 + depth * 3.8,
+          u, depth,
+          h: 46 + edgeWeight * 114 + r() * 58,
+          w: 2.0 + depth * 3.6,
           lean: (leftSide ? 1 : -1) * (10 + r() * 34),
           phase: r() * Math.PI * 2,
           spd: 1.0 + r() * 1.1,
-          color: depth < 0.35 ? "#142c1f" : depth < 0.68 ? "#244a30" : depth < 0.90 ? "#3f6e3f" : "#6c9152",
         });
       }
-      GRASS.sort((a, b) => a.h - b.h);
+      GRASS.sort((a, b) => a.depth - b.depth);
 
-      // 2. Hanging jungle fern fronds & mossy vines swaying softly along top-left & top-right cliffs
+      // Feathery rainforest fern fronds draping cliffs & lower plunge-pool banks
       const FERNS = [
-        { x: 0.02, y: 0.0, ang: 0.92, len: 0.28, leaflets: 11, phase: 0.2 },
-        { x: 0.09, y: 0.0, ang: 1.18, len: 0.24, leaflets: 9, phase: 1.4 },
-        { x: 0.19, y: 0.0, ang: 1.42, len: 0.18, leaflets: 8, phase: 2.6 },
-        { x: 0.81, y: 0.0, ang: 1.72, len: 0.19, leaflets: 8, phase: 0.9 },
-        { x: 0.91, y: 0.0, ang: 1.98, len: 0.25, leaflets: 10, phase: 2.1 },
-        { x: 0.98, y: 0.0, ang: 2.22, len: 0.29, leaflets: 11, phase: 3.3 },
-        // Lower side bank ferns framing the waterfall base
-        { x: 0.02, y: 0.86, ang: -0.52, len: 0.22, leaflets: 10, phase: 1.1 },
+        { x: 0.01, y: 0.02, ang: 0.90, len: 0.27, leaflets: 11, phase: 0.2 },
+        { x: 0.09, y: 0.00, ang: 1.18, len: 0.23, leaflets: 9, phase: 1.4 },
+        { x: 0.20, y: 0.00, ang: 1.40, len: 0.18, leaflets: 8, phase: 2.6 },
+        { x: 0.80, y: 0.00, ang: 1.74, len: 0.18, leaflets: 8, phase: 0.9 },
+        { x: 0.91, y: 0.00, ang: 1.96, len: 0.24, leaflets: 10, phase: 2.1 },
+        { x: 0.99, y: 0.02, ang: 2.24, len: 0.28, leaflets: 11, phase: 3.3 },
+        { x: 0.01, y: 0.84, ang: -0.50, len: 0.22, leaflets: 10, phase: 1.1 },
         { x: 0.06, y: 0.96, ang: -0.82, len: 0.20, leaflets: 9, phase: 2.8 },
-        { x: 0.98, y: 0.86, ang: -2.62, len: 0.22, leaflets: 10, phase: 0.4 },
+        { x: 0.99, y: 0.84, ang: -2.64, len: 0.22, leaflets: 10, phase: 0.4 },
         { x: 0.94, y: 0.96, ang: -2.32, len: 0.20, leaflets: 9, phase: 1.9 },
       ];
 
-      // 3. Drifting volumetric mist plumes rising from the plunge pool
-      const MIST = Array.from({ length: 22 }, () => ({
-        xOff: (r() - 0.5) * 0.46,
-        rad: 75 + r() * 120,
-        sp: 0.06 + r() * 0.07,
+      // Volumetric drifting mist plumes rising from the plunge pool
+      const MIST = Array.from({ length: 20 }, () => ({
+        xOff: (r() - 0.5) * 0.48,
+        rad: 70 + r() * 115,
+        sp: 0.06 + r() * 0.065,
         phase: r(),
-        drift: (r() - 0.5) * 75,
+        drift: (r() - 0.5) * 65,
       }));
 
-      // 4. Sparkling water spray droplets dancing upward & arcing out from the base of the cascade
-      const DROPS = Array.from({ length: 48 }, () => ({
-        xOff: (r() - 0.5) * 0.20,
-        vx: (r() - 0.5) * 72,
-        vy: 55 + r() * 75,
+      // Sparkling spray droplets arcing outward from the boiling plunge-pool base
+      const DROPS = Array.from({ length: 44 }, () => ({
+        xOff: (r() - 0.5) * 0.22,
+        vx: (r() - 0.5) * 80,
+        vy: 56 + r() * 82,
         phase: r(),
         rad: 0.8 + r() * 1.5,
       }));
 
-      // 5. Floating sunlit forest pollen / falling golden leaves drifting across sunbeams
-      const MOTES = Array.from({ length: 26 }, () => ({
-        x: r(),
-        y: r(),
-        vx: 0.008 + r() * 0.014,
-        vy: 0.004 + r() * 0.012,
-        rad: 1.0 + r() * 1.8,
-        phase: r() * Math.PI * 2,
+      // Sunlit forest pollen & drifting pale leaves
+      const MOTES = Array.from({ length: 24 }, () => ({
+        x: r(), y: r() * 0.86,
+        vx: 0.008 + r() * 0.013, vy: 0.004 + r() * 0.011,
+        rad: 1.0 + r() * 1.8, phase: r() * Math.PI * 2,
         isLeaf: r() < 0.25,
       }));
 
-      // 6. Two delicate butterflies fluttering lazily across the sunlit lower ferns
+      // Two delicate fluttering butterflies hovering beside the sunlit ferns
       const FLIES = [
-        { cx: 0.20, cy: 0.62, rx: 0.07, ry: 0.05, sp: 0.55, ph: 0.3, col: "#f0d48a" },
-        { cx: 0.80, cy: 0.56, rx: 0.06, ry: 0.04, sp: 0.48, ph: 2.4, col: "#f7ece0" },
+        { cx: 0.20, cy: 0.62, rx: 0.065, ry: 0.045, sp: 0.54, ph: 0.3, col: "#f2d68d" },
+        { cx: 0.80, cy: 0.56, rx: 0.060, ry: 0.042, sp: 0.46, ph: 2.5, col: "#f7ece0" },
       ];
 
-      function fitScene() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth; H = window.innerHeight;
-        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const s = Math.max(W / 960, H / 801);
-        wfScene.style.transform = "translate(-50%, -50%) scale(" + s.toFixed(4) + ")";
-      }
-
-      // Draw a feathery rainforest fern frond using sharp tapered pointed pinnae (photorealistic silhouette)
       function drawFern(f, t) {
         const gust = Math.sin(t * 0.55 - f.x * 3.0) * 0.5 + 0.5;
-        const sway = Math.sin(t * 0.92 + f.phase) * 0.055 + gust * 0.045 + Math.cos(t * 1.65 + f.phase) * 0.018;
-        const ang = f.ang + sway;
+        const sway = Math.sin(t * 0.92 + f.phase) * 0.052 + gust * 0.042 + Math.cos(t * 1.65 + f.phase) * 0.016;
         const len = Math.min(W, H) * f.len;
-        const x0 = f.x * W;
-        const y0 = f.y * H;
-
         ctx.save();
-        ctx.translate(x0, y0);
-        ctx.rotate(ang);
+        ctx.translate(f.x * W, f.y * H);
+        ctx.rotate(f.ang + sway);
 
-        // Tapered shaded rachis stem
-        ctx.strokeStyle = "#162d1f";
+        ctx.strokeStyle = "#142a1d";
         ctx.lineWidth = 1.8;
         ctx.lineCap = "round";
         ctx.beginPath();
@@ -330,23 +523,17 @@
         ctx.quadraticCurveTo(len * 0.52, -len * 0.08, len, len * 0.04);
         ctx.stroke();
 
-        // Pointed tapered paired leaflets (real botanical fern geometry)
         for (let i = 1; i <= f.leaflets; i++) {
           const u = i / (f.leaflets + 1);
           const lx = 2 * (1 - u) * u * len * 0.52 + u * u * len;
           const ly = 2 * (1 - u) * u * (-len * 0.08) + u * u * (len * 0.04);
           const lw = (1 - u * 0.62) * (len * 0.17);
           const hw = lw * 0.22;
-
           for (const side of [-1, 1]) {
             ctx.save();
             ctx.translate(lx, ly);
             ctx.rotate(side * (0.98 - u * 0.28));
-            const pg = ctx.createLinearGradient(0, 0, lw, 0);
-            pg.addColorStop(0, "#173221");
-            pg.addColorStop(0.58, u > 0.58 ? "#3c683d" : "#24472c");
-            pg.addColorStop(1, u > 0.5 ? "#7a9858" : "#4a7243");
-            ctx.fillStyle = pg;
+            ctx.fillStyle = u > 0.62 ? "#6f9250" : u > 0.34 ? "#325b37" : "#1a3824";
             ctx.beginPath();
             ctx.moveTo(0, 0);
             ctx.quadraticCurveTo(lw * 0.36, -hw * 1.1, lw, 0);
@@ -359,29 +546,17 @@
         ctx.restore();
       }
 
-      // Draw a realistic tapered botanical grass blade polygon with grounded AO & backlit sunlit tip
-      function drawGrassBlade(gx, gy, h, halfW, lean, wind, depthShade) {
-        const mx = gx + lean * 0.42 + wind * 0.38;
-        const my = gy - h * 0.56;
-        const tx = gx + lean + wind;
-        const ty = gy - h;
-
+      function drawGrassBlade(gx, gy, h, halfW, lean, wind, shade) {
+        const mx = gx + lean * 0.42 + wind * 0.38, my = gy - h * 0.56;
+        const tx = gx + lean + wind, ty = gy - h;
         const g = ctx.createLinearGradient(gx, gy, tx, ty);
-        if (depthShade < 0.34) {
-          g.addColorStop(0, "#0b1912");
-          g.addColorStop(0.58, "#163020");
-          g.addColorStop(1, "#2a4e32");
-        } else if (depthShade < 0.70) {
-          g.addColorStop(0, "#102418");
-          g.addColorStop(0.52, "#264e30");
-          g.addColorStop(1, "#587d46");
+        if (shade < 0.34) {
+          g.addColorStop(0, "#0b1912"); g.addColorStop(0.58, "#163020"); g.addColorStop(1, "#2a4e32");
+        } else if (shade < 0.70) {
+          g.addColorStop(0, "#102418"); g.addColorStop(0.52, "#264e30"); g.addColorStop(1, "#587d46");
         } else {
-          g.addColorStop(0, "#183321");
-          g.addColorStop(0.46, "#3a693b");
-          g.addColorStop(0.84, "#749650");
-          g.addColorStop(1, "#b2c177"); // Warm sunlit translucent tip!
+          g.addColorStop(0, "#183321"); g.addColorStop(0.46, "#3a693b"); g.addColorStop(0.84, "#749650"); g.addColorStop(1, "#b4c378");
         }
-
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.moveTo(gx - halfW, gy);
@@ -389,78 +564,146 @@
         ctx.quadraticCurveTo(mx + halfW * 0.52, my, gx + halfW, gy);
         ctx.closePath();
         ctx.fill();
+      }
 
-        // Crisp subtle backlit midrib glint on closest foreground blades
-        if (depthShade > 0.74) {
-          ctx.strokeStyle = "rgba(220, 232, 168, 0.24)";
-          ctx.lineWidth = 0.7;
-          ctx.beginPath();
-          ctx.moveTo(gx, gy);
-          ctx.quadraticCurveTo(mx, my, tx, ty);
-          ctx.stroke();
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const key = W + "x" + H + "@" + dpr;
+        if (key !== activeKey) {
+          activeKey = key;
+          bakeScene();
         }
       }
 
       function render(now) {
         const elapsed = now - startTime;
-        const t = reduced ? 2.4 : elapsed / 1000;
+        const t = reduced ? 2.0 : elapsed / 1000;
         const prog = IS_EMBED ? (elapsed % TOTAL_MS) / TOTAL_MS : Math.min(1, elapsed / TOTAL_MS);
         progressBar.style.transform = "scaleX(" + prog.toFixed(4) + ")";
 
-        ctx.clearRect(0, 0, W, H);
+        const M = getMetrics();
 
-        // A. Diagonal dappled warm golden sun shafts slicing down through the canopy mist
+        // 1. Pre-baked atmospheric misty gorge backdrop
+        if (bgCanvas) ctx.drawImage(bgCanvas, 0, 0, W, H);
+
+        // 2. Live multi-layered rushing waterfall cascade (2 counter-speed seamless tiles!)
+        if (fallCore && fallVeil) {
+          ctx.save();
+          // Natural trapezoidal taper (narrower at crest lip, fanning slightly into plunge pool)
+          ctx.beginPath();
+          ctx.moveTo(M.fallX + 8, M.fallTop);
+          ctx.lineTo(M.fallX + M.fallW - 8, M.fallTop);
+          ctx.quadraticCurveTo(M.fallX + M.fallW + 6, M.fallTop + M.fallH * 0.55, M.fallX + M.fallW + 18, M.poolY + 12);
+          ctx.lineTo(M.fallX - 18, M.poolY + 12);
+          ctx.quadraticCurveTo(M.fallX - 6, M.fallTop + M.fallH * 0.55, M.fallX + 8, M.fallTop);
+          ctx.closePath();
+          ctx.clip();
+
+          const th = fallCore.height;
+          const drawTile = (img, scrollY, alpha, expand) => {
+            const off = ((scrollY % th) + th) % th;
+            ctx.globalAlpha = alpha;
+            for (let y = M.fallTop - th + off; y < M.poolY + 20; y += th) {
+              ctx.drawImage(img, M.fallX - expand, y, M.fallW + expand * 2, th);
+            }
+          };
+
+          // Primary silky rushing core sheet + faster frothy outer spray veil
+          drawTile(fallCore, t * 210, 0.92, 16);
+          drawTile(fallVeil, t * 315, 0.72, 22);
+
+          // Soft sunlit foaming crest curl at top lip
+          const crestG = ctx.createLinearGradient(0, M.fallTop, 0, M.fallTop + 58);
+          crestG.addColorStop(0, "rgba(255, 252, 240, 0.88)");
+          crestG.addColorStop(0.5, "rgba(220, 238, 234, 0.34)");
+          crestG.addColorStop(1, "rgba(220, 238, 234, 0)");
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = crestG;
+          ctx.fillRect(M.fallX - 10, M.fallTop, M.fallW + 20, 58);
+
+          // Subtle mid-chute rock ledge breaking the sheet into aerated white foam
+          const midY = M.fallTop + M.fallH * 0.48;
+          const foamBreak = ctx.createRadialGradient(M.cx - M.fallW * 0.14, midY, 8, M.cx - M.fallW * 0.14, midY, M.fallW * 0.34);
+          foamBreak.addColorStop(0, "rgba(248, 252, 250, 0.44)");
+          foamBreak.addColorStop(1, "rgba(248, 252, 250, 0)");
+          ctx.fillStyle = foamBreak;
+          ctx.fillRect(M.fallX - 20, midY - 40, M.fallW + 40, 80);
+
+          ctx.restore();
+        }
+
+        // 3. Diagonal dappled golden sun shafts breaking down into the gorge mist
         ctx.save();
         ctx.globalCompositeOperation = "screen";
         const rays = [
-          { x: 0.34, w: 0.14, a: 0.09 },
-          { x: 0.50, w: 0.18, a: 0.12 },
-          { x: 0.65, w: 0.11, a: 0.07 },
+          { x: 0.38, w: 0.13, a: 0.10 },
+          { x: 0.50, w: 0.17, a: 0.13 },
+          { x: 0.62, w: 0.10, a: 0.08 },
         ];
         for (let i = 0; i < rays.length; i++) {
           const ray = rays[i];
           const pulse = 0.72 + 0.28 * Math.sin(t * 0.55 + i * 1.9);
-          const rx = ray.x * W + Math.sin(t * 0.25 + i) * 18;
+          const rx = ray.x * W + Math.sin(t * 0.25 + i) * 14;
           const rw = ray.w * W;
-          const g = ctx.createLinearGradient(rx, 0, rx + rw * 0.7, H * 0.78);
-          g.addColorStop(0, "rgba(255, 244, 200, " + (ray.a * pulse).toFixed(3) + ")");
-          g.addColorStop(0.55, "rgba(220, 232, 188, " + (ray.a * 0.45 * pulse).toFixed(3) + ")");
-          g.addColorStop(1, "rgba(220, 232, 188, 0)");
-          ctx.fillStyle = g;
+          const rg = ctx.createLinearGradient(rx, 0, rx + rw * 0.7, M.poolY + 40);
+          rg.addColorStop(0, "rgba(255, 246, 206, " + (ray.a * pulse).toFixed(3) + ")");
+          rg.addColorStop(0.55, "rgba(218, 232, 194, " + (ray.a * 0.42 * pulse).toFixed(3) + ")");
+          rg.addColorStop(1, "rgba(218, 232, 194, 0)");
+          ctx.fillStyle = rg;
           ctx.beginPath();
           ctx.moveTo(rx - rw * 0.35, 0);
           ctx.lineTo(rx + rw * 0.35, 0);
-          ctx.lineTo(rx + rw * 1.25, H * 0.85);
-          ctx.lineTo(rx - rw * 0.05, H * 0.85);
+          ctx.lineTo(rx + rw * 1.35, M.poolY + 60);
+          ctx.lineTo(rx - rw * 0.08, M.poolY + 60);
           ctx.closePath();
           ctx.fill();
         }
         ctx.restore();
 
-        // B. Gently shimmering concentric pool ripples at the plunge pool base
-        const poolX = W * 0.5;
-        const poolY = H * 0.80;
+        // 4. Shimmering white-water reflection ribbons across the dark emerald mirror pool
+        for (let i = 0; i < 18; i++) {
+          const u = i / 17;
+          const ry = M.poolY + 8 + u * u * (H - M.poolY - 12);
+          const rw = M.fallW * (0.62 + u * 0.65) + Math.sin(t * 2.4 + i * 1.3) * (10 + u * 18);
+          const rx = M.cx + Math.sin(t * 1.8 + i * 2.1) * (5 + u * 14);
+          const a = (1 - u * 0.72) * (0.14 + 0.08 * Math.sin(t * 3.1 + i));
+          ctx.fillStyle = "rgba(218, 238, 232, " + a.toFixed(3) + ")";
+          ctx.fillRect(rx - rw * 0.5, ry, rw, 1.5 + u * 2.8);
+        }
+
+        // 5. Boiling plunge-pool foam apron & expanding concentric ripples
         for (let i = 0; i < 4; i++) {
-          const ph = (t * 0.32 + i * 0.25) % 1;
-          const rx = 28 + ph * Math.min(W * 0.34, 280);
-          const ry = 8 + ph * 34;
-          const a = (1 - ph) * 0.26;
-          ctx.strokeStyle = "rgba(228, 240, 236, " + a.toFixed(3) + ")";
+          const ph = (t * 0.34 + i * 0.25) % 1;
+          const rx = 34 + ph * Math.min(W * 0.36, 300);
+          const ry = 8 + ph * 32;
+          ctx.strokeStyle = "rgba(232, 244, 240, " + ((1 - ph) * 0.30).toFixed(3) + ")";
           ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.ellipse(poolX, poolY, rx, ry, 0, 0, Math.PI * 2);
+          ctx.ellipse(M.cx, M.poolY + 12, rx, ry, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
 
-        // C. Volumetric drifting mist rising from the waterfall base
+        const boil = ctx.createRadialGradient(M.cx, M.poolY + 8, 8, M.cx, M.poolY + 12, M.fallW * 0.72);
+        boil.addColorStop(0, "rgba(248, 254, 252, 0.88)");
+        boil.addColorStop(0.45, "rgba(222, 240, 236, 0.48)");
+        boil.addColorStop(1, "rgba(200, 226, 222, 0)");
+        ctx.fillStyle = boil;
+        ctx.beginPath();
+        ctx.ellipse(M.cx, M.poolY + 10, M.fallW * 0.72 + Math.sin(t * 5) * 6, 24 + Math.cos(t * 4) * 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 6. Volumetric drifting mist billowing upward from the cascade impact
         for (const m of MIST) {
           const ph = (t * m.sp + m.phase) % 1;
-          const mx = poolX + m.xOff * W + Math.sin(t * 0.35 + m.phase * 6) * m.drift;
-          const my = poolY - ph * (H * 0.26) + 18;
-          const a = Math.sin(ph * Math.PI) * 0.19;
-          const rad = m.rad * (0.85 + ph * 0.45);
+          const mx = M.cx + m.xOff * W + Math.sin(t * 0.35 + m.phase * 6) * m.drift;
+          const my = M.poolY + 10 - ph * (H * 0.28);
+          const a = Math.sin(ph * Math.PI) * 0.21;
+          const rad = m.rad * (0.84 + ph * 0.46);
           const mg = ctx.createRadialGradient(mx, my, 6, mx, my, rad);
-          mg.addColorStop(0, "rgba(232, 240, 234, " + a.toFixed(3) + ")");
+          mg.addColorStop(0, "rgba(234, 242, 238, " + a.toFixed(3) + ")");
           mg.addColorStop(1, "rgba(218, 230, 224, 0)");
           ctx.fillStyle = mg;
           ctx.beginPath();
@@ -468,50 +711,40 @@
           ctx.fill();
         }
 
-        // D. Spray droplets splashing up & arcing out from the base
+        // 7. Sparkling spray droplets splashing & arcing outward
         for (const d of DROPS) {
-          const ph = (t * 0.68 + d.phase) % 1;
-          const dx = poolX + d.xOff * W + d.vx * ph;
-          const dy = poolY - (d.vy * ph - 110 * ph * ph);
-          const a = Math.sin(ph * Math.PI) * 0.58;
-          ctx.fillStyle = "rgba(242, 248, 244, " + a.toFixed(3) + ")";
+          const ph = (t * 0.72 + d.phase) % 1;
+          const dx = M.cx + d.xOff * W + d.vx * ph;
+          const dy = M.poolY + 4 - (d.vy * ph - 118 * ph * ph);
+          ctx.fillStyle = "rgba(244, 250, 248, " + (Math.sin(ph * Math.PI) * 0.62).toFixed(3) + ")";
           ctx.beginPath();
           ctx.arc(dx, dy, d.rad, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // E. Sunlit forest motes & gently tumbling leaves
+        // 8. Sunlit forest motes & gently tumbling leaves
         for (const m of MOTES) {
           const mx = ((m.x + t * m.vx + Math.sin(t * 0.8 + m.phase) * 0.02) % 1.1 - 0.05) * W;
           const my = ((m.y + t * m.vy) % 1.1 - 0.05) * H;
-          const a = 0.28 + 0.32 * Math.sin(t * 1.4 + m.phase);
+          const a = 0.28 + 0.30 * Math.sin(t * 1.4 + m.phase);
           if (m.isLeaf) {
-            ctx.save();
-            ctx.translate(mx, my);
-            ctx.rotate(t * 1.2 + m.phase);
+            ctx.save(); ctx.translate(mx, my); ctx.rotate(t * 1.2 + m.phase);
             ctx.fillStyle = "rgba(176, 198, 120, " + (a * 0.9).toFixed(3) + ")";
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 5.2, 2.1, 0, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.ellipse(0, 0, 5.0, 2.0, 0, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           } else {
             ctx.fillStyle = "rgba(255, 246, 206, " + a.toFixed(3) + ")";
-            ctx.beginPath();
-            ctx.arc(mx, my, m.rad, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(mx, my, m.rad, 0, Math.PI * 2); ctx.fill();
           }
         }
 
-        // F. Delicate fluttering butterflies hovering near the sunlit ferns
+        // 9. Delicate fluttering butterflies hovering near the lower sunlit ferns
         for (const b of FLIES) {
           const bx = (b.cx + Math.sin(t * b.sp + b.ph) * b.rx) * W;
           const by = (b.cy + Math.cos(t * b.sp * 1.4 + b.ph) * b.ry) * H;
           const wing = Math.abs(Math.sin(t * 11 + b.ph));
-          ctx.save();
-          ctx.translate(bx, by);
-          ctx.rotate(Math.sin(t * 1.2 + b.ph) * 0.25);
-          ctx.fillStyle = b.col;
-          ctx.globalAlpha = 0.86;
+          ctx.save(); ctx.translate(bx, by); ctx.rotate(Math.sin(t * 1.2 + b.ph) * 0.24);
+          ctx.fillStyle = b.col; ctx.globalAlpha = 0.88;
           ctx.beginPath();
           ctx.ellipse(-4 * wing, -2, 5.5 * wing + 1, 3.6, -0.4, 0, Math.PI * 2);
           ctx.ellipse(4 * wing, -2, 5.5 * wing + 1, 3.6, 0.4, 0, Math.PI * 2);
@@ -519,37 +752,16 @@
           ctx.restore();
         }
 
-        // G. Soft wet mossy bank boulders anchoring both sides of the plunge pool
-        const rockL = ctx.createRadialGradient(W * 0.08, H * 0.96, 12, W * 0.08, H * 0.98, Math.max(120, W * 0.22));
-        rockL.addColorStop(0, "#243b2a");
-        rockL.addColorStop(0.6, "#142219");
-        rockL.addColorStop(1, "rgba(10, 18, 14, 0)");
-        ctx.fillStyle = rockL;
-        ctx.beginPath();
-        ctx.ellipse(W * 0.06, H * 1.01, Math.max(130, W * 0.22), Math.max(76, H * 0.15), -0.18, 0, Math.PI * 2);
-        ctx.fill();
-
-        const rockR = ctx.createRadialGradient(W * 0.92, H * 0.96, 12, W * 0.92, H * 0.98, Math.max(120, W * 0.22));
-        rockR.addColorStop(0, "#213626");
-        rockR.addColorStop(0.6, "#121f17");
-        rockR.addColorStop(1, "rgba(10, 18, 14, 0)");
-        ctx.fillStyle = rockR;
-        ctx.beginPath();
-        ctx.ellipse(W * 0.94, H * 1.01, Math.max(130, W * 0.22), Math.max(76, H * 0.15), 0.18, 0, Math.PI * 2);
-        ctx.fill();
-
-        // H. Swaying lush hanging cliff ferns & bank ferns (tapered pinnae)
+        // 10. Pre-baked mossy foreground boulders, swaying ferns & tapered botanical grass blades
+        if (rockCanvas) ctx.drawImage(rockCanvas, 0, 0, W, H);
         for (const f of FERNS) drawFern(f, t);
 
-        // I. Photorealistic tapered botanical grass blades rippling in rolling wind gusts
         for (let i = 0; i < GRASS.length; i++) {
-          const g = GRASS[i];
-          const gx = g.u * W;
-          const gy = H + 8;
-          const gust = Math.sin(t * 0.58 - g.u * 4.2) * 0.5 + 0.5;
-          const wind = (Math.sin(t * g.spd + g.phase) * 7 + gust * 14 + Math.cos(t * 1.9 + g.phase) * 2.5) * (0.45 + g.h / 180);
-          const shade = i / Math.max(1, GRASS.length - 1);
-          drawGrassBlade(gx, gy, g.h, g.w * 0.85, g.lean, wind, shade);
+          const gr = GRASS[i];
+          const gx = gr.u * W, gy = H + 8;
+          const gust = Math.sin(t * 0.58 - gr.u * 4.2) * 0.5 + 0.5;
+          const wind = (Math.sin(t * gr.spd + gr.phase) * 7 + gust * 14 + Math.cos(t * 1.9 + gr.phase) * 2.5) * (0.45 + gr.h / 180);
+          drawGrassBlade(gx, gy, gr.h, gr.w * 0.85, gr.lean, wind, gr.depth);
         }
 
         if (!IS_EMBED && !dismissed && elapsed >= TOTAL_MS) {
@@ -566,12 +778,11 @@
         stage.classList.remove("is-hidden");
         requestAnimationFrame(render);
       };
-
       document.getElementById("replayBtn").onclick = replay;
       document.getElementById("enterBtn").onclick = () => { dismissed = true; stage.classList.add("is-hidden"); };
       document.getElementById("siteReplayBtn").onclick = replay;
-      window.addEventListener("resize", fitScene);
-      fitScene();
+      window.addEventListener("resize", resize);
+      resize();
       requestAnimationFrame(render);
     })();
   </script>
